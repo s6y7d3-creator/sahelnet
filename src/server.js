@@ -1,397 +1,222 @@
-const express = require('express');
-const { PrismaClient } = require('@prisma/client');
+﻿const express = require('express');
+const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const multer = require('multer');
+const cloudinary = require('cloudinary').v2;
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
+const { PrismaClient } = require('@prisma/client');
 const path = require('path');
-const fs = require('fs');
 
 const app = express();
 const prisma = new PrismaClient();
-const JWT_SECRET = process.env.JWT_SECRET || 'sahelnet_secret_key_2026';
+const PORT = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET || 'sahelnet_secret_key_change_me';
 
-app.use(express.json());
-app.use(express.static(path.join(__dirname, '../public')));
-
-const uploadsDir = path.join(__dirname, '../public/uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadsDir),
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    cb(null, uniqueSuffix + path.extname(file.originalname));
-  }
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
 });
-const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
 
-function auth(req, res, next) {
-  const header = req.headers.authorization;
-  if (!header) return res.status(401).json({ error: 'Non autorisé' });
-  const token = header.split(' ')[1];
+const storage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: async (req, file) => ({
+    folder: 'sahelnet_uploads',
+    resource_type: file.mimetype.startsWith('video/') ? 'video' : 'image',
+  }),
+});
+const upload = multer({ storage });
+
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, '..', 'public')));
+
+function authMiddleware(req, res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader) return res.status(401).json({ error: 'Token manquant' });
   try {
-    req.user = jwt.verify(token, JWT_SECRET);
+    req.user = jwt.verify(authHeader.split(' ')[1], JWT_SECRET);
     next();
   } catch {
     res.status(401).json({ error: 'Token invalide' });
   }
 }
 
-async function createNotification(userId, actorId, type, message, postId = null) {
-  if (userId === actorId) return;
-  try {
-    await prisma.notification.create({
-      data: { userId, actorId, type, message, postId }
-    });
-  } catch (err) {
-    console.error('Erreur notification:', err);
-  }
-}
-
-// AUTH
 app.post('/api/auth/register', async (req, res) => {
   try {
     const { name, email, password } = req.body;
-    if (!name || !email || !password) return res.status(400).json({ error: 'Champs requis manquants' });
+    if (!name || !email || !password) return res.status(400).json({ error: 'Champs requis' });
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) return res.status(400).json({ error: 'Email déjà utilisé' });
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await prisma.user.create({
-      data: { name, email, password: hashedPassword }
-    });
+    const user = await prisma.user.create({ data: { name, email, password: hashedPassword } });
     const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
     res.json({ token, user: { id: user.id, name: user.name, email: user.email, bio: user.bio, avatar: user.avatar, location: user.location } });
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur inscription' });
-  }
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
     const user = await prisma.user.findUnique({ where: { email } });
-    if (!user) return res.status(400).json({ error: 'Identifiants incorrects' });
-    const valid = await bcrypt.compare(password, user.password);
-    if (!valid) return res.status(400).json({ error: 'Identifiants incorrects' });
+    if (!user || !(await bcrypt.compare(password, user.password))) return res.status(401).json({ error: 'Identifiants invalides' });
     const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
     res.json({ token, user: { id: user.id, name: user.name, email: user.email, bio: user.bio, avatar: user.avatar, location: user.location } });
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur connexion' });
-  }
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.get('/api/me', auth, async (req, res) => {
-  const user = await prisma.user.findUnique({
-    where: { id: req.user.id },
-    select: { id: true, name: true, email: true, bio: true, avatar: true, location: true, createdAt: true }
-  });
+app.get('/api/users/me', authMiddleware, async (req, res) => {
+  const user = await prisma.user.findUnique({ where: { id: req.user.id }, select: { id: true, name: true, email: true, bio: true, avatar: true, location: true, createdAt: true } });
   res.json(user);
 });
 
-// PROFILS UTILISATEURS
-app.put('/api/profile', auth, upload.single('avatar'), async (req, res) => {
+app.put('/api/users/me', authMiddleware, upload.single('avatar'), async (req, res) => {
   try {
     const { name, bio, location } = req.body;
-    const updateData = {};
-    if (name && name.trim()) updateData.name = name.trim();
-    if (bio !== undefined) updateData.bio = bio.trim();
-    if (location !== undefined) updateData.location = location.trim();
-    if (req.file) {
-      updateData.avatar = `/uploads/${req.file.filename}`;
-    }
-    const updated = await prisma.user.update({
-      where: { id: req.user.id },
-      data: updateData,
-      select: { id: true, name: true, email: true, bio: true, avatar: true, location: true }
-    });
-    res.json(updated);
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur mise à jour profil' });
-  }
+    const data = {};
+    if (name) data.name = name;
+    if (bio !== undefined) data.bio = bio;
+    if (location !== undefined) data.location = location;
+    if (req.file) data.avatar = req.file.path;
+    const user = await prisma.user.update({ where: { id: req.user.id }, data, select: { id: true, name: true, email: true, bio: true, avatar: true, location: true } });
+    res.json(user);
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.get('/api/users/:id', auth, async (req, res) => {
+app.get('/api/users/:id', authMiddleware, async (req, res) => {
   try {
-    const targetId = parseInt(req.params.id);
     const user = await prisma.user.findUnique({
-      where: { id: targetId },
+      where: { id: parseInt(req.params.id) },
       select: {
-        id: true,
-        name: true,
-        bio: true,
-        avatar: true,
-        location: true,
-        createdAt: true,
-        posts: {
-          orderBy: { createdAt: 'desc' },
-          include: {
-            author: { select: { id: true, name: true, avatar: true } },
-            likes: true,
-            comments: {
-              include: { user: { select: { id: true, name: true, avatar: true } } },
-              orderBy: { createdAt: 'asc' }
-            }
-          }
-        }
-      }
+        id: true, name: true, bio: true, avatar: true, location: true, createdAt: true,
+        posts: { orderBy: { createdAt: 'desc' }, include: { author: { select: { id: true, name: true, avatar: true } }, media: true, likes: true, comments: { include: { author: { select: { id: true, name: true, avatar: true } } } } } },
+      },
     });
     if (!user) return res.status(404).json({ error: 'Utilisateur introuvable' });
-
-    const friendsCount = await prisma.friendRequest.count({
-      where: {
-        status: 'ACCEPTED',
-        OR: [{ senderId: targetId }, { receiverId: targetId }]
-      }
-    });
-
-    const formattedPosts = user.posts.map(p => ({
-      ...p,
-      mediaUrls: JSON.parse(p.mediaUrls || '[]')
-    }));
-
-    res.json({ ...user, posts: formattedPosts, friendsCount });
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur chargement profil' });
-  }
+    res.json(user);
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
-
-// PUBLICATIONS
-app.get('/api/posts', auth, async (req, res) => {
+app.get('/api/posts', authMiddleware, async (req, res) => {
   try {
     const posts = await prisma.post.findMany({
       orderBy: { createdAt: 'desc' },
-      include: {
-        author: { select: { id: true, name: true, avatar: true } },
-        likes: true,
-        comments: {
-          include: { user: { select: { id: true, name: true, avatar: true } } },
-          orderBy: { createdAt: 'asc' }
-        }
-      }
+      include: { author: { select: { id: true, name: true, avatar: true } }, media: true, likes: true, comments: { orderBy: { createdAt: 'asc' }, include: { author: { select: { id: true, name: true, avatar: true } } } } },
     });
-    res.json(posts.map(p => ({ ...p, mediaUrls: JSON.parse(p.mediaUrls || '[]') })));
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur chargement publications' });
-  }
+    res.json(posts);
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.post('/api/posts', auth, upload.array('media', 10), async (req, res) => {
+app.post('/api/posts', authMiddleware, upload.array('media', 10), async (req, res) => {
   try {
     const { content } = req.body;
-    const mediaUrls = (req.files || []).map(f => `/uploads/${f.filename}`);
-    if ((!content || !content.trim()) && mediaUrls.length === 0) {
-      return res.status(400).json({ error: 'Contenu ou média requis' });
-    }
+    const files = req.files || [];
+    if (!content && files.length === 0) return res.status(400).json({ error: 'Contenu ou média requis' });
     const post = await prisma.post.create({
       data: {
-        content: content ? content.trim() : '',
-        mediaUrls: JSON.stringify(mediaUrls),
-        authorId: req.user.id
+        content: content || '',
+        authorId: req.user.id,
+        media: { create: files.map((f) => ({ url: f.path, type: f.mimetype.startsWith('video/') ? 'video' : 'image' })) },
       },
-      include: {
-        author: { select: { id: true, name: true, avatar: true } },
-        likes: true,
-        comments: true
-      }
+      include: { author: { select: { id: true, name: true, avatar: true } }, media: true, likes: true, comments: true },
     });
-    res.json({ ...post, mediaUrls });
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur création publication' });
-  }
+    res.json(post);
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.post('/api/posts/:id/like', auth, async (req, res) => {
+app.post('/api/posts/:id/like', authMiddleware, async (req, res) => {
   try {
     const postId = parseInt(req.params.id);
+    const existing = await prisma.like.findFirst({ where: { postId, userId: req.user.id } });
+    if (existing) { await prisma.like.delete({ where: { id: existing.id } }); return res.json({ liked: false }); }
+    await prisma.like.create({ data: { postId, userId: req.user.id } });
     const post = await prisma.post.findUnique({ where: { id: postId } });
-    if (!post) return res.status(404).json({ error: 'Post introuvable' });
-
-    const existing = await prisma.like.findUnique({
-      where: { userId_postId: { userId: req.user.id, postId } }
-    });
-    if (existing) {
-      await prisma.like.delete({ where: { id: existing.id } });
-      return res.json({ liked: false });
-    } else {
-      await prisma.like.create({ data: { userId: req.user.id, postId } });
-      const actor = await prisma.user.findUnique({ where: { id: req.user.id } });
-      await createNotification(post.authorId, req.user.id, 'LIKE', `${actor.name} a aimé votre publication.`, postId);
-      return res.json({ liked: true });
+    if (post && post.authorId !== req.user.id) {
+      const sender = await prisma.user.findUnique({ where: { id: req.user.id } });
+      await prisma.notification.create({ data: { userId: post.authorId, type: 'like', message: `${sender.name} a aimé votre publication.`, linkId: postId } });
     }
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur like' });
-  }
+    res.json({ liked: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.post('/api/posts/:id/comments', auth, async (req, res) => {
+app.post('/api/posts/:id/comments', authMiddleware, async (req, res) => {
   try {
     const postId = parseInt(req.params.id);
     const { content } = req.body;
-    if (!content || !content.trim()) return res.status(400).json({ error: 'Commentaire vide' });
+    if (!content) return res.status(400).json({ error: 'Commentaire vide' });
+    const comment = await prisma.comment.create({ data: { content, postId, authorId: req.user.id }, include: { author: { select: { id: true, name: true, avatar: true } } } });
     const post = await prisma.post.findUnique({ where: { id: postId } });
-    if (!post) return res.status(404).json({ error: 'Post introuvable' });
-
-    const comment = await prisma.comment.create({
-      data: { content: content.trim(), userId: req.user.id, postId },
-      include: { user: { select: { id: true, name: true, avatar: true } } }
-    });
-    await createNotification(post.authorId, req.user.id, 'COMMENT', `${comment.user.name} a commenté votre publication.`, postId);
-    res.json(comment);
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur commentaire' });
-  }
-});
-
-// AMIS & DEMANDES
-app.get('/api/users', auth, async (req, res) => {
-  try {
-    const users = await prisma.user.findMany({
-      where: { id: { not: req.user.id } },
-      select: { id: true, name: true, avatar: true, location: true }
-    });
-    const requests = await prisma.friendRequest.findMany({
-      where: { OR: [{ senderId: req.user.id }, { receiverId: req.user.id }] }
-    });
-    const result = users.map(u => {
-      const reqFound = requests.find(r =>
-        (r.senderId === req.user.id && r.receiverId === u.id) ||
-        (r.receiverId === req.user.id && r.senderId === u.id)
-      );
-      let relation = 'NONE';
-      let requestId = null;
-      if (reqFound) {
-        requestId = reqFound.id;
-        if (reqFound.status === 'ACCEPTED') relation = 'FRIENDS';
-        else if (reqFound.senderId === req.user.id) relation = 'SENT';
-        else relation = 'RECEIVED';
-      }
-      return { ...u, relation, requestId };
-    });
-    res.json(result);
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur utilisateurs' });
-  }
-});
-
-app.post('/api/friends/request', auth, async (req, res) => {
-  try {
-    const { receiverId } = req.body;
-    const existing = await prisma.friendRequest.findFirst({
-      where: {
-        OR: [
-          { senderId: req.user.id, receiverId },
-          { senderId: receiverId, receiverId: req.user.id }
-        ]
-      }
-    });
-    if (existing) return res.status(400).json({ error: 'Demande déjà existante' });
-    const fr = await prisma.friendRequest.create({
-      data: { senderId: req.user.id, receiverId }
-    });
-    const actor = await prisma.user.findUnique({ where: { id: req.user.id } });
-    await createNotification(receiverId, req.user.id, 'FRIEND_REQUEST', `${actor.name} vous a envoyé une demande d'ami.`);
-    res.json(fr);
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur demande ami' });
-  }
-});
-
-app.post('/api/friends/respond', auth, async (req, res) => {
-  try {
-    const { requestId, action } = req.body;
-    const fr = await prisma.friendRequest.findUnique({ where: { id: requestId } });
-    if (!fr || fr.receiverId !== req.user.id) return res.status(404).json({ error: 'Demande introuvable' });
-
-    if (action === 'ACCEPT') {
-      await prisma.friendRequest.update({ where: { id: requestId }, data: { status: 'ACCEPTED' } });
-      const actor = await prisma.user.findUnique({ where: { id: req.user.id } });
-      await createNotification(fr.senderId, req.user.id, 'FRIEND_ACCEPT', `${actor.name} a accepté votre demande d'ami.`);
-      res.json({ status: 'ACCEPTED' });
-    } else {
-      await prisma.friendRequest.delete({ where: { id: requestId } });
-      res.json({ status: 'REJECTED' });
+    if (post && post.authorId !== req.user.id) {
+      await prisma.notification.create({ data: { userId: post.authorId, type: 'comment', message: `${comment.author.name} a commenté votre publication.`, linkId: postId } });
     }
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur réponse ami' });
-  }
+    res.json(comment);
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// MESSAGERIE PRIVÉE
-app.get('/api/messages/unread-count', auth, async (req, res) => {
-  const count = await prisma.message.count({
-    where: { receiverId: req.user.id, read: false }
-  });
-  res.json({ count });
+app.get('/api/friends/suggestions', authMiddleware, async (req, res) => {
+  res.json(await prisma.user.findMany({ where: { id: { not: req.user.id } }, select: { id: true, name: true, avatar: true, location: true }, take: 20 }));
 });
 
-app.get('/api/messages/:friendId', auth, async (req, res) => {
+app.get('/api/friends', authMiddleware, async (req, res) => {
+  res.json(await prisma.friendship.findMany({
+    where: { OR: [{ requesterId: req.user.id }, { addresseeId: req.user.id }] },
+    include: { requester: { select: { id: true, name: true, avatar: true, location: true } }, addressee: { select: { id: true, name: true, avatar: true, location: true } } },
+  }));
+});
+
+app.post('/api/friends/request/:id', authMiddleware, async (req, res) => {
   try {
-    const friendId = parseInt(req.params.friendId);
-    await prisma.message.updateMany({
-      where: { senderId: friendId, receiverId: req.user.id, read: false },
-      data: { read: true }
-    });
-    const messages = await prisma.message.findMany({
-      where: {
-        OR: [
-          { senderId: req.user.id, receiverId: friendId },
-          { senderId: friendId, receiverId: req.user.id }
-        ]
-      },
-      orderBy: { createdAt: 'asc' }
-    });
-    res.json(messages);
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur messages' });
-  }
+    const addresseeId = parseInt(req.params.id);
+    if (addresseeId === req.user.id) return res.status(400).json({ error: 'Action impossible' });
+    const existing = await prisma.friendship.findFirst({ where: { OR: [{ requesterId: req.user.id, addresseeId }, { requesterId: addresseeId, addresseeId: req.user.id }] } });
+    if (existing) return res.status(400).json({ error: 'Demande déjà existante' });
+    const friendship = await prisma.friendship.create({ data: { requesterId: req.user.id, addresseeId, status: 'PENDING' } });
+    const sender = await prisma.user.findUnique({ where: { id: req.user.id } });
+    await prisma.notification.create({ data: { userId: addresseeId, type: 'friend_request', message: `${sender.name} vous a envoyé une demande d'ami.`, linkId: req.user.id } });
+    res.json(friendship);
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.post('/api/messages', auth, async (req, res) => {
+app.post('/api/friends/respond/:id', authMiddleware, async (req, res) => {
   try {
-    const { receiverId, content } = req.body;
-    if (!content || !content.trim()) return res.status(400).json({ error: 'Message vide' });
-    const msg = await prisma.message.create({
-      data: { senderId: req.user.id, receiverId, content: content.trim() }
-    });
-    res.json(msg);
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur envoi message' });
-  }
+    const id = parseInt(req.params.id);
+    const friendship = await prisma.friendship.findUnique({ where: { id } });
+    if (!friendship || friendship.addresseeId !== req.user.id) return res.status(403).json({ error: 'Non autorisé' });
+    if (req.body.action === 'ACCEPT') {
+      const updated = await prisma.friendship.update({ where: { id }, data: { status: 'ACCEPTED' } });
+      const accepter = await prisma.user.findUnique({ where: { id: req.user.id } });
+      await prisma.notification.create({ data: { userId: friendship.requesterId, type: 'friend_accept', message: `${accepter.name} a accepté votre demande d'ami.`, linkId: req.user.id } });
+      return res.json(updated);
+    }
+    await prisma.friendship.delete({ where: { id } });
+    res.json({ deleted: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// NOTIFICATIONS
-app.get('/api/notifications', auth, async (req, res) => {
+app.get('/api/messages/unread-count', authMiddleware, async (req, res) => {
+  res.json({ count: await prisma.message.count({ where: { receiverId: req.user.id, read: false } }) });
+});
+
+app.get('/api/messages/:friendId', authMiddleware, async (req, res) => {
+  const friendId = parseInt(req.params.friendId);
+  await prisma.message.updateMany({ where: { senderId: friendId, receiverId: req.user.id, read: false }, data: { read: true } });
+  res.json(await prisma.message.findMany({ where: { OR: [{ senderId: req.user.id, receiverId: friendId }, { senderId: friendId, receiverId: req.user.id }] }, orderBy: { createdAt: 'asc' } }));
+});
+
+app.post('/api/messages/:friendId', authMiddleware, async (req, res) => {
   try {
-    const notifs = await prisma.notification.findMany({
-      where: { userId: req.user.id },
-      orderBy: { createdAt: 'desc' },
-      take: 30,
-      include: { actor: { select: { id: true, name: true, avatar: true } } }
-    });
-    const unreadCount = await prisma.notification.count({
-      where: { userId: req.user.id, read: false }
-    });
-    res.json({ notifications: notifs, unreadCount });
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur notifications' });
-  }
+    if (!req.body.content) return res.status(400).json({ error: 'Message vide' });
+    res.json(await prisma.message.create({ data: { senderId: req.user.id, receiverId: parseInt(req.params.friendId), content: req.body.content } }));
+  } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.post('/api/notifications/read-all', auth, async (req, res) => {
-  try {
-    await prisma.notification.updateMany({
-      where: { userId: req.user.id, read: false },
-      data: { read: true }
-    });
-    res.json({ success: true });
-  } catch (e) {
-    res.status(500).json({ error: 'Erreur lecture notifications' });
-  }
+app.get('/api/notifications', authMiddleware, async (req, res) => {
+  res.json(await prisma.notification.findMany({ where: { userId: req.user.id }, orderBy: { createdAt: 'desc' }, take: 30 }));
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Serveur SAHELNET démarré sur http://localhost:${PORT}`);
+app.post('/api/notifications/read-all', authMiddleware, async (req, res) => {
+  await prisma.notification.updateMany({ where: { userId: req.user.id, read: false }, data: { read: true } });
+  res.json({ ok: true });
 });
+
+app.listen(PORT, () => console.log(`Serveur SAHELNET démarré sur http://localhost:${PORT}`));
