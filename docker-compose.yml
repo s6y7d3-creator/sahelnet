@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sahelnet-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sahelnet
+      POSTGRES_PASSWORD: sahelnet_dev_password
+      POSTGRES_DB: sahelnet
+    ports:
+      - "5432:5432"
+    volumes:
+      - sahelnet_data:/var/lib/postgresql/data
+volumes:
+  sahelnet_data:
