@@ -50,13 +50,19 @@ async function createNotification(userId, actorId, type, message, postId = null)
 // AUTH
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const { name, email, password } = req.body;
-    if (!name || !email || !password) return res.status(400).json({ error: 'Champs requis manquants' });
+    
+    const { name, email, phone, password } = req.body;
+    if (!name || !email || !phone || !password) return res.status(400).json({ error: 'Tous les champs (nom, email, téléphone AES, mot de passe) sont requis.' });
+    const cleanPhone = phone.replace(/\s+/g, '');
+    if (!/^\+(226|223|227)\d{8}$/.test(cleanPhone)) {
+      return res.status(400).json({ error: 'Accès refusé : SAHELNET est réservé aux numéros du Burkina Faso (+226), du Mali (+223) et du Niger (+227) à 8 chiffres.' });
+    }
+
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) return res.status(400).json({ error: 'Email déjà utilisé' });
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await prisma.user.create({
-      data: { name, email, password: hashedPassword }
+      data: { name, email, phone: cleanPhone, password: hashedPassword }
     });
     const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
     res.json({ token, user: { id: user.id, name: user.name, email: user.email, bio: user.bio, avatar: user.avatar, location: user.location } });
