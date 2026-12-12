@@ -128,9 +128,9 @@ app.get('/api/users/:id', auth, async (req, res) => {
         location: true,
         createdAt: true,
         posts: {
-          orderBy: { createdAt: 'desc' },
+          orderBy: [{ isSponsored: 'desc' }, { createdAt: 'desc' }],
           include: {
-            author: { select: { id: true, name: true, avatar: true } },
+            author: { select: { id: true, name: true, avatar: true, phone: true } }, vitrine: true,
             likes: true,
             comments: {
               include: { user: { select: { id: true, name: true, avatar: true } } },
@@ -166,7 +166,7 @@ app.get('/api/posts', auth, async (req, res) => {
     const posts = await prisma.post.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
-        author: { select: { id: true, name: true, avatar: true } },
+        author: { select: { id: true, name: true, avatar: true, phone: true } }, vitrine: true,
         likes: true,
         comments: {
           include: { user: { select: { id: true, name: true, avatar: true } } },
@@ -182,7 +182,7 @@ app.get('/api/posts', auth, async (req, res) => {
 
 app.post('/api/posts', auth, upload.array('media', 10), async (req, res) => {
   try {
-    const { content } = req.body;
+    const { content, priceFcfa, category, country, vitrineId } = req.body;
     const mediaUrls = (req.files || []).map(f => f.path);
     if ((!content || !content.trim()) && mediaUrls.length === 0) {
       return res.status(400).json({ error: 'Contenu ou média requis' });
@@ -194,7 +194,7 @@ app.post('/api/posts', auth, upload.array('media', 10), async (req, res) => {
         authorId: req.user.id
       },
       include: {
-        author: { select: { id: true, name: true, avatar: true } },
+        author: { select: { id: true, name: true, avatar: true, phone: true } }, vitrine: true,
         likes: true,
         comments: true
       }
@@ -231,7 +231,7 @@ app.post('/api/posts/:id/like', auth, async (req, res) => {
 app.post('/api/posts/:id/comments', auth, async (req, res) => {
   try {
     const postId = parseInt(req.params.id);
-    const { content } = req.body;
+    const { content, priceFcfa, category, country, vitrineId } = req.body;
     if (!content || !content.trim()) return res.status(400).json({ error: 'Commentaire vide' });
     const post = await prisma.post.findUnique({ where: { id: postId } });
     if (!post) return res.status(404).json({ error: 'Post introuvable' });
@@ -395,6 +395,77 @@ app.post('/api/notifications/read-all', auth, async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
+
+// --- VITRINES SAHEL-PRO, COUVERTURE & SPONSORING MOBILE MONEY ---
+app.post('/api/profile/cover', authMiddleware, upload.single('cover'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'Image requise' });
+    const user = await prisma.user.update({
+      where: { id: req.user.id },
+      data: { coverImage: req.file.path },
+    });
+    res.json({ coverImage: user.coverImage });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/vitrines', authMiddleware, async (req, res) => {
+  try {
+    const vitrines = await prisma.vitrine.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: { owner: { select: { id: true, name: true, phone: true } } },
+    });
+    res.json(vitrines);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/vitrines', authMiddleware, upload.single('logo'), async (req, res) => {
+  try {
+    const { name, category, city, country, whatsapp, description } = req.body;
+    if (!name || !category || !city) return res.status(400).json({ error: 'Nom, catégorie et ville requis' });
+    const vitrine = await prisma.vitrine.create({
+      data: {
+        name,
+        category,
+        city,
+        country: country || 'Burkina Faso',
+        whatsapp: whatsapp || '',
+        description: description || '',
+        logo: req.file ? req.file.path : null,
+        ownerId: req.user.id,
+      },
+    });
+    res.json(vitrine);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/posts/:id/sponsor', authMiddleware, async (req, res) => {
+  try {
+    const postId = parseInt(req.params.id);
+    const { operator, phone, days, amountFcfa } = req.body;
+    if (!operator || !phone || !days) {
+      return res.status(400).json({ error: 'Opérateur Mobile Money, numéro et durée requis.' });
+    }
+    const post = await prisma.post.findUnique({ where: { id: postId } });
+    if (!post || post.authorId !== req.user.id) {
+      return res.status(403).json({ error: 'Vous ne pouvez sponsoriser que vos propres publications.' });
+    }
+    const until = new Date();
+    until.setDate(until.getDate() + parseInt(days));
+    const paymentRef = operator.toUpperCase() + '-' + Date.now();
+
+    const updated = await prisma.post.update({
+      where: { id: postId },
+      data: {
+        isSponsored: true,
+        sponsoredUntil: until,
+        sponsorPlan: amountFcfa + ' FCFA (' + days + 'j via ' + operator + ')',
+        paymentRef,
+      },
+    });
+    res.json({ ok: true, post: updated, paymentRef });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
 app.listen(PORT, () => {
   console.log(`Serveur SAHELNET démarré sur http://localhost:${PORT}`);
 });

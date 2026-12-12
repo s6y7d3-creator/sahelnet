@@ -2,678 +2,123 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SAHELNET - Réseau Social</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAHELNET - Réseau Social & Vitrines AES</title>
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#ea580c">
-  <link rel="apple-touch-icon" href="/icon-512.png">
+  <meta name="theme-color" content="#d97706">
+  <link rel="apple-touch-icon" href="/icon-512.png?v=6">
   <style>
     :root {
       --bg: #f1f5f9;
       --surface: #ffffff;
-      --surface-alt: #f8fafc;
+      --surface-2: #f8fafc;
       --text: #0f172a;
-      --text-muted: #64748b;
+      --muted: #64748b;
       --border: #e2e8f0;
       --primary: #ea580c;
-      --primary-hover: #c2410c;
-      --primary-soft: #fff7ed;
-      --gradient: linear-gradient(135deg, #f97316, #dc2626);
-      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
-      --nav-bg: rgba(255, 255, 255, 0.88);
+      --primary-grad: linear-gradient(135deg, #f59e0b, #ea580c, #dc2626);
+      --green: #16a34a;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
-
     body.dark {
-      --bg: #0b0f19;
-      --surface: #131a2a;
-      --surface-alt: #1a2336;
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-2: #0f172a;
       --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: #243049;
-      --primary: #f97316;
-      --primary-hover: #fb923c;
-      --primary-soft: rgba(249, 115, 22, 0.14);
-      --shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.45);
-      --nav-bg: rgba(19, 26, 42, 0.88);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      transition: background 0.25s, color 0.25s;
-      padding-bottom: 76px;
-    }
-
-    /* AUTH SCREEN */
-    .auth-wrapper {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.14), transparent 45%),
-                  radial-gradient(circle at bottom left, rgba(220, 38, 38, 0.1), transparent 45%),
-                  var(--bg);
-    }
-
-    .auth-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 36px 28px;
-      width: 100%;
-      max-width: 410px;
-      box-shadow: var(--shadow);
-      text-align: center;
-    }
-
-    .brand-logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      background: var(--gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: var(--gradient);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 20px;
-      -webkit-text-fill-color: #fff;
-      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.35);
-    }
-
-    .auth-sub {
-      color: var(--text-muted);
-      font-size: 14px;
-      margin: 8px 0 24px;
-    }
-
-    .input-group {
-      text-align: left;
-      margin-bottom: 14px;
-    }
-
-    .input-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    input, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    input:focus, textarea:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-soft);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 14px;
-      border: none;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      transition: transform 0.12s, background 0.2s, opacity 0.2s;
-    }
-
-    .btn:active { transform: scale(0.97); }
-    .btn-primary {
-      background: var(--gradient);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
-    }
-    .btn-primary:hover { opacity: 0.94; }
-    .btn-soft {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-    .btn-ghost {
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-sm { padding: 7px 13px; font-size: 13px; border-radius: 11px; }
-    .w-full { width: 100%; }
-
-    .link-toggle {
-      margin-top: 18px;
-      font-size: 13px;
-      color: var(--primary);
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-block;
-    }
-
-    /* TOP HEADER */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: var(--nav-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 20px;
-    }
-
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .search-box {
-      position: relative;
-      width: 240px;
-    }
-
-    .search-box input {
-      padding: 9px 14px 9px 36px;
-      border-radius: 99px;
-      font-size: 13px;
-      background: var(--surface-alt);
-    }
-
-    .search-box svg {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      width: 16px;
-      height: 16px;
-    }
-
-    .topbar-nav {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .nav-pill {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 9px 14px;
-      border-radius: 12px;
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .nav-pill:hover {
-      background: var(--surface-alt);
-      color: var(--text);
-    }
-
-    .nav-pill.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    .badge-count {
-      background: #ef4444;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 99px;
-      line-height: 1;
-    }
-
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    /* MAIN 3-COLUMN LAYOUT */
-    .layout {
-      max-width: 1180px;
-      margin: 22px auto;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: 260px minmax(0, 1fr) 290px;
-      gap: 22px;
-      align-items: start;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
-    }
-
-    .sidebar-sticky {
-      position: sticky;
-      top: 84px;
-    }
-
-    /* AVATAR */
-    .avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: var(--gradient);
-      color: #fff;
-      font-weight: 700;
-      font-size: 17px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      border: 2px solid var(--surface);
-      box-shadow: 0 0 0 2px var(--primary);
-    }
-
-    .avatar-lg {
-      width: 82px;
-      height: 82px;
-      font-size: 30px;
-    }
-
-    /* MINI PROFILE SIDEBAR */
-    .mini-profile-cover {
-      height: 64px;
-      border-radius: 14px;
-      background: var(--gradient);
-      margin-bottom: -32px;
-    }
-
-    .mini-profile-body {
-      text-align: center;
-      padding: 0 8px;
-    }
-
-    .mini-profile-body h3 {
-      margin-top: 10px;
-      font-size: 16px;
-    }
-
-    .mini-profile-body p {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    /* COMPOSER */
-    .composer-top {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-    }
-
-    .composer-top textarea {
-      border: none;
-      background: var(--surface-alt);
-      resize: none;
-      min-height: 76px;
-      border-radius: 16px;
-    }
-
-    .composer-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .file-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 14px;
-      border-radius: 12px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--text);
-    }
-
-    .preview-strip {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-
-    .preview-strip img, .preview-strip video {
-      width: 72px;
-      height: 72px;
-      object-fit: cover;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    /* POST CARD */
-    .post-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .post-author {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      cursor: pointer;
-    }
-
-    .post-author-name {
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .post-author-name:hover { color: var(--primary); }
-
-    .post-time {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .post-text {
-      font-size: 15px;
-      line-height: 1.55;
-      margin-bottom: 12px;
-      white-space: pre-wrap;
-    }
-
-    .post-media-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-      border-radius: 16px;
-      overflow: hidden;
-    }
-
-    .post-media-grid img, .post-media-grid video {
-      width: 100%;
-      max-height: 440px;
-      object-fit: cover;
-      border-radius: 14px;
-      background: #000;
-    }
-
-    .post-footer {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .action-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 99px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .action-chip.liked {
-      background: #fef2f2;
-      color: #ef4444;
-      border-color: #fecaca;
-    }
-
-    body.dark .action-chip.liked {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: rgba(239, 68, 68, 0.35);
-    }
-
-    /* COMMENTS */
-    .comments-box {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .comment-item {
-      display: flex;
-      gap: 9px;
-      margin-bottom: 9px;
-      font-size: 13px;
-    }
-
-    .comment-bubble {
-      background: var(--surface-alt);
-      padding: 8px 12px;
-      border-radius: 14px;
-      flex: 1;
-    }
-
-    .comment-form {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .comment-form input {
-      padding: 8px 13px;
-      border-radius: 99px;
-      font-size: 13px;
-    }
-
-    /* FRIENDS & SUGGESTIONS */
-    .user-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .user-row:last-child { border-bottom: none; }
-
-    .user-row-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      min-width: 0;
-    }
-
-    .user-row-name {
-      font-weight: 600;
-      font-size: 14px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* MESSAGES */
-    .chat-layout {
-      display: grid;
-      grid-template-columns: 220px 1fr;
-      gap: 14px;
-      min-height: 430px;
-    }
-
-    .chat-users {
-      border-right: 1px solid var(--border);
-      padding-right: 10px;
-    }
-
-    .chat-user-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 14px;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-      margin-bottom: 4px;
-    }
-
-    .chat-user-btn.active, .chat-user-btn:hover {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    .chat-box {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .chat-messages {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 340px;
-      overflow-y: auto;
-      padding: 6px;
-    }
-
-    .msg-bubble {
-      max-width: 75%;
-      padding: 10px 14px;
-      border-radius: 18px;
-      font-size: 14px;
-      line-height: 1.4;
-    }
-
-    .msg-me {
-      align-self: flex-end;
-      background: var(--gradient);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg-them {
-      align-self: flex-start;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
-    }
-
-    /* MOBILE BOTTOM BAR */
-    .bottom-nav {
-      display: none;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 64px;
-      background: var(--nav-bg);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      z-index: 60;
-      justify-content: space-around;
-      align-items: center;
-      padding: 0 6px;
-    }
-
-    .bottom-nav button {
-      position: relative;
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 6px 10px;
-    }
-
-    .bottom-nav button.active {
-      color: var(--primary);
-    }
-
+      --muted: #94a3b8;
+      --border: #334155;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; transition: background 0.2s, color 0.2s; }
     .hidden { display: none !important; }
 
-    @media (max-width: 980px) {
-      .layout { grid-template-columns: 1fr; }
-      .left-col, .right-col { display: none; }
-    }
+    /* AUTH */
+    .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at top left, rgba(245,158,11,0.15), transparent 50%), radial-gradient(circle at bottom right, rgba(220,38,38,0.12), transparent 50%), var(--bg); }
+    .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 36px 30px; width: 100%; max-width: 430px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+    .auth-header { text-align: center; margin-bottom: 24px; }
+    .auth-brand { display: inline-flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 900; color: var(--primary); margin-bottom: 6px; }
+    .auth-subtitle { color: var(--muted); font-size: 14px; }
+    .input-group { margin-bottom: 14px; }
+    .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    input, select, textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 14px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .btn { border: none; border-radius: 12px; padding: 12px 18px; font-weight: 700; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.1s, opacity 0.2s; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary-grad); color: #fff; box-shadow: 0 6px 18px rgba(234, 88, 12, 0.28); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-whatsapp { background: #16a34a; color: #fff; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+    .w-full { width: 100%; }
+    .link-toggle { display: block; text-align: center; margin-top: 16px; color: var(--primary); font-weight: 700; font-size: 14px; cursor: pointer; }
 
-    @media (max-width: 720px) {
-      .topbar-nav { display: none; }
-      .search-box { width: 165px; }
-      .bottom-nav { display: flex; }
+    /* TOPBAR */
+    .topbar { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,0.85); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    body.dark .topbar { background: rgba(30,41,59,0.88); }
+    .topbar-left { display: flex; align-items: center; gap: 14px; }
+    .brand-logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; cursor: pointer; background: var(--primary-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .search-box { position: relative; width: 220px; }
+    .search-box input { padding: 8px 14px; border-radius: 99px; font-size: 13px; }
+    .nav-tabs { display: flex; gap: 6px; }
+    .nav-btn { background: transparent; border: none; color: var(--muted); font-weight: 700; font-size: 13px; padding: 8px 13px; border-radius: 12px; cursor: pointer; position: relative; display: flex; align-items: center; gap: 6px; }
+    .nav-btn.active { background: rgba(234, 88, 12, 0.12); color: var(--primary); }
+    .badge-count { background: #dc2626; color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 99px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .pill-toggle { padding: 7px 11px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .pill-toggle.active-data { border-color: #16a34a; color: #16a34a; background: rgba(22, 163, 74, 0.1); }
+
+    /* LAYOUT */
+    .main-grid { max-width: 1180px; margin: 20px auto; padding: 0 16px 80px; display: grid; grid-template-columns: 260px 1fr 290px; gap: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: var(--primary-grad); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+    .avatar-lg { width: 78px; height: 78px; font-size: 28px; border: 3px solid var(--surface); }
+
+    /* FILTERS & COMPOSER */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip { padding: 6px 13px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .composer-meta { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .composer-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; flex-wrap: wrap; }
+
+    /* POST CARD */
+    .post-card.sponsored { border: 2px solid #f59e0b; background: linear-gradient(to bottom, rgba(245, 158, 11, 0.05), var(--surface)); }
+    .sponsored-tag { display: inline-flex; align-items: center; gap: 4px; background: #fef3c7; color: #b45309; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; margin-bottom: 8px; }
+    .post-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .post-author-info { display: flex; gap: 10px; align-items: center; }
+    .aes-badge { font-size: 11px; background: rgba(22, 163, 74, 0.12); color: #16a34a; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+    .price-banner { display: flex; justify-content: space-between; align-items: center; background: var(--surface-2); border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; margin: 10px 0; }
+    .price-tag { font-size: 16px; font-weight: 900; color: var(--primary); }
+    .post-media { margin-top: 10px; border-radius: 14px; overflow: hidden; }
+    .post-media img, .post-media video { width: 100%; max-height: 460px; object-fit: cover; display: block; border-radius: 12px; margin-top: 6px; }
+    .post-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 12px; flex-wrap: wrap; gap: 8px; }
+    .action-group { display: flex; gap: 8px; }
+
+    /* VITRINES */
+    .vitrine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .vitrine-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+
+    /* COVER */
+    .profile-cover { height: 160px; border-radius: 14px; background: var(--primary-grad); background-size: cover; background-position: center; position: relative; margin-bottom: -38px; }
+
+    /* MODAL */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px; width: 100%; max-width: 440px; box-shadow: 0 25px 60px rgba(0,0,0,0.3); }
+
+    /* CHAT */
+    .chat-layout { display: grid; grid-template-columns: 220px 1fr; gap: 12px; min-height: 380px; }
+    .chat-messages { height: 280px; overflow-y: auto; padding: 10px; background: var(--surface-2); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .msg-bubble { padding: 9px 13px; border-radius: 14px; max-width: 78%; font-size: 13px; }
+    .msg-mine { background: var(--primary); color: #fff; align-self: flex-end; }
+    .msg-theirs { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; }
+
+    /* MOBILE BAR */
+    .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); z-index: 60; justify-content: space-around; padding: 8px 4px; }
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .left-col, .right-col, .nav-tabs, .search-box { display: none; }
+      .mobile-nav { display: flex; }
+      .composer-meta { grid-template-columns: 1fr; }
       .chat-layout { grid-template-columns: 1fr; }
-      .chat-users { border-right: none; border-bottom: 1px solid var(--border); padding-bottom: 10px; display: flex; overflow-x: auto; gap: 6px; }
-      .chat-user-btn { width: auto; flex-shrink: 0; }
     }
   </style>
 </head>
@@ -682,293 +127,376 @@
   <!-- AUTH VIEW -->
   <div id="authView" class="auth-wrapper">
     <div class="auth-card">
-      <div class="brand-logo">
-        <img src="/icon-512.png?v=6" alt="SAHELNET" style="width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 4px 12px rgba(234,88,12,0.25);"> SAHELNET
+      <div class="auth-header">
+        <div class="auth-brand">
+          <img src="/icon-512.png?v=6" alt="SAHELNET" style="width:44px;height:44px;border-radius:12px;object-fit:cover;box-shadow:0 4px 12px rgba(234,88,12,0.25);">
+          <span>SAHELNET</span>
+        </div>
+        <p class="auth-subtitle">Le réseau social & marché connecté de l'AES (🇧🇫 🇲🇱 🇳🇪)</p>
       </div>
-      <p class="auth-sub" id="authSubtitle">Connectez-vous avec votre communauté au Sahel</p>
-
       <form id="authForm">
         <div class="input-group hidden" id="nameGroup">
           <label>Nom complet</label>
           <input type="text" id="authName" placeholder="Ex : Moussa Traoré" />
-
           <label style="margin-top:12px;">Téléphone AES (Burkina, Mali ou Niger uniquement)</label>
           <div style="display:flex; gap:8px;">
-            <select id="regCountry" style="padding:11px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; font-weight:600;">
+            <select id="regCountry" style="width:auto; font-weight:700;">
               <option value="+226">🇧🇫 +226 (Burkina)</option>
               <option value="+223">🇲🇱 +223 (Mali)</option>
               <option value="+227">🇳🇪 +227 (Niger)</option>
             </select>
-            <input type="tel" id="regPhone" placeholder="8 chiffres (ex: 70000000)" maxlength="8" style="flex:1; margin-bottom:0;" />
+            <input type="tel" id="regPhone" placeholder="8 chiffres (ex: 70000000)" maxlength="8" />
           </div>
         </div>
         <div class="input-group">
           <label>Adresse email</label>
           <input type="email" id="authEmail" placeholder="exemple@email.com" required />
         </div>
-
-      
         <div class="input-group">
           <label>Mot de passe</label>
           <input type="password" id="authPassword" placeholder="••••••••" required />
         </div>
         <button type="submit" class="btn btn-primary w-full" id="authSubmitBtn">Se connecter</button>
       </form>
-
       <span class="link-toggle" id="toggleAuthMode">Pas encore de compte ? Créer un compte</span>
     </div>
   </div>
 
-  <!-- MAIN APP VIEW -->
+  <!-- MAIN APP -->
   <div id="appView" class="hidden">
     <header class="topbar">
       <div class="topbar-left">
-        <div class="brand-logo" style="cursor:pointer; font-size:21px;" onclick="switchTab('feed')">
-          <img src="/icon-512.png?v=6" alt="SAHELNET" style="width:42px;height:42px;border-radius:12px;object-fit:cover;box-shadow:0 4px 12px rgba(234,88,12,0.25);">
-          SAHELNET
+        <div class="brand-logo" onclick="switchTab('feed')">
+          <img src="/icon-512.png?v=6" alt="SAHELNET" style="width:36px;height:36px;border-radius:10px;object-fit:cover;">
+          <span>SAHELNET</span>
         </div>
         <div class="search-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input type="text" id="searchInput" placeholder="Rechercher..." oninput="handleSearch(this.value)" />
+          <input type="text" id="searchInput" placeholder="Rechercher membre, produit..." oninput="renderFeed()" />
         </div>
       </div>
 
-      <nav class="topbar-nav">
-        <button class="nav-pill active" data-tab="feed" onclick="switchTab('feed')">Fil</button>
-        <button class="nav-pill" data-tab="friends" onclick="switchTab('friends')">Amis</button>
-        <button class="nav-pill" data-tab="messages" onclick="switchTab('messages')">
-          Messages <span id="msgBadgeTop" class="badge-count hidden">0</span>
-        </button>
-        <button class="nav-pill" data-tab="notifications" onclick="switchTab('notifications')">
-          Alertes <span id="notifBadgeTop" class="badge-count hidden">0</span>
-        </button>
-        <button class="nav-pill" data-tab="profile" onclick="switchTab('profile')">Profil</button>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-tab="feed" onclick="switchTab('feed')">🏠 Fil & Marché</button>
+        <button class="nav-btn" data-tab="vitrines" onclick="switchTab('vitrines')">🏪 Vitrines PRO</button>
+        <button class="nav-btn" data-tab="friends" onclick="switchTab('friends')">👥 Amis</button>
+        <button class="nav-btn" data-tab="messages" onclick="switchTab('messages')">💬 Messages <span id="msgBadge" class="badge-count hidden">0</span></button>
+        <button class="nav-btn" data-tab="notifications" onclick="switchTab('notifications')">🔔 Alertes <span id="notifBadge" class="badge-count hidden">0</span></button>
+        <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">👤 Profil</button>
       </nav>
 
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button class="icon-btn" onclick="toggleTheme()" title="Mode sombre / clair" id="themeBtn">🌙</button>
-        <button class="btn btn-ghost btn-sm" onclick="logout()">Quitter</button>
+      <div class="topbar-right">
+        <button id="dataSaverBtn" class="pill-toggle" onclick="toggleDataSaver()" title="Économiser les mégas internet">📶 Eco Data: OFF</button>
+        <button class="pill-toggle" onclick="toggleDarkMode()" id="darkBtn">🌙</button>
+        <button class="btn btn-secondary btn-sm" onclick="logout()">Quitter</button>
       </div>
     </header>
 
-    <main class="layout">
+    <div class="main-grid">
       <!-- LEFT SIDEBAR -->
-      <aside class="left-col sidebar-sticky">
-        <div class="card" style="padding:12px;">
-          <div class="mini-profile-cover"></div>
-          <div class="mini-profile-body">
-            <div id="sideAvatar" class="avatar avatar-lg" style="margin:0 auto;">S</div>
-            <h3 id="sideName">Membre</h3>
-            <p id="sideLocation">Sahel</p>
-            <p id="sideBio" style="margin-top:8px; font-style:italic;"></p>
-            <button class="btn btn-soft btn-sm w-full" style="margin-top:14px;" onclick="switchTab('profile')">Voir mon profil</button>
-          </div>
+      <aside class="left-col">
+        <div class="card" style="text-align:center;">
+          <div id="sideAvatar" class="avatar avatar-lg" style="margin:0 auto 10px;">S</div>
+          <h3 id="sideName" style="font-size:16px;">Membre</h3>
+          <p id="sideLocation" style="font-size:12px; color:var(--muted); margin-top:4px;">Sahel (AES)</p>
+          <span class="aes-badge" style="display:inline-block; margin-top:8px;">✓ Membre Vérifié AES</span>
+          <button class="btn btn-secondary btn-sm w-full" style="margin-top:14px;" onclick="switchTab('vitrines')">+ Créer ma Vitrine PRO</button>
         </div>
       </aside>
 
       <!-- CENTER CONTENT -->
-      <section class="center-col">
-        <!-- TAB: FEED -->
-        <div id="tab-feed">
+      <main>
+        <!-- FEED TAB -->
+        <section id="tab-feed">
           <div class="card">
-            <div class="composer-top">
+            <div style="display:flex; gap:10px; align-items:flex-start;">
               <div id="composerAvatar" class="avatar">S</div>
-              <textarea id="postContent" placeholder="Quoi de neuf aujourd'hui sur SAHELNET ?"></textarea>
-            </div>
-            <div id="mediaPreview" class="preview-strip"></div>
-            <div class="composer-actions">
-              <label class="file-label">
-                📷 Photos / Vidéos
-                <input type="file" id="postMedia" multiple accept="image/*,video/*" class="hidden" onchange="previewFiles(this.files)" />
-              </label>
-              <button class="btn btn-primary" onclick="createPost()" id="publishBtn">Publier</button>
+              <div style="flex:1;">
+                <textarea id="postContent" rows="2" placeholder="Partagez une actualité ou publiez une offre commerciale..."></textarea>
+                <div class="composer-meta">
+                  <select id="postCategory">
+                    <option value="GENERAL">💬 Actualité / Discussion</option>
+                    <option value="MARCHE">🛒 Offre / Produit à vendre</option>
+                    <option value="AGRI">🌾 Agriculture & Élevage</option>
+                    <option value="SERVICE">🛠️ Service / Emploi</option>
+                  </select>
+                  <select id="postCountry">
+                    <option value="Burkina Faso">🇧🇫 Burkina Faso</option>
+                    <option value="Mali">🇲🇱 Mali</option>
+                    <option value="Niger">🇳🇪 Niger</option>
+                  </select>
+                  <input type="number" id="postPrice" placeholder="Prix FCFA (optionnel)" />
+                </div>
+                <div style="margin-top:8px;">
+                  <select id="postVitrineSelect" style="font-size:13px;">
+                    <option value="">Publier en mon nom personnel</option>
+                  </select>
+                </div>
+                <div class="composer-actions">
+                  <input type="file" id="postMedia" accept="image/*,video/*" multiple style="width:auto; font-size:12px; padding:6px;" />
+                  <button class="btn btn-primary btn-sm" onclick="createPost()">Publier</button>
+                </div>
+              </div>
             </div>
           </div>
-          <div id="feedList"></div>
-        </div>
 
-        <!-- TAB: FRIENDS -->
-        <div id="tab-friends" class="hidden">
+          <!-- FILTRES PAYS & CATEGORIES -->
+          <div class="filter-bar">
+            <button class="chip active" onclick="setFilter('ALL', this)">🌍 Tout l'AES</button>
+            <button class="chip" onclick="setFilter('Burkina Faso', this)">🇧🇫 Burkina</button>
+            <button class="chip" onclick="setFilter('Mali', this)">🇲🇱 Mali</button>
+            <button class="chip" onclick="setFilter('Niger', this)">🇳🇪 Niger</button>
+            <button class="chip" onclick="setFilter('MARCHE', this)">🛒 Marché FCFA</button>
+            <button class="chip" onclick="setFilter('AGRI', this)">🌾 Agri-Élevage</button>
+          </div>
+
+          <div id="feedList"></div>
+        </section>
+
+        <!-- VITRINES SAHEL-PRO TAB -->
+        <section id="tab-vitrines" class="hidden">
           <div class="card">
-            <h3 style="margin-bottom:12px;">Demandes reçues</h3>
-            <div id="incomingRequests"></div>
+            <h3 style="margin-bottom:6px;">🏪 Ouvrir une Vitrine SAHEL-PRO</h3>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Créez votre espace officiel pour votre commerce, ferme, entreprise ou média avec contact WhatsApp direct.</p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <input type="text" id="vitName" placeholder="Nom de la Vitrine (ex: Huge Market BF)" />
+              <select id="vitCategory">
+                <option value="Commerce & Import">Commerce & Import</option>
+                <option value="Agriculture & Élevage">Agriculture & Élevage</option>
+                <option value="Média & Création">Média & Création</option>
+                <option value="Services & Transport">Services & Transport</option>
+              </select>
+              <select id="vitCountry">
+                <option value="Burkina Faso">🇧🇫 Burkina Faso</option>
+                <option value="Mali">🇲🇱 Mali</option>
+                <option value="Niger">🇳🇪 Niger</option>
+              </select>
+              <input type="text" id="vitCity" placeholder="Ville (ex: Bobo-Dioulasso, Bamako...)" />
+              <input type="tel" id="vitWhatsapp" placeholder="Numéro WhatsApp (ex: +22667360154)" />
+              <input type="file" id="vitLogo" accept="image/*" style="padding:8px;" />
+            </div>
+            <textarea id="vitDesc" rows="2" placeholder="Décrivez vos produits ou services..." style="margin-top:10px;"></textarea>
+            <button class="btn btn-primary" style="margin-top:10px;" onclick="createVitrine()">Créer ma Vitrine SAHEL-PRO</button>
+          </div>
+
+          <h3 style="margin:14px 0 10px;">Vitrines actives au Sahel</h3>
+          <div id="vitrinesList" class="vitrine-grid"></div>
+        </section>
+
+        <!-- FRIENDS TAB -->
+        <section id="tab-friends" class="hidden">
+          <div class="card">
+            <h3 style="margin-bottom:12px;">Demandes d'amis reçues</h3>
+            <div id="pendingFriendsList"></div>
           </div>
           <div class="card">
-            <h3 style="margin-bottom:12px;">Mes amis</h3>
-            <div id="friendsList"></div>
-          </div>
-          <div class="card">
-            <h3 style="margin-bottom:12px;">Membres à découvrir</h3>
+            <h3 style="margin-bottom:12px;">Membres de la communauté AES</h3>
             <div id="suggestionsList"></div>
           </div>
-        </div>
+        </section>
 
-        <!-- TAB: MESSAGES -->
-        <div id="tab-messages" class="hidden">
+        <!-- MESSAGES TAB -->
+        <section id="tab-messages" class="hidden">
           <div class="card">
-            <h3 style="margin-bottom:14px;">Messagerie Privée</h3>
+            <h3 style="margin-bottom:12px;">Messagerie privée</h3>
             <div class="chat-layout">
-              <div class="chat-users" id="chatFriendsList"></div>
-              <div class="chat-box">
-                <div class="chat-messages" id="chatMessages">
-                  <p style="color:var(--text-muted); font-size:13px; text-align:center; margin-top:40px;">Sélectionnez un ami pour discuter</p>
+              <div id="chatFriendsList" style="border-right:1px solid var(--border); padding-right:10px;"></div>
+              <div>
+                <div id="chatHeader" style="font-weight:700; margin-bottom:8px; color:var(--primary);">Sélectionnez un contact</div>
+                <div id="chatMessages" class="chat-messages"></div>
+                <div style="display:flex; gap:8px; margin-top:10px;">
+                  <input type="text" id="chatInput" placeholder="Écrire un message..." />
+                  <button class="btn btn-primary btn-sm" onclick="sendMessage()">Envoyer</button>
                 </div>
-                <form id="chatForm" class="comment-form hidden" onsubmit="sendMessage(event)">
-                  <input type="text" id="chatInput" placeholder="Écrire un message..." required />
-                  <button type="submit" class="btn btn-primary btn-sm">Envoyer</button>
-                </form>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- TAB: NOTIFICATIONS -->
-        <div id="tab-notifications" class="hidden">
+        <!-- NOTIFICATIONS TAB -->
+        <section id="tab-notifications" class="hidden">
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <h3>Notifications</h3>
-              <button class="btn btn-soft btn-sm" onclick="markAllNotifsRead()">Tout marquer lu</button>
+              <h3>Alertes & Activités</h3>
+              <button class="btn btn-secondary btn-sm" onclick="markAllRead()">Tout marquer lu</button>
             </div>
-            <div id="notificationsList"></div>
+            <div id="notifList"></div>
           </div>
-        </div>
+        </section>
 
-        <!-- TAB: PROFILE -->
-        <div id="tab-profile" class="hidden">
-          <div class="card">
-            <div class="mini-profile-cover" style="height:110px;"></div>
-            <div style="display:flex; justify-content:space-between; align-items:flex-end; padding:0 12px; margin-top:-20px;">
-              <div id="profileAvatar" class="avatar avatar-lg">S</div>
-              <button class="btn btn-soft btn-sm" id="editProfileBtn" onclick="toggleEditProfile()">Modifier le profil</button>
+        <!-- PROFILE TAB -->
+        <section id="tab-profile" class="hidden">
+          <div class="card" style="padding:0; overflow:hidden;">
+            <div id="profileCover" class="profile-cover">
+              <label class="btn btn-secondary btn-sm" style="position:absolute; right:12px; bottom:12px; cursor:pointer;">
+                📷 Changer couverture
+                <input type="file" accept="image/*" class="hidden" onchange="uploadCover(this)" />
+              </label>
             </div>
-            <div style="padding:14px 12px 4px;">
-              <h2 id="profileName" style="font-size:20px;"></h2>
-              <p id="profileLocation" style="color:var(--text-muted); font-size:13px; margin-top:2px;"></p>
-              <p id="profileBio" style="margin-top:10px; font-size:14px;"></p>
-            </div>
+            <div style="padding:0 20px 20px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px;">
+                <div id="profileAvatar" class="avatar avatar-lg">S</div>
+                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('editProfileBox').classList.toggle('hidden')">✏️ Modifier le profil</button>
+              </div>
+              <h2 id="profileName" style="margin-top:10px;">Utilisateur</h2>
+              <p id="profileBio" style="color:var(--muted); font-size:14px; margin-top:4px;"></p>
+              <p id="profileMeta" style="font-size:12px; color:var(--primary); font-weight:700; margin-top:6px;"></p>
 
-            <form id="editProfileForm" class="hidden" style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);" onsubmit="saveProfile(event)">
-              <div class="input-group">
-                <label>Nom</label>
-                <input type="text" id="editName" required />
+              <div id="editProfileBox" class="hidden" style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
+                <div class="input-group"><label>Nom</label><input type="text" id="editName" /></div>
+                <div class="input-group"><label>Ville / Pays</label><input type="text" id="editLocation" placeholder="Ex: Bobo-Dioulasso, Burkina Faso" /></div>
+                <div class="input-group"><label>Biographie</label><textarea id="editBio" rows="2"></textarea></div>
+                <div class="input-group"><label>Photo de profil</label><input type="file" id="editAvatarFile" accept="image/*" /></div>
+                <button class="btn btn-primary btn-sm" onclick="saveProfile()">Enregistrer</button>
               </div>
-              <div class="input-group">
-                <label>Ville / Pays</label>
-                <input type="text" id="editLocation" placeholder="Ex : Bobo-Dioulasso, Burkina Faso" />
-              </div>
-              <div class="input-group">
-                <label>Biographie</label>
-                <textarea id="editBio" rows="2" placeholder="Parlez un peu de vous..."></textarea>
-              </div>
-              <div class="input-group">
-                <label>Photo de profil</label>
-                <input type="file" id="editAvatarFile" accept="image/*" />
-              </div>
-              <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
-            </form>
+            </div>
           </div>
-          <div id="profilePosts"></div>
-        </div>
-      </section>
+          <div id="myPostsList"></div>
+        </section>
+      </main>
 
       <!-- RIGHT SIDEBAR -->
-      <aside class="right-col sidebar-sticky">
+      <aside class="right-col">
         <div class="card">
-          <h4 style="margin-bottom:10px; font-size:14px; color:var(--text-muted);">SUGGESTIONS D'AMIS</h4>
+          <h4 style="font-size:13px; color:var(--muted); text-transform:uppercase; margin-bottom:12px;">🏪 Vitrines en vedette</h4>
+          <div id="rightVitrines"></div>
+        </div>
+        <div class="card">
+          <h4 style="font-size:13px; color:var(--muted); text-transform:uppercase; margin-bottom:12px;">👥 Membres AES</h4>
           <div id="rightSuggestions"></div>
         </div>
       </aside>
-    </main>
+    </div>
 
-    <!-- MOBILE BOTTOM NAV -->
-    <nav class="bottom-nav">
-      <button class="active" data-tab="feed" onclick="switchTab('feed')">🏠<span>Fil</span></button>
-      <button data-tab="friends" onclick="switchTab('friends')">👥<span>Amis</span></button>
-      <button data-tab="messages" onclick="switchTab('messages')">💬<span>Messages</span></button>
-      <button data-tab="notifications" onclick="switchTab('notifications')">🔔<span>Alertes</span></button>
-      <button data-tab="profile" onclick="switchTab('profile')">👤<span>Profil</span></button>
+    <!-- MOBILE BOTTOM BAR -->
+    <nav class="mobile-nav">
+      <button class="nav-btn active" data-tab="feed" onclick="switchTab('feed')">🏠 Fil</button>
+      <button class="nav-btn" data-tab="vitrines" onclick="switchTab('vitrines')">🏪 PRO</button>
+      <button class="nav-btn" data-tab="friends" onclick="switchTab('friends')">👥 Amis</button>
+      <button class="nav-btn" data-tab="messages" onclick="switchTab('messages')">💬 Chat</button>
+      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">👤 Profil</button>
     </nav>
+  </div>
+
+  <!-- MODAL SPONSORING MOBILE MONEY -->
+  <div id="sponsorModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="margin-bottom:6px;">🚀 Sponsoriser cette publication</h3>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Placez votre publication en tête du fil d'actualité de tous les membres du Burkina, Mali et Niger.</p>
+      <input type="hidden" id="sponsorPostId" />
+      <div class="input-group">
+        <label>Choisir la formule (FCFA)</label>
+        <select id="sponsorPlan">
+          <option value="1|500">24 Heures — 500 FCFA</option>
+          <option value="3|1500">3 Jours — 1 500 FCFA</option>
+          <option value="7|3000">7 Jours — 3 000 FCFA</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Moyen de paiement Mobile Money</label>
+        <select id="sponsorOperator">
+          <option value="Orange Money">🟠 Orange Money</option>
+          <option value="Moov Money">🔵 Moov Money</option>
+          <option value="Wave">🐧 Wave</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Numéro Mobile Money</label>
+        <input type="tel" id="sponsorPhone" placeholder="Ex : 70000000" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+        <button class="btn btn-secondary" onclick="closeSponsorModal()">Annuler</button>
+        <button class="btn btn-primary" onclick="confirmSponsorPayment()">Payer & Sponsoriser</button>
+      </div>
+    </div>
   </div>
 
   <script>
     let token = localStorage.getItem('sahelnet_token');
     let currentUser = null;
-    let isRegister = false;
+    let isRegisterMode = false;
     let allPosts = [];
+    let currentFilter = 'ALL';
+    let dataSaver = localStorage.getItem('sahelnet_datasaver') === '1';
     let activeChatFriendId = null;
 
-    if (localStorage.getItem('sahelnet_theme') === 'dark') {
-      document.body.classList.add('dark');
-      document.getElementById('themeBtn').textContent = '☀️';
+    if (localStorage.getItem('sahelnet_dark') === '1') document.body.classList.add('dark');
+    updateDataSaverUI();
+
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('sahelnet_dark', document.body.classList.contains('dark') ? '1' : '0');
     }
 
-    function toggleTheme() {
-      document.body.classList.toggle('dark');
-      const isDark = document.body.classList.contains('dark');
-      localStorage.setItem('sahelnet_theme', isDark ? 'dark' : 'light');
-      document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+    function toggleDataSaver() {
+      dataSaver = !dataSaver;
+      localStorage.setItem('sahelnet_datasaver', dataSaver ? '1' : '0');
+      updateDataSaverUI();
+      renderFeed();
+    }
+
+    function updateDataSaverUI() {
+      const btn = document.getElementById('dataSaverBtn');
+      if (!btn) return;
+      btn.textContent = dataSaver ? '📶 Eco Data: ON' : '📶 Eco Data: OFF';
+      btn.classList.toggle('active-data', dataSaver);
+    }
+
+    function optimizeImg(url) {
+      if (!url) return '';
+      if (dataSaver && url.includes('res.cloudinary.com') && url.includes('/upload/')) {
+        return url.replace('/upload/', '/upload/q_auto:low,w_500/');
+      }
+      return url;
     }
 
     document.getElementById('toggleAuthMode').onclick = () => {
-      isRegister = !isRegister;
-      document.getElementById('nameGroup').classList.toggle('hidden', !isRegister);
-      document.getElementById('authSubmitBtn').textContent = isRegister ? "S'inscrire" : "Se connecter";
-      document.getElementById('toggleAuthMode').textContent = isRegister ? "Déjà un compte ? Se connecter" : "Pas encore de compte ? Créer un compte";
+      isRegisterMode = !isRegisterMode;
+      document.getElementById('nameGroup').classList.toggle('hidden', !isRegisterMode);
+      document.getElementById('authSubmitBtn').textContent = isRegisterMode ? "S'inscrire" : "Se connecter";
+      document.getElementById('toggleAuthMode').textContent = isRegisterMode ? "Déjà un compte ? Se connecter" : "Pas encore de compte ? Créer un compte";
     };
 
     document.getElementById('authForm').onsubmit = async (e) => {
       e.preventDefault();
-      const email = document.getElementById('authEmail').value;
+      const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
-      const name = document.getElementById('authName').value;
-      const url = isRegister ? '/api/auth/register' : '/api/auth/login';
-      const body = isRegister ? { name, email, password } : { email, password };
+      const endpoint = isRegisterMode ? '/api/auth/register' : '/api/auth/login';
+      const payload = isRegisterMode
+        ? {
+            name: document.getElementById('authName').value.trim(),
+            email,
+            phone: document.getElementById('regCountry').value + document.getElementById('regPhone').value.trim(),
+            password
+          }
+        : { email, password };
 
       try {
-        const res = await fetch(url, {
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
-        if (!res.ok) return alert(data.error || 'Erreur de connexion');
+        if (!res.ok) return alert(data.error || 'Erreur');
         token = data.token;
         localStorage.setItem('sahelnet_token', token);
         initApp();
       } catch (err) {
-        alert('Impossible de joindre le serveur');
+        alert('Erreur réseau');
       }
     };
 
-    function logout() {
-      localStorage.removeItem('sahelnet_token');
-      token = null;
-      location.reload();
-    }
-
-    async function api(url, options = {}) {
-      options.headers = options.headers || {};
-      options.headers['Authorization'] = 'Bearer ' + token;
-      const res = await fetch(url, options);
+    async function api(url, opts = {}) {
+      opts.headers = opts.headers || {};
+      opts.headers['Authorization'] = 'Bearer ' + token;
+      const res = await fetch(url, opts);
       if (res.status === 401) { logout(); throw new Error('Non autorisé'); }
       return res.json();
     }
 
-    function renderAvatar(el, user) {
-      if (!el || !user) return;
-      if (user.avatar) {
-        el.innerHTML = `<img src="${user.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
-      } else {
-        el.textContent = (user.name || 'S')[0].toUpperCase();
-      }
-    }
-
-    function avatarHtml(user, size = 44) {
-      if (user && user.avatar) {
-        return `<img src="${user.avatar}" class="avatar" style="width:${size}px;height:${size}px;">`;
-      }
-      const letter = (user && user.name ? user.name[0] : 'S').toUpperCase();
-      return `<div class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.4)}px;">${letter}</div>`;
+    function logout() {
+      localStorage.removeItem('sahelnet_token');
+      location.reload();
     }
 
     async function initApp() {
@@ -977,230 +505,314 @@
         currentUser = await api('/api/me');
         document.getElementById('authView').classList.add('hidden');
         document.getElementById('appView').classList.remove('hidden');
-
-        document.getElementById('sideName').textContent = currentUser.name;
-        document.getElementById('sideLocation').textContent = currentUser.location || 'Sahel';
-        document.getElementById('sideBio').textContent = currentUser.bio || '';
-        renderAvatar(document.getElementById('sideAvatar'), currentUser);
-        renderAvatar(document.getElementById('composerAvatar'), currentUser);
-
-        loadPosts();
+        renderUserInfo();
+        loadFeed();
+        loadVitrines();
         loadFriends();
         loadNotifications();
-        setInterval(() => {
-          loadNotifications();
-          if (activeChatFriendId) loadChatMessages(activeChatFriendId);
-        }, 8000);
       } catch (e) {
-        console.error(e);
+        logout();
       }
+    }
+
+    function renderAvatar(user, sizeClass = '') {
+      if (user && user.avatar) {
+        return `<img src="${optimizeImg(user.avatar)}" class="avatar ${sizeClass}" />`;
+      }
+      const letter = (user && user.name ? user.name[0] : 'S').toUpperCase();
+      return `<div class="avatar ${sizeClass}">${letter}</div>`;
+    }
+
+    function renderUserInfo() {
+      document.getElementById('sideName').textContent = currentUser.name;
+      document.getElementById('sideLocation').textContent = currentUser.location || 'Sahel (AES)';
+      document.getElementById('sideAvatar').outerHTML = renderAvatar(currentUser, 'avatar-lg').replace('class="avatar', 'id="sideAvatar" class="avatar');
+      document.getElementById('composerAvatar').outerHTML = renderAvatar(currentUser).replace('class="avatar', 'id="composerAvatar" class="avatar');
+
+      document.getElementById('profileName').textContent = currentUser.name;
+      document.getElementById('profileBio').textContent = currentUser.bio || 'Aucune biographie renseignée.';
+      document.getElementById('profileMeta').textContent = (currentUser.location || 'Sahel') + (currentUser.phone ? ' • ' + currentUser.phone : '');
+      document.getElementById('profileAvatar').outerHTML = renderAvatar(currentUser, 'avatar-lg').replace('class="avatar', 'id="profileAvatar" class="avatar');
+      if (currentUser.coverImage) {
+        document.getElementById('profileCover').style.backgroundImage = `url('${optimizeImg(currentUser.coverImage)}')`;
+      }
+      document.getElementById('editName').value = currentUser.name || '';
+      document.getElementById('editLocation').value = currentUser.location || '';
+      document.getElementById('editBio').value = currentUser.bio || '';
     }
 
     function switchTab(tab) {
-      ['feed', 'friends', 'messages', 'notifications', 'profile'].forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
-      });
-      document.querySelectorAll('[data-tab]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
-      });
-      if (tab === 'feed') loadPosts();
-      if (tab === 'friends' || tab === 'messages') loadFriends();
-      if (tab === 'notifications') loadNotifications();
-      if (tab === 'profile') openUserProfile(currentUser.id);
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'profile') renderMyPosts();
     }
 
-    function previewFiles(files) {
-      const strip = document.getElementById('mediaPreview');
-      strip.innerHTML = '';
-      Array.from(files).forEach(file => {
-        const url = URL.createObjectURL(file);
-        if (file.type.startsWith('video/')) {
-          strip.innerHTML += `<video src="${url}" muted></video>`;
-        } else {
-          strip.innerHTML += `<img src="${url}">`;
-        }
+    function setFilter(val, btn) {
+      currentFilter = val;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderFeed();
+    }
+
+    async function loadFeed() {
+      allPosts = await api('/api/posts');
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const filtered = allPosts.filter(p => {
+        const matchQ = !q || (p.content || '').toLowerCase().includes(q) || (p.author.name || '').toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (currentFilter === 'ALL') return true;
+        return p.country === currentFilter || p.category === currentFilter;
       });
+      document.getElementById('feedList').innerHTML = filtered.map(renderPostCard).join('') || '<p style="text-align:center;color:var(--muted);padding:20px;">Aucune publication trouvée.</p>';
+    }
+
+    function renderMyPosts() {
+      const mine = allPosts.filter(p => p.authorId === currentUser.id);
+      document.getElementById('myPostsList').innerHTML = mine.map(renderPostCard).join('');
+    }
+
+    function renderPostCard(p) {
+      const isMine = p.authorId === currentUser.id;
+      const authorName = p.vitrine ? `🏪 ${p.vitrine.name}` : p.author.name;
+      const waPhone = (p.vitrine && p.vitrine.whatsapp) || p.author.phone || '';
+      const cleanWa = waPhone.replace(/[^0-9]/g, '');
+
+      const mediaHtml = (p.media || []).map(m =>
+        m.type === 'video'
+          ? `<video src="${m.url}" controls></video>`
+          : `<img src="${optimizeImg(m.url)}" loading="lazy" />`
+      ).join('');
+
+      const priceHtml = p.priceFcfa
+        ? `<div class="price-banner">
+             <div><span style="font-size:12px;color:var(--muted);">Offre (${p.country})</span><div class="price-tag">${p.priceFcfa.toLocaleString()} FCFA</div></div>
+             ${cleanWa ? `<a href="https://wa.me/${cleanWa}?text=${encodeURIComponent('Bonjour, je suis intéressé par votre offre sur SAHELNET : ' + p.content)}" target="_blank" class="btn btn-whatsapp btn-sm">💬 WhatsApp</a>` : ''}
+           </div>`
+        : '';
+
+      const liked = (p.likes || []).some(l => l.userId === currentUser.id);
+      const commentsHtml = (p.comments || []).map(c => `<div style="font-size:12px;padding:6px 10px;background:var(--surface-2);border-radius:10px;margin-top:6px;"><strong>${c.author.name}:</strong> ${c.content}</div>`).join('');
+
+      return `
+        <div class="card post-card ${p.isSponsored ? 'sponsored' : ''}">
+          ${p.isSponsored ? `<div class="sponsored-tag">🚀 Sponsorisé • ${p.sponsorPlan || 'En vedette AES'}</div>` : ''}
+          <div class="post-header">
+            <div class="post-author-info">
+              ${renderAvatar(p.author)}
+              <div>
+                <div style="font-weight:800;font-size:14px;">${authorName} <span class="aes-badge">${p.country || 'AES'}</span></div>
+                <div style="font-size:11px;color:var(--muted);">${new Date(p.createdAt).toLocaleString('fr-FR')} • ${p.category || 'GENERAL'}</div>
+              </div>
+            </div>
+            ${isMine && !p.isSponsored ? `<button class="btn btn-secondary btn-sm" onclick="openSponsorModal(${p.id})">🚀 Sponsoriser</button>` : ''}
+          </div>
+          <p style="font-size:14px;line-height:1.5;white-space:pre-line;">${p.content}</p>
+          ${priceHtml}
+          <div class="post-media">${mediaHtml}</div>
+          <div class="post-footer">
+            <div class="action-group">
+              <button class="btn btn-secondary btn-sm" onclick="toggleLike(${p.id})">${liked ? '❤️' : '🤍'} ${(p.likes || []).length}</button>
+              <button class="btn btn-secondary btn-sm" onclick="document.getElementById('cmt-${p.id}').focus()">💬 ${(p.comments || []).length}</button>
+            </div>
+            ${cleanWa && !p.priceFcfa ? `<a href="https://wa.me/${cleanWa}" target="_blank" class="btn btn-whatsapp btn-sm">WhatsApp</a>` : ''}
+          </div>
+          <div style="margin-top:8px;">
+            ${commentsHtml}
+            <div style="display:flex;gap:6px;margin-top:8px;">
+              <input type="text" id="cmt-${p.id}" placeholder="Ajouter un commentaire..." style="padding:8px 12px;font-size:12px;" />
+              <button class="btn btn-primary btn-sm" onclick="addComment(${p.id})">OK</button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     async function createPost() {
-      const content = document.getElementById('postContent').value.trim();
+      const fd = new FormData();
+      fd.append('content', document.getElementById('postContent').value);
+      fd.append('category', document.getElementById('postCategory').value);
+      fd.append('country', document.getElementById('postCountry').value);
+      const price = document.getElementById('postPrice').value;
+      if (price) fd.append('priceFcfa', price);
+      const vitId = document.getElementById('postVitrineSelect').value;
+      if (vitId) fd.append('vitrineId', vitId);
       const files = document.getElementById('postMedia').files;
-      if (!content && files.length === 0) return;
+      for (let f of files) fd.append('media', f);
 
-      const btn = document.getElementById('publishBtn');
-      btn.disabled = true;
-      btn.textContent = 'Publication...';
-
-      const formData = new FormData();
-      formData.append('content', content);
-      Array.from(files).forEach(f => formData.append('media', f));
-
-      try {
-        await api('/api/posts', { method: 'POST', body: formData });
-        document.getElementById('postContent').value = '';
-        document.getElementById('postMedia').value = '';
-        document.getElementById('mediaPreview').innerHTML = '';
-        loadPosts();
-      } catch (e) {
-        alert('Erreur lors de la publication');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Publier';
-      }
-    }
-
-    async function loadPosts() {
-      allPosts = await api('/api/posts');
-      renderPosts(allPosts, document.getElementById('feedList'));
-    }
-
-    function handleSearch(query) {
-      const q = query.toLowerCase().trim();
-      if (!q) return renderPosts(allPosts, document.getElementById('feedList'));
-      const filtered = allPosts.filter(p =>
-        (p.content && p.content.toLowerCase().includes(q)) ||
-        (p.author && p.author.name.toLowerCase().includes(q))
-      );
-      renderPosts(filtered, document.getElementById('feedList'));
-    }
-
-    function renderPosts(posts, container) {
-      if (!posts || posts.length === 0) {
-        container.innerHTML = `<div class="card" style="text-align:center;color:var(--text-muted);">Aucune publication pour le moment.</div>`;
-        return;
-      }
-      container.innerHTML = posts.map(post => {
-        const isLiked = (post.likes || []).some(l => l.userId === currentUser.id);
-        const mediaHtml = (post.media || []).map(m =>
-          m.type === 'video'
-            ? `<video src="${m.url}" controls></video>`
-            : `<img src="${m.url}" loading="lazy">`
-        ).join('');
-
-        const commentsHtml = (post.comments || []).map(c => `
-          <div class="comment-item">
-            ${avatarHtml(c.author, 30)}
-            <div class="comment-bubble">
-              <strong style="font-size:12px;">${c.author ? c.author.name : 'Membre'}</strong>
-              <p style="margin-top:2px;">${c.content}</p>
-            </div>
-          </div>
-        `).join('');
-
-        return `
-          <article class="card">
-            <div class="post-header">
-              <div class="post-author" onclick="openUserProfile(${post.author.id})">
-                ${avatarHtml(post.author, 44)}
-                <div>
-                  <div class="post-author-name">${post.author.name}</div>
-                  <div class="post-time">${new Date(post.createdAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })}</div>
-                </div>
-              </div>
-            </div>
-            ${post.content ? `<div class="post-text">${post.content}</div>` : ''}
-            ${mediaHtml ? `<div class="post-media-grid">${mediaHtml}</div>` : ''}
-            <div class="post-footer">
-              <button class="action-chip ${isLiked ? 'liked' : ''}" onclick="toggleLike(${post.id})">
-                ${isLiked ? '❤️' : '🤍'} ${(post.likes || []).length}
-              </button>
-              <button class="action-chip" onclick="document.getElementById('cinput-${post.id}').focus()">
-                💬 ${(post.comments || []).length}
-              </button>
-            </div>
-            <div class="comments-box">
-              ${commentsHtml}
-              <form class="comment-form" onsubmit="addComment(event, ${post.id})">
-                <input type="text" id="cinput-${post.id}" placeholder="Écrire un commentaire..." required />
-                <button type="submit" class="btn btn-soft btn-sm">Envoyer</button>
-              </form>
-            </div>
-          </article>
-        `;
-      }).join('');
+      await api('/api/posts', { method: 'POST', body: fd });
+      document.getElementById('postContent').value = '';
+      document.getElementById('postPrice').value = '';
+      document.getElementById('postMedia').value = '';
+      loadFeed();
     }
 
     async function toggleLike(postId) {
       await api(`/api/posts/${postId}/like`, { method: 'POST' });
-      loadPosts();
+      loadFeed();
     }
 
-    async function addComment(e, postId) {
-      e.preventDefault();
-      const input = document.getElementById(`cinput-${postId}`);
-      const content = input.value.trim();
-      if (!content) return;
+    async function addComment(postId) {
+      const input = document.getElementById(`cmt-${postId}`);
+      if (!input.value.trim()) return;
       await api(`/api/posts/${postId}/comments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content })
+        body: JSON.stringify({ content: input.value })
       });
-      input.value = '';
-      loadPosts();
+      loadFeed();
     }
 
-    async function loadFriends() {
-      const [friendships, users] = await Promise.all([api('/api/friends'), api('/api/users')]);
-      const incoming = friendships.filter(f => f.status === 'PENDING' && f.addresseeId === currentUser.id);
-      const accepted = friendships.filter(f => f.status === 'ACCEPTED');
-      const connectedIds = new Set([currentUser.id]);
-      friendships.forEach(f => { connectedIds.add(f.requesterId); connectedIds.add(f.addresseeId); });
-      const suggestions = users.filter(u => !connectedIds.has(u.id));
+    // SPONSORING MODAL
+    function openSponsorModal(postId) {
+      document.getElementById('sponsorPostId').value = postId;
+      document.getElementById('sponsorModal').classList.remove('hidden');
+    }
+    function closeSponsorModal() {
+      document.getElementById('sponsorModal').classList.add('hidden');
+    }
+    async function confirmSponsorPayment() {
+      const postId = document.getElementById('sponsorPostId').value;
+      const [days, amountFcfa] = document.getElementById('sponsorPlan').value.split('|');
+      const operator = document.getElementById('sponsorOperator').value;
+      const phone = document.getElementById('sponsorPhone').value.trim();
+      if (!phone) return alert('Veuillez entrer votre numéro Mobile Money.');
 
-      document.getElementById('incomingRequests').innerHTML = incoming.length
-        ? incoming.map(f => `
-          <div class="user-row">
-            <div class="user-row-info" onclick="openUserProfile(${f.requester.id})">
-              ${avatarHtml(f.requester, 40)}
-              <span class="user-row-name">${f.requester.name}</span>
+      const res = await api(`/api/posts/${postId}/sponsor`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ operator, phone, days, amountFcfa })
+      });
+      if (res.ok) {
+        alert(`Paiement ${operator} de ${amountFcfa} FCFA confirmé (Réf: ${res.paymentRef}) ! Votre publication est maintenant sponsorisée en tête du fil.`);
+        closeSponsorModal();
+        loadFeed();
+      } else {
+        alert(res.error || 'Erreur paiement');
+      }
+    }
+
+    // VITRINES PRO
+    async function loadVitrines() {
+      const vitrines = await api('/api/vitrines');
+      const myVits = vitrines.filter(v => v.ownerId === currentUser.id);
+      const sel = document.getElementById('postVitrineSelect');
+      sel.innerHTML = '<option value="">Publier en mon nom personnel</option>' + myVits.map(v => `<option value="${v.id}">Publier via Vitrine : ${v.name}</option>`).join('');
+
+      document.getElementById('vitrinesList').innerHTML = vitrines.map(v => {
+        const wa = (v.whatsapp || '').replace(/[^0-9]/g, '');
+        return `
+          <div class="vitrine-card">
+            <div>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                ${v.logo ? `<img src="${optimizeImg(v.logo)}" class="avatar" />` : `<div class="avatar">🏪</div>`}
+                <div>
+                  <div style="font-weight:800;font-size:15px;">${v.name}</div>
+                  <div style="font-size:12px;color:var(--primary);font-weight:700;">${v.category}</div>
+                </div>
+              </div>
+              <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">${v.description || ''}</p>
+              <span class="aes-badge">📍 ${v.city}, ${v.country}</span>
             </div>
-            <div style="display:flex;gap:6px;">
-              <button class="btn btn-primary btn-sm" onclick="respondFriend(${f.id}, 'ACCEPT')">Accepter</button>
-              <button class="btn btn-ghost btn-sm" onclick="respondFriend(${f.id}, 'REJECT')">Refuser</button>
-            </div>
+            ${wa ? `<a href="https://wa.me/${wa}" target="_blank" class="btn btn-whatsapp btn-sm w-full">💬 Contacter sur WhatsApp</a>` : ''}
           </div>
-        `).join('')
-        : `<p style="font-size:13px;color:var(--text-muted);">Aucune demande en attente.</p>`;
+        `;
+      }).join('') || '<p style="color:var(--muted);">Aucune vitrine créée pour le moment.</p>';
 
-      const friends = accepted.map(f => f.requesterId === currentUser.id ? f.addressee : f.requester);
-      document.getElementById('friendsList').innerHTML = friends.length
-        ? friends.map(u => `
-          <div class="user-row">
-            <div class="user-row-info" onclick="openUserProfile(${u.id})">
-              ${avatarHtml(u, 40)}
-              <span class="user-row-name">${u.name}</span>
-            </div>
-            <button class="btn btn-soft btn-sm" onclick="openChat(${u.id})">Message</button>
-          </div>
-        `).join('')
-        : `<p style="font-size:13px;color:var(--text-muted);">Vous n'avez pas encore d'amis.</p>`;
-
-      const sugHtml = suggestions.length
-        ? suggestions.map(u => `
-          <div class="user-row">
-            <div class="user-row-info" onclick="openUserProfile(${u.id})">
-              ${avatarHtml(u, 38)}
-              <span class="user-row-name">${u.name}</span>
-            </div>
-            <button class="btn btn-primary btn-sm" onclick="sendFriendRequest(${u.id})">Ajouter</button>
-          </div>
-        `).join('')
-        : `<p style="font-size:13px;color:var(--text-muted);">Aucun nouveau membre.</p>`;
-
-      document.getElementById('suggestionsList').innerHTML = sugHtml;
-      document.getElementById('rightSuggestions').innerHTML = sugHtml;
-
-      document.getElementById('chatFriendsList').innerHTML = friends.map(u => `
-        <button class="chat-user-btn ${activeChatFriendId === u.id ? 'active' : ''}" onclick="selectChatFriend(${u.id})">
-          ${avatarHtml(u, 34)}
-          <span>${u.name}</span>
-        </button>
+      document.getElementById('rightVitrines').innerHTML = vitrines.slice(0, 4).map(v => `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div><div style="font-weight:700;font-size:13px;">${v.name}</div><div style="font-size:11px;color:var(--muted);">${v.city}</div></div>
+          <button class="btn btn-secondary btn-sm" onclick="switchTab('vitrines')">Voir</button>
+        </div>
       `).join('');
     }
 
-    async function sendFriendRequest(id) {
-      await api(`/api/friends/request/${id}`, { method: 'POST' });
-      loadFriends();
+    async function createVitrine() {
+      const fd = new FormData();
+      fd.append('name', document.getElementById('vitName').value);
+      fd.append('category', document.getElementById('vitCategory').value);
+      fd.append('country', document.getElementById('vitCountry').value);
+      fd.append('city', document.getElementById('vitCity').value);
+      fd.append('whatsapp', document.getElementById('vitWhatsapp').value);
+      fd.append('description', document.getElementById('vitDesc').value);
+      const logo = document.getElementById('vitLogo').files[0];
+      if (logo) fd.append('logo', logo);
+
+      const res = await api('/api/vitrines', { method: 'POST', body: fd });
+      if (res.error) return alert(res.error);
+      alert('Vitrine SAHEL-PRO créée avec succès !');
+      loadVitrines();
+    }
+
+    // PROFILE & COVER
+    async function uploadCover(input) {
+      if (!input.files[0]) return;
+      const fd = new FormData();
+      fd.append('cover', input.files[0]);
+      const res = await api('/api/profile/cover', { method: 'POST', body: fd });
+      if (res.coverImage) {
+        currentUser.coverImage = res.coverImage;
+        renderUserInfo();
+      }
+    }
+
+    async function saveProfile() {
+      const fd = new FormData();
+      fd.append('name', document.getElementById('editName').value);
+      fd.append('location', document.getElementById('editLocation').value);
+      fd.append('bio', document.getElementById('editBio').value);
+      const av = document.getElementById('editAvatarFile').files[0];
+      if (av) fd.append('avatar', av);
+      currentUser = await api('/api/profile', { method: 'POST', body: fd });
+      renderUserInfo();
+      document.getElementById('editProfileBox').classList.add('hidden');
+    }
+
+    // FRIENDS, MESSAGES & NOTIFS
+    async function loadFriends() {
+      const users = await api('/api/users');
+      const friends = await api('/api/friends');
+
+      const pending = friends.filter(f => f.status === 'PENDING' && f.addresseeId === currentUser.id);
+      document.getElementById('pendingFriendsList').innerHTML = pending.map(f => `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span><strong>${f.requester.name}</strong></span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-primary btn-sm" onclick="respondFriend(${f.id}, 'ACCEPT')">Accepter</button>
+            <button class="btn btn-secondary btn-sm" onclick="respondFriend(${f.id}, 'REJECT')">Refuser</button>
+          </div>
+        </div>
+      `).join('') || '<p style="font-size:13px;color:var(--muted);">Aucune demande en attente.</p>';
+
+      document.getElementById('suggestionsList').innerHTML = users.map(u => `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">${renderAvatar(u)}<div><strong>${u.name}</strong><div style="font-size:11px;color:var(--muted);">${u.location || 'Sahel'}</div></div></div>
+          <button class="btn btn-primary btn-sm" onclick="addFriend(${u.id})">+ Ajouter</button>
+        </div>
+      `).join('');
+
+      document.getElementById('rightSuggestions').innerHTML = users.slice(0, 5).map(u => `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:8px;">${renderAvatar(u)}<span style="font-size:13px;font-weight:700;">${u.name}</span></div>
+          <button class="btn btn-secondary btn-sm" onclick="addFriend(${u.id})">+</button>
+        </div>
+      `).join('');
+
+      const accepted = friends.filter(f => f.status === 'ACCEPTED').map(f => f.requesterId === currentUser.id ? f.addressee : f.requester);
+      document.getElementById('chatFriendsList').innerHTML = accepted.map(f => `
+        <div onclick="openChat(${f.id}, '${f.name.replace(/'/g, "\'")}')" style="padding:8px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px;margin-bottom:6px;background:var(--surface-2);">
+          ${renderAvatar(f)} <span style="font-size:13px;font-weight:700;">${f.name}</span>
+        </div>
+      `).join('') || '<p style="font-size:12px;color:var(--muted);">Ajoutez des amis pour discuter.</p>';
+    }
+
+    async function addFriend(id) {
+      const res = await api(`/api/friends/request/${id}`, { method: 'POST' });
+      alert(res.error || "Demande d'ami envoyée !");
     }
 
     async function respondFriend(id, action) {
@@ -1212,106 +824,42 @@
       loadFriends();
     }
 
-    function openChat(friendId) {
-      switchTab('messages');
-      selectChatFriend(friendId);
-    }
-
-    async function selectChatFriend(friendId) {
+    async function openChat(friendId, name) {
       activeChatFriendId = friendId;
-      document.getElementById('chatForm').classList.remove('hidden');
-      loadChatMessages(friendId);
-      loadFriends();
-    }
-
-    async function loadChatMessages(friendId) {
+      document.getElementById('chatHeader').textContent = 'Discussion avec ' + name;
       const msgs = await api(`/api/messages/${friendId}`);
-      const box = document.getElementById('chatMessages');
-      box.innerHTML = msgs.length
-        ? msgs.map(m => `<div class="msg-bubble ${m.senderId === currentUser.id ? 'msg-me' : 'msg-them'}">${m.content}</div>`).join('')
-        : `<p style="color:var(--text-muted);font-size:13px;text-align:center;">Démarrez la conversation !</p>`;
-      box.scrollTop = box.scrollHeight;
+      document.getElementById('chatMessages').innerHTML = msgs.map(m =>
+        `<div class="msg-bubble ${m.senderId === currentUser.id ? 'msg-mine' : 'msg-theirs'}">${m.content}</div>`
+      ).join('');
     }
 
-    async function sendMessage(e) {
-      e.preventDefault();
+    async function sendMessage() {
       if (!activeChatFriendId) return;
       const input = document.getElementById('chatInput');
-      const content = input.value.trim();
-      if (!content) return;
+      if (!input.value.trim()) return;
       await api(`/api/messages/${activeChatFriendId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content })
+        body: JSON.stringify({ content: input.value })
       });
       input.value = '';
-      loadChatMessages(activeChatFriendId);
+      openChat(activeChatFriendId, document.getElementById('chatHeader').textContent.replace('Discussion avec ', ''));
     }
 
     async function loadNotifications() {
       const notifs = await api('/api/notifications');
       const unread = notifs.filter(n => !n.read).length;
-      const badge = document.getElementById('notifBadgeTop');
+      const badge = document.getElementById('notifBadge');
       badge.textContent = unread;
       badge.classList.toggle('hidden', unread === 0);
-
-      document.getElementById('notificationsList').innerHTML = notifs.length
-        ? notifs.map(n => `
-          <div class="user-row" style="${n.read ? '' : 'background:var(--primary-soft);padding:10px;border-radius:12px;'}">
-            <div>
-              <div style="font-size:14px;">${n.message}</div>
-              <div class="post-time">${new Date(n.createdAt).toLocaleString('fr-FR')}</div>
-            </div>
-          </div>
-        `).join('')
-        : `<p style="font-size:13px;color:var(--text-muted);">Aucune notification.</p>`;
+      document.getElementById('notifList').innerHTML = notifs.map(n =>
+        `<div style="padding:10px;border-bottom:1px solid var(--border);font-size:13px;">${n.message}</div>`
+      ).join('') || '<p style="color:var(--muted);font-size:13px;">Aucune notification.</p>';
     }
 
-    async function markAllNotifsRead() {
+    async function markAllRead() {
       await api('/api/notifications/read-all', { method: 'POST' });
       loadNotifications();
-    }
-
-    async function openUserProfile(userId) {
-      switchTab('profile');
-      const data = await api(`/api/profile/${userId}`);
-      const isMe = data.id === currentUser.id;
-      document.getElementById('editProfileBtn').classList.toggle('hidden', !isMe);
-      document.getElementById('editProfileForm').classList.add('hidden');
-      document.getElementById('profileName').textContent = data.name;
-      document.getElementById('profileLocation').textContent = data.location || 'Sahel';
-      document.getElementById('profileBio').textContent = data.bio || '';
-      renderAvatar(document.getElementById('profileAvatar'), data);
-
-      if (isMe) {
-        document.getElementById('editName').value = data.name || '';
-        document.getElementById('editLocation').value = data.location || '';
-        document.getElementById('editBio').value = data.bio || '';
-      }
-      renderPosts(data.posts || [], document.getElementById('profilePosts'));
-    }
-
-    function toggleEditProfile() {
-      document.getElementById('editProfileForm').classList.toggle('hidden');
-    }
-
-    async function saveProfile(e) {
-      e.preventDefault();
-      const formData = new FormData();
-      formData.append('name', document.getElementById('editName').value);
-      formData.append('location', document.getElementById('editLocation').value);
-      formData.append('bio', document.getElementById('editBio').value);
-      const file = document.getElementById('editAvatarFile').files[0];
-      if (file) formData.append('avatar', file);
-
-      await api('/api/profile', { method: 'PUT', body: formData });
-      currentUser = await api('/api/me');
-      document.getElementById('sideName').textContent = currentUser.name;
-      document.getElementById('sideLocation').textContent = currentUser.location || 'Sahel';
-      document.getElementById('sideBio').textContent = currentUser.bio || '';
-      renderAvatar(document.getElementById('sideAvatar'), currentUser);
-      renderAvatar(document.getElementById('composerAvatar'), currentUser);
-      openUserProfile(currentUser.id);
     }
 
     initApp();
