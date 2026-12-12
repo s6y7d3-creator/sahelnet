@@ -696,6 +696,18 @@
           <label>Adresse email</label>
           <input type="email" id="authEmail" placeholder="exemple@email.com" required />
         </div>
+
+      <div class="form-group" style="margin-bottom:14px;">
+        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#475569;">Téléphone (Burkina, Mali ou Niger uniquement)</label>
+        <div style="display:flex;gap:8px;">
+          <select id="regCountry" style="padding:11px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:600;">
+            <option value="+226">🇧🇫 +226 (Burkina)</option>
+            <option value="+223">🇲🇱 +223 (Mali)</option>
+            <option value="+227">🇳🇪 +227 (Niger)</option>
+          </select>
+          <input type="tel" id="regPhone" placeholder="8 chiffres (ex: 70000000)" maxlength="8" required style="flex:1;margin-bottom:0;">
+        </div>
+      </div>
         <div class="input-group">
           <label>Mot de passe</label>
           <input type="password" id="authPassword" placeholder="••••••••" required />
