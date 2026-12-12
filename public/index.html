@@ -84,6 +84,9 @@
       .chat-messages { height: 300px; }
     }
   </style>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#d97706">
+  <link rel="apple-touch-icon" href="/icon.svg">
 </head>
 <body>
 
@@ -584,5 +587,6 @@
 
   initApp();
 </script>
+  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");</script>
 </body>
 </html>

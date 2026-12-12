@@ -1,0 +1,17 @@
+{
+  "name": "SAHELNET",
+  "short_name": "SAHELNET",
+  "description": "Le réseau social connecté du Sahel",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#d97706",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
