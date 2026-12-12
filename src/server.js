@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -26,7 +26,7 @@ const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
 
 function auth(req, res, next) {
   const header = req.headers.authorization;
-  if (!header) return res.status(401).json({ error: 'Non autorisé' });
+  if (!header) return res.status(401).json({ error: 'Non autorisÃ©' });
   const token = header.split(' ')[1];
   try {
     req.user = jwt.verify(token, JWT_SECRET);
@@ -52,14 +52,14 @@ app.post('/api/auth/register', async (req, res) => {
   try {
     
     const { name, email, phone, password } = req.body;
-    if (!name || !email || !phone || !password) return res.status(400).json({ error: 'Tous les champs (nom, email, téléphone AES, mot de passe) sont requis.' });
+    if (!name || !email || !phone || !password) return res.status(400).json({ error: 'Tous les champs (nom, email, tÃ©lÃ©phone AES, mot de passe) sont requis.' });
     const cleanPhone = phone.replace(/\s+/g, '');
     if (!/^\+(226|223|227)\d{8}$/.test(cleanPhone)) {
-      return res.status(400).json({ error: 'Accès refusé : SAHELNET est réservé aux numéros du Burkina Faso (+226), du Mali (+223) et du Niger (+227) à 8 chiffres.' });
+      return res.status(400).json({ error: 'AccÃ¨s refusÃ© : SAHELNET est rÃ©servÃ© aux numÃ©ros du Burkina Faso (+226), du Mali (+223) et du Niger (+227) Ã  8 chiffres.' });
     }
 
     const existing = await prisma.user.findUnique({ where: { email } });
-    if (existing) return res.status(400).json({ error: 'Email déjà utilisé' });
+    if (existing) return res.status(400).json({ error: 'Email dÃ©jÃ  utilisÃ©' });
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await prisma.user.create({
       data: { name, email, phone: cleanPhone, password: hashedPassword }
@@ -111,7 +111,7 @@ app.put('/api/profile', auth, upload.single('avatar'), async (req, res) => {
     });
     res.json(updated);
   } catch (e) {
-    res.status(500).json({ error: 'Erreur mise à jour profil' });
+    res.status(500).json({ error: 'Erreur mise Ã  jour profil' });
   }
 });
 
@@ -185,7 +185,7 @@ app.post('/api/posts', auth, upload.array('media', 10), async (req, res) => {
     const { content, priceFcfa, category, country, vitrineId } = req.body;
     const mediaUrls = (req.files || []).map(f => f.path);
     if ((!content || !content.trim()) && mediaUrls.length === 0) {
-      return res.status(400).json({ error: 'Contenu ou média requis' });
+      return res.status(400).json({ error: 'Contenu ou mÃ©dia requis' });
     }
     const post = await prisma.post.create({
       data: {
@@ -201,7 +201,7 @@ app.post('/api/posts', auth, upload.array('media', 10), async (req, res) => {
     });
     res.json({ ...post, mediaUrls });
   } catch (e) {
-    res.status(500).json({ error: 'Erreur création publication' });
+    res.status(500).json({ error: 'Erreur crÃ©ation publication' });
   }
 });
 
@@ -220,7 +220,7 @@ app.post('/api/posts/:id/like', auth, async (req, res) => {
     } else {
       await prisma.like.create({ data: { userId: req.user.id, postId } });
       const actor = await prisma.user.findUnique({ where: { id: req.user.id } });
-      await createNotification(post.authorId, req.user.id, 'LIKE', `${actor.name} a aimé votre publication.`, postId);
+      await createNotification(post.authorId, req.user.id, 'LIKE', `${actor.name} a aimÃ© votre publication.`, postId);
       return res.json({ liked: true });
     }
   } catch (e) {
@@ -240,7 +240,7 @@ app.post('/api/posts/:id/comments', auth, async (req, res) => {
       data: { content: content.trim(), userId: req.user.id, postId },
       include: { user: { select: { id: true, name: true, avatar: true } } }
     });
-    await createNotification(post.authorId, req.user.id, 'COMMENT', `${comment.user.name} a commenté votre publication.`, postId);
+    await createNotification(post.authorId, req.user.id, 'COMMENT', `${comment.user.name} a commentÃ© votre publication.`, postId);
     res.json(comment);
   } catch (e) {
     res.status(500).json({ error: 'Erreur commentaire' });
@@ -289,12 +289,12 @@ app.post('/api/friends/request', auth, async (req, res) => {
         ]
       }
     });
-    if (existing) return res.status(400).json({ error: 'Demande déjà existante' });
+    if (existing) return res.status(400).json({ error: 'Demande dÃ©jÃ  existante' });
     const fr = await prisma.friendRequest.create({
       data: { senderId: req.user.id, receiverId }
     });
     const actor = await prisma.user.findUnique({ where: { id: req.user.id } });
-    await createNotification(receiverId, req.user.id, 'FRIEND_REQUEST', `${actor.name} vous a envoyé une demande d'ami.`);
+    await createNotification(receiverId, req.user.id, 'FRIEND_REQUEST', `${actor.name} vous a envoyÃ© une demande d'ami.`);
     res.json(fr);
   } catch (e) {
     res.status(500).json({ error: 'Erreur demande ami' });
@@ -310,18 +310,18 @@ app.post('/api/friends/respond', auth, async (req, res) => {
     if (action === 'ACCEPT') {
       await prisma.friendRequest.update({ where: { id: requestId }, data: { status: 'ACCEPTED' } });
       const actor = await prisma.user.findUnique({ where: { id: req.user.id } });
-      await createNotification(fr.senderId, req.user.id, 'FRIEND_ACCEPT', `${actor.name} a accepté votre demande d'ami.`);
+      await createNotification(fr.senderId, req.user.id, 'FRIEND_ACCEPT', `${actor.name} a acceptÃ© votre demande d'ami.`);
       res.json({ status: 'ACCEPTED' });
     } else {
       await prisma.friendRequest.delete({ where: { id: requestId } });
       res.json({ status: 'REJECTED' });
     }
   } catch (e) {
-    res.status(500).json({ error: 'Erreur réponse ami' });
+    res.status(500).json({ error: 'Erreur rÃ©ponse ami' });
   }
 });
 
-// MESSAGERIE PRIVÉE
+// MESSAGERIE PRIVÃ‰E
 app.get('/api/messages/unread-count', auth, async (req, res) => {
   const count = await prisma.message.count({
     where: { receiverId: req.user.id, read: false }
@@ -397,7 +397,7 @@ app.post('/api/notifications/read-all', auth, async (req, res) => {
 const PORT = process.env.PORT || 3000;
 
 // --- VITRINES SAHEL-PRO, COUVERTURE & SPONSORING MOBILE MONEY ---
-app.post('/api/profile/cover', authMiddleware, upload.single('cover'), async (req, res) => {
+app.post('/api/profile/cover', auth, upload.single('cover'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'Image requise' });
     const user = await prisma.user.update({
@@ -408,7 +408,7 @@ app.post('/api/profile/cover', authMiddleware, upload.single('cover'), async (re
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.get('/api/vitrines', authMiddleware, async (req, res) => {
+app.get('/api/vitrines', auth, async (req, res) => {
   try {
     const vitrines = await prisma.vitrine.findMany({
       orderBy: { createdAt: 'desc' },
@@ -418,10 +418,10 @@ app.get('/api/vitrines', authMiddleware, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.post('/api/vitrines', authMiddleware, upload.single('logo'), async (req, res) => {
+app.post('/api/vitrines', auth, upload.single('logo'), async (req, res) => {
   try {
     const { name, category, city, country, whatsapp, description } = req.body;
-    if (!name || !category || !city) return res.status(400).json({ error: 'Nom, catégorie et ville requis' });
+    if (!name || !category || !city) return res.status(400).json({ error: 'Nom, catÃ©gorie et ville requis' });
     const vitrine = await prisma.vitrine.create({
       data: {
         name,
@@ -438,12 +438,12 @@ app.post('/api/vitrines', authMiddleware, upload.single('logo'), async (req, res
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-app.post('/api/posts/:id/sponsor', authMiddleware, async (req, res) => {
+app.post('/api/posts/:id/sponsor', auth, async (req, res) => {
   try {
     const postId = parseInt(req.params.id);
     const { operator, phone, days, amountFcfa } = req.body;
     if (!operator || !phone || !days) {
-      return res.status(400).json({ error: 'Opérateur Mobile Money, numéro et durée requis.' });
+      return res.status(400).json({ error: 'OpÃ©rateur Mobile Money, numÃ©ro et durÃ©e requis.' });
     }
     const post = await prisma.post.findUnique({ where: { id: postId } });
     if (!post || post.authorId !== req.user.id) {
@@ -467,5 +467,5 @@ app.post('/api/posts/:id/sponsor', authMiddleware, async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Serveur SAHELNET démarré sur http://localhost:${PORT}`);
+  console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
