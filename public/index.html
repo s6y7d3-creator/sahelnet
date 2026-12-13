@@ -130,7 +130,7 @@
       <div class="auth-brand">
         <img src="/icon-512.png?v=6" alt="SAHELNET" style="width:68px;height:68px;border-radius:16px;margin-bottom:18px;box-shadow:0 8px 20px rgba(0,0,0,0.25);" />
         <h1>SAHELNET</h1>
-        <p><strong>Ensemble, connectons l'AES.</strong><br/>Le réseau social souverain du Burkina Faso 🇧🇫, du Mali 🇲🇱 et du Niger 🇳🇪. Partagez, échangez et développez vos activités.</p>
+        <p><strong>Ensemble, connectons l'AES.</strong><br/>Le réseau social souverain du Burkina Faso <img src="https://flagcdn.com" alt="BF" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;">, du Mali <img src="https://flagcdn.com" alt="ML" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;"> et du Niger <img src="https://flagcdn.com" alt="NE" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;">. Partagez, échangez et développez vos activités.</p>
       </div>
       <div class="auth-form-box">
         <h2 id="authTitle" style="margin-bottom:6px;">Connexion à SAHELNET</h2>
@@ -145,9 +145,9 @@
               <label>Téléphone AES (Burkina, Mali ou Niger uniquement)</label>
               <div style="display:flex;gap:8px;">
                 <select id="regCountry" style="width:130px;font-weight:700;">
-                  <option value="+226">🇧🇫 +226 (BF)</option>
-                  <option value="+223">🇲🇱 +223 (ML)</option>
-                  <option value="+227">🇳🇪 +227 (NE)</option>
+                  <option value="+226"><img src="https://flagcdn.com" alt="BF" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;"> +226 (BF)</option>
+                  <option value="+223"><img src="https://flagcdn.com" alt="ML" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;"> +223 (ML)</option>
+                  <option value="+227"><img src="https://flagcdn.com" alt="NE" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;"> +227 (NE)</option>
                 </select>
                 <input type="tel" id="regPhone" placeholder="8 chiffres" maxlength="8" />
               </div>
@@ -183,9 +183,9 @@
         </a>
         <div class="aes-flags">
           <div class="flag-item active" onclick="filterCountry('ALL', this)"><span class="flag-icon">🌍</span>Tous</div>
-          <div class="flag-item" onclick="filterCountry('Burkina Faso', this)"><span class="flag-icon">🇧🇫</span>Burkina Faso</div>
-          <div class="flag-item" onclick="filterCountry('Mali', this)"><span class="flag-icon">🇲🇱</span>Mali</div>
-          <div class="flag-item" onclick="filterCountry('Niger', this)"><span class="flag-icon">🇳🇪</span>Niger</div>
+          <div class="flag-item" onclick="filterCountry('Burkina Faso', this)"><span class="flag-icon"><img src="https://flagcdn.com" alt="BF" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;"></span>Burkina Faso</div>
+          <div class="flag-item" onclick="filterCountry('Mali', this)"><span class="flag-icon"><img src="https://flagcdn.com" alt="ML" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;"></span>Mali</div>
+          <div class="flag-item" onclick="filterCountry('Niger', this)"><span class="flag-icon"><img src="https://flagcdn.com" alt="NE" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;"></span>Niger</div>
         </div>
         <div class="search-bar">
           <span>🔍</span>
@@ -231,15 +231,15 @@
               <div style="font-size:12px;font-weight:700;">Publier un Moment AES</div>
             </div>
             <div style="min-width:110px;height:165px;border-radius:12px;background:linear-gradient(160deg,#1e3a8a,#1d4ed8);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
-              <span style="font-size:18px;">🇧🇫</span>
+              <span style="font-size:18px;"><img src="https://flagcdn.com" alt="BF" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;"></span>
               <div style="font-size:12px;font-weight:700;">Actualités Burkina Faso</div>
             </div>
             <div style="min-width:110px;height:165px;border-radius:12px;background:linear-gradient(160deg,#eab308,#ca8a04);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
-              <span style="font-size:18px;">🇲🇱</span>
+              <span style="font-size:18px;"><img src="https://flagcdn.com" alt="ML" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;"></span>
               <div style="font-size:12px;font-weight:700;">Actualités Mali</div>
             </div>
             <div style="min-width:110px;height:165px;border-radius:12px;background:linear-gradient(160deg,#ea580c,#c2410c);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
-              <span style="font-size:18px;">🇳🇪</span>
+              <span style="font-size:18px;"><img src="https://flagcdn.com" alt="NE" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;"></span>
               <div style="font-size:12px;font-weight:700;">Actualités Niger</div>
             </div>
             <div style="min-width:110px;height:165px;border-radius:12px;background:linear-gradient(160deg,#0f172a,#334155);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;" onclick="switchTab('vitrines')">
@@ -283,9 +283,9 @@
             </div>
             <div class="composer-extras">
               <select id="postCountry">
-                <option value="Burkina Faso">🇧🇫 Burkina Faso</option>
-                <option value="Mali">🇲🇱 Mali</option>
-                <option value="Niger">🇳🇪 Niger</option>
+                <option value="Burkina Faso"><img src="https://flagcdn.com" alt="BF" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;"> Burkina Faso</option>
+                <option value="Mali"><img src="https://flagcdn.com" alt="ML" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;"> Mali</option>
+                <option value="Niger"><img src="https://flagcdn.com" alt="NE" style="width:22px;height:15px;border-radius:2px;vertical-align:middle;"> Niger</option>
               </select>
               <select id="postCategory">
                 <option value="GENERAL">📰 Actualité / Discussion</option>
@@ -604,13 +604,38 @@
               <span>👍❤️ ${p.likes?.length || 0} réactions</span>
               <span>${p.comments?.length || 0} commentaires</span>
             </div>
-            <div class="post-buttons">
+            
+            <div class="post-buttons" style="position:relative;">
               <button class="post-btn" onclick="likePost(${p.id})">👍 J'aime</button>
+              <button class="post-btn" onclick="reactPost(${p.id}, '❤️')">❤️ Adore</button>
+              <button class="post-btn" onclick="reactPost(${p.id}, '🤝')">🤝 Solidaire</button>
               <button class="post-btn" onclick="commentPost(${p.id})">💬 Commenter</button>
-              <button class="post-btn" onclick="openSponsorModal(${p.id})">🚀 Booster</button>
+              <button class="post-btn" onclick="sharePost(${p.id})">↗️ Partager</button>
+              ${isMine ? `<button class="post-btn" style="color:#dc2626;" onclick="deletePost(${p.id})">🗑️ Supprimer</button>` : ''}
             </div>
           </div>`;
       }).join('');
+    }
+
+    
+    async function reactPost(id, emoji) {
+      await api('/api/posts/' + id + '/comment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: 'A réagi : ' + emoji })
+      });
+      loadPosts();
+    }
+    function sharePost(id) {
+      const link = window.location.origin + '/?post=' + id;
+      navigator.clipboard.writeText(link);
+      alert('🔗 Lien de la publication copié ! Tu peux le partager sur WhatsApp ou SAHELNET.');
+    }
+    async function deletePost(id) {
+      if (!confirm('Voulez-vous vraiment supprimer cette publication ?')) return;
+      const res = await api('/api/posts/' + id, { method: 'DELETE' });
+      if (res.ok) loadPosts();
+      else alert('Suppression non disponible sur cette route.');
     }
 
     async function likePost(id) { await api('/api/posts/' + id + '/like', { method: 'POST' }); loadPosts(); }
