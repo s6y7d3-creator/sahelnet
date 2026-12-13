@@ -223,7 +223,30 @@
       <!-- COLONNE CENTRALE -->
       <main>
         <!-- VUE FIL D'ACTUALITÉ -->
+        
         <div id="view-feed">
+          <div class="card" style="padding:14px;display:flex;gap:12px;overflow-x:auto;">
+            <div style="min-width:110px;height:165px;border-radius:12px;background:linear-gradient(160deg,#16a34a,#15803d);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;" onclick="document.getElementById('postContent').focus()">
+              <div style="width:34px;height:34px;border-radius:50%;background:#fff;color:#16a34a;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;">+</div>
+              <div style="font-size:12px;font-weight:700;">Publier un Moment AES</div>
+            </div>
+            <div style="min-width:110px;height:165px;border-radius:12px;background:linear-gradient(160deg,#1e3a8a,#1d4ed8);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+              <span style="font-size:18px;">🇧🇫</span>
+              <div style="font-size:12px;font-weight:700;">Actualités Burkina Faso</div>
+            </div>
+            <div style="min-width:110px;height:165px;border-radius:12px;background:linear-gradient(160deg,#eab308,#ca8a04);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+              <span style="font-size:18px;">🇲🇱</span>
+              <div style="font-size:12px;font-weight:700;">Actualités Mali</div>
+            </div>
+            <div style="min-width:110px;height:165px;border-radius:12px;background:linear-gradient(160deg,#ea580c,#c2410c);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+              <span style="font-size:18px;">🇳🇪</span>
+              <div style="font-size:12px;font-weight:700;">Actualités Niger</div>
+            </div>
+            <div style="min-width:110px;height:165px;border-radius:12px;background:linear-gradient(160deg,#0f172a,#334155);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;" onclick="switchTab('vitrines')">
+              <span style="font-size:18px;">🏪</span>
+              <div style="font-size:12px;font-weight:700;">Vitrines SAHEL-PRO</div>
+            </div>
+          </div>
           <div class="card">
             <div class="cover-banner" id="mainCoverBanner">
               <div class="cover-overlay">
@@ -474,6 +497,7 @@
         document.getElementById('view-' + t).classList.add('hidden');
       });
       document.getElementById('view-' + tab).classList.remove('hidden');
+      document.getElementById('profileHeaderCard').classList.toggle('hidden', tab !== 'profile');
       if (tab === 'notifications') markNotifsRead();
     }
 
