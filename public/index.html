@@ -541,73 +541,69 @@
       if (f) { box.textContent = '📎 Fichier prêt : ' + f.name; box.classList.remove('hidden'); }
     }
 
-    function createPost() {
-      const fd = new FormData();
-      fd.append('content', document.getElementById('postContent').value);
-      fd.append('country', document.getElementById('postCountry').value);
-      fd.append('category', document.getElementById('postCategory').value);
-      const pt = document.getElementById('postType');
-      if (pt) fd.append('postType', pt.value);
-      const price = document.getElementById('postPrice').value;
-      if (price) fd.append('priceFcfa', price);
-      const files = document.getElementById('postMediaInput').files;
-      for (let i = 0; i < files.length; i++) fd.append('media', files[i]);
-
-      const wrap = document.getElementById('uploadProgressWrap');
-      const bar = document.getElementById('uploadProgressBar');
-      const pctTxt = document.getElementById('uploadPercentText');
-      const statusTxt = document.getElementById('uploadStatusText');
-
-      if (wrap) {
-        wrap.style.display = 'block';
-        bar.style.width = '5%';
-        pctTxt.textContent = '5%';
-        statusTxt.textContent = files.length ? 'Envoi du fichier en cours...' : 'Publication...';
-      }
-
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', '/api/posts', true);
-      if (token) xhr.setRequestHeader('Authorization', 'Bearer ' + token);
-
-      xhr.upload.onprogress = function(e) {
-        if (e.lengthComputable && wrap) {
-          const pct = Math.min(95, Math.round((e.loaded / e.total) * 95));
-          bar.style.width = pct + '%';
-          pctTxt.textContent = pct + '%';
-          if (pct >= 90) statusTxt.textContent = 'Traitement vidéo/photo sur Cloudinary...';
-        }
-      };
-
-      xhr.onload = function() {
-        if (xhr.status >= 200 && xhr.status < 300) {
+    async function uploadChunked(file, sig, onP) {
+  const type = file.type.startsWith('video') ? 'video' : 'image';
+  const url = 'https://cloudinary.com' + sig.cloudName + '/' + type + '/upload';
+  const size = 6 * 1024 * 1024, total = Math.ceil(file.size / size), uid = 'sn_' + Date.now();
+  let out = '';
+  for (let i = 0; i < total; i++) {
+    const s = i * size, e = Math.min(s + size, file.size);
+    const res = await new Promise((ok, ko) => {
+      const x = new XMLHttpRequest(), fd = new FormData();
+      fd.append('file', file.slice(s, e), file.name);
+      fd.append('api_key', sig.apiKey); fd.append('timestamp', sig.timestamp);
+      fd.append('signature', sig.signature); fd.append('folder', sig.folder);
+      x.open('POST', url, true);
+      x.setRequestHeader('X-Unique-Upload-Id', uid);
+      x.setRequestHeader('Content-Range', 'bytes ' + s + '-' + (e - 1) + '/' + file.size);
+      x.upload.onprogress = ev => { if (ev.lengthComputable && onP) onP(Math.min(1, (s + ev.loaded) / file.size)); };
+      x.onload = () => x.status < 300 ? ok(JSON.parse(x.responseText)) : ko(new Error(JSON.parse(x.responseText).error.message));
+      x.onerror = () => ko(new Error('Erreur reseau paquet ' + (i + 1)));
+      x.send(fd);
+    });
+    if (res.secure_url) out = res.secure_url;
+  }
+  return out;
+}
+async function createPost() {
+  const content = document.getElementById('postContent').value;
+  const country = document.getElementById('postCountry').value;
+  const category = document.getElementById('postCategory').value;
+  const pt = document.getElementById('postType');
+  const postType = pt ? pt.value : 'STANDARD';
+  const priceFcfa = document.getElementById('postPrice').value;
+  const files = document.getElementById('postMediaInput').files;
+  const wrap = document.getElementById('uploadProgressWrap'), bar = document.getElementById('uploadProgressBar');
+  const pctTxt = document.getElementById('uploadPercentText'), stTxt = document.getElementById('uploadStatusText');
+  if (wrap) { wrap.style.display = 'block'; bar.style.width = '2%'; pctTxt.textContent = '2%'; stTxt.textContent = 'Préparation...'; }
+  try {
+    const directUrls = [];
+    if (files.length > 0) {
+      const sr = await api('/api/upload/signature'); const sig = await sr.json();
+      if (!sr.ok || !sig.cloudName) throw new Error(sig.error || 'Cloudinary non configuré');
+      for (let i = 0; i < files.length; i++) {
+        const mo = (files[i].size / 1048576).toFixed(1);
+        const u = await uploadChunked(files[i], sig, r => {
           if (wrap) {
-            bar.style.width = '100%';
-            pctTxt.textContent = '100%';
-            statusTxt.textContent = '✅ Publié !';
-            setTimeout(() => { wrap.style.display = 'none'; bar.style.width = '0%'; }, 1500);
+            const p = Math.min(96, Math.round(((i + r) / files.length) * 94));
+            bar.style.width = p + '%'; pctTxt.textContent = p + '%';
+            stTxt.textContent = 'Envoi ' + (i + 1) + '/' + files.length + ' (' + mo + ' Mo)...';
           }
-          document.getElementById('postContent').value = '';
-          document.getElementById('postPrice').value = '';
-          document.getElementById('postMediaInput').value = '';
-          document.getElementById('mediaPreviewBox').classList.add('hidden');
-          loadPosts();
-        } else {
-          if (wrap) wrap.style.display = 'none';
-          let msg = 'Erreur lors de la publication';
-          try { msg = JSON.parse(xhr.responseText).error || msg; } catch(e) {}
-          alert(msg);
-        }
-      };
-
-      xhr.onerror = function() {
-        if (wrap) wrap.style.display = 'none';
-        alert('Erreur réseau pendant envoi');
-      };
-
-      xhr.send(fd);
+        });
+        directUrls.push(u);
+      }
     }
+    if (wrap) { bar.style.width = '98%'; pctTxt.textContent = '98%'; stTxt.textContent = 'Finalisation...'; }
+    const res = await api('/api/posts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content, country, category, postType, priceFcfa, directUrls }) });
+    if (!res.ok) throw new Error((await res.json()).error || 'Erreur serveur');
+    if (wrap) { bar.style.width = '100%'; pctTxt.textContent = '100%'; stTxt.textContent = '✅ Publié !'; setTimeout(() => { wrap.style.display = 'none'; }, 1500); }
+    document.getElementById('postContent').value = ''; document.getElementById('postPrice').value = '';
+    document.getElementById('postMediaInput').value = ''; document.getElementById('mediaPreviewBox').classList.add('hidden');
+    loadPosts();
+  } catch (err) { if (wrap) wrap.style.display = 'none'; alert('Erreur : ' + err.message); }
+}
 
-    async function loadPosts() {
+async function loadPosts() {
       const res = await api('/api/posts');
       if (res.ok) { allPosts = await res.json(); renderPosts(); }
     }
@@ -867,6 +863,60 @@
       const r = await api('/api/creators/tip', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postId, creatorId, amountFcfa, operator }) });
       if (r.ok) { alert('💎 Soutien de ' + amountFcfa + ' FCFA envoyé !'); document.getElementById('tipModal').classList.add('hidden'); initApp(); }
       else alert('Erreur lors du soutien');
+    }
+  </script>
+
+  <div id="watchModal" style="display:none;position:fixed;inset:0;background:rgba(9,13,22,0.96);z-index:9999;flex-direction:column;align-items:center;justify-content:center;padding:16px;color:#fff;">
+    <div style="width:100%;max-width:960px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+      <div><span style="background:#dc2626;padding:3px 8px;border-radius:6px;font-weight:800;font-size:12px;">🎬 WATCH</span> <strong id="watchAuthorName"></strong> <span id="watchViewsText" style="font-size:13px;color:#94a3b8;"></span></div>
+      <div style="display:flex;gap:8px;">
+        <select id="watchQualitySelect" onchange="changeWatchQuality()" style="padding:6px;border-radius:8px;background:#1e293b;color:#fff;border:1px solid #334155;">
+          <option value="HD">✨ HD (Originale)</option>
+          <option value="ECO">📶 Éco Data (480p)</option>
+          <option value="LOW">🌿 Ultra-Éco (360p)</option>
+        </select>
+        <button onclick="closeWatchModal()" style="background:#ef4444;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;">✕ Fermer</button>
+      </div>
+    </div>
+    <video id="watchVideoPlayer" controls autoplay playsinline style="width:100%;max-width:960px;max-height:72vh;background:#000;border-radius:12px;"></video>
+    <div style="width:100%;max-width:960px;display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+      <p id="watchCaption" style="font-size:14px;color:#e2e8f0;"></p>
+      <button id="watchTipBtn" class="btn-action btn-green">💎 Soutenir (FCFA)</button>
+    </div>
+  </div>
+  <script>
+    let curWatchUrl = '';
+    function getQUrl(u, q) {
+      if (!u || !u.includes('/upload/')) return u;
+      if (q === 'ECO') return u.replace('/upload/', '/upload/q_auto:eco,w_854/');
+      if (q === 'LOW') return u.replace('/upload/', '/upload/q_auto:low,w_640/');
+      return u;
+    }
+    async function regView(pid) {
+      if (window['v_' + pid]) return; window['v_' + pid] = true;
+      try {
+        const r = await api('/api/posts/' + pid + '/view', { method: 'POST' });
+        if (r.ok) { const d = await r.json(); const el = document.getElementById('vc-' + pid); if (el) el.textContent = '👁️ ' + d.viewsCount + ' vues'; }
+      } catch(e) {}
+    }
+    function openWatchModal(pid, url, authName, txt, aid, views) {
+      curWatchUrl = url; regView(pid);
+      document.getElementById('watchAuthorName').textContent = authName;
+      document.getElementById('watchCaption').textContent = txt || '';
+      document.getElementById('watchViewsText').textContent = '👁️ ' + ((views || 0) + 1) + ' vues';
+      const q = ecoData ? 'ECO' : 'HD'; document.getElementById('watchQualitySelect').value = q;
+      const p = document.getElementById('watchVideoPlayer'); p.src = getQUrl(url, q);
+      document.getElementById('watchTipBtn').onclick = () => { closeWatchModal(); openTipModal(pid, aid); };
+      document.getElementById('watchModal').style.display = 'flex';
+    }
+    function changeWatchQuality() {
+      const p = document.getElementById('watchVideoPlayer'), t = p.currentTime;
+      p.src = getQUrl(curWatchUrl, document.getElementById('watchQualitySelect').value);
+      p.currentTime = t; p.play();
+    }
+    function closeWatchModal() {
+      const p = document.getElementById('watchVideoPlayer'); p.pause(); p.src = '';
+      document.getElementById('watchModal').style.display = 'none';
     }
   </script>
 </body>

@@ -206,6 +206,14 @@ app.post('/api/posts', auth, upload.array('media', 10), async (req, res) => {
   }
 });
 
+
+app.post('/api/posts/:id/view', auth, async (req, res) => {
+  try {
+    const updated = await prisma.post.update({ where: { id: parseInt(req.params.id) }, data: { viewsCount: { increment: 1 } } });
+    res.json({ ok: true, viewsCount: updated.viewsCount });
+  } catch (e) { res.status(500).json({ error: 'Erreur vues' }); }
+});
+
 app.post('/api/posts/:id/like', auth, async (req, res) => {
   try {
     const postId = parseInt(req.params.id);
