@@ -8,7 +8,12 @@ datasource db {
 }
 
 model User {
-  coverImage String?
+  coverImage   String?
+  city         String?
+  work         String?
+  education    String?
+  earningsFcfa Int           @default(0)
+  groups       GroupMember[]
   vitrines   Vitrine[]
   id            Int             @id @default(autoincrement())
   name          String
@@ -39,6 +44,11 @@ model Post {
   sponsoredUntil DateTime?
   sponsorPlan    String?
   paymentRef     String?
+  postType       String    @default("STANDARD")
+  audience       String    @default("PUBLIC")
+  viewsCount     Int       @default(0)
+  groupId        Int?
+  group          Group?    @relation(fields: [groupId], references: [id])
   vitrineId      Int?
   vitrine        Vitrine?  @relation(fields: [vitrineId], references: [id])
   mediaUrls String?   @default("[]")
@@ -119,5 +129,40 @@ model Vitrine {
   ownerId     Int
   owner       User     @relation(fields: [ownerId], references: [id])
   posts       Post[]
+  createdAt   DateTime @default(now())
+}
+
+
+model Group {
+  id          Int           @id @default(autoincrement())
+  name        String
+  description String?
+  privacy     String        @default("PUBLIC")
+  country     String        @default("Burkina Faso")
+  coverImage  String?
+  creatorId   Int
+  members     GroupMember[]
+  posts       Post[]
+  createdAt   DateTime      @default(now())
+}
+
+model GroupMember {
+  id        Int      @id @default(autoincrement())
+  groupId   Int
+  userId    Int
+  role      String   @default("MEMBER")
+  group     Group    @relation(fields: [groupId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+  joinedAt  DateTime @default(now())
+  @@unique([groupId, userId])
+}
+
+model CreatorTip {
+  id          Int      @id @default(autoincrement())
+  amountFcfa  Int
+  operator    String
+  senderId    Int
+  creatorId   Int
+  postId      Int?
   createdAt   DateTime @default(now())
 }

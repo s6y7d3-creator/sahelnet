@@ -13,7 +13,8 @@ const app = express();
 const prisma = new PrismaClient();
 const JWT_SECRET = process.env.JWT_SECRET || 'sahelnet_secret_key_2026';
 
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(express.static(path.join(__dirname, '../public')));
 
 const uploadsDir = path.join(__dirname, '../public/uploads');
@@ -463,6 +464,144 @@ app.post('/api/posts/:id/sponsor', auth, async (req, res) => {
       },
     });
     res.json({ ok: true, post: updated, paymentRef });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+
+// --- SIGNATURE UPLOAD DIRECT CLOUDINARY (VIDEOS LONGUES ILLIMITEES) ---
+app.get('/api/upload/signature', auth, (req, res) => {
+  try {
+    const timestamp = Math.round(new Date().getTime() / 1000);
+    const signature = cloudinary.utils.api_sign_request(
+      { timestamp, folder: 'sahelnet_uploads' },
+      process.env.CLOUDINARY_API_SECRET
+    );
+    res.json({
+      timestamp,
+      signature,
+      cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+      apiKey: process.env.CLOUDINARY_API_KEY,
+    });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// --- PUBLICATION DIRECTE DEPUIS URL CLOUDINARY (LONGUES VIDEOS & REELS) ---
+app.post('/api/posts/direct', auth, async (req, res) => {
+  try {
+    const { content, mediaUrl, mediaType, priceFcfa, category, country, postType, audience, groupId } = req.body;
+    const post = await prisma.post.create({
+      data: {
+        content: content || '',
+        mediaUrl: mediaUrl || null,
+        mediaType: mediaType || null,
+        priceFcfa: priceFcfa ? parseInt(priceFcfa) : null,
+        category: category || 'GENERAL',
+        country: country || 'Burkina Faso',
+        postType: postType || 'STANDARD',
+        audience: audience || 'PUBLIC',
+        groupId: groupId ? parseInt(groupId) : null,
+        authorId: req.user.id,
+      },
+      include: { author: { select: { id: true, name: true, avatar: true, phone: true } }, likes: true, comments: true },
+    });
+    res.json(post);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// --- MODIFIER & SUPPRIMER UNE PUBLICATION ---
+app.put('/api/posts/:id', auth, async (req, res) => {
+  try {
+    const postId = parseInt(req.params.id);
+    const post = await prisma.post.findUnique({ where: { id: postId } });
+    if (!post || post.authorId !== req.user.id) return res.status(403).json({ error: 'Non autorisé' });
+    const updated = await prisma.post.update({
+      where: { id: postId },
+      data: { content: req.body.content ?? post.content, audience: req.body.audience ?? post.audience },
+    });
+    res.json(updated);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.delete('/api/posts/:id', auth, async (req, res) => {
+  try {
+    const postId = parseInt(req.params.id);
+    const post = await prisma.post.findUnique({ where: { id: postId } });
+    if (!post || post.authorId !== req.user.id) return res.status(403).json({ error: 'Non autorisé' });
+    await prisma.comment.deleteMany({ where: { postId } });
+    await prisma.like.deleteMany({ where: { postId } });
+    await prisma.post.delete({ where: { id: postId } });
+    res.json({ ok: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// --- GROUPES COMMUNAUTAIRES AES ---
+app.get('/api/groups', auth, async (req, res) => {
+  try {
+    const groups = await prisma.group.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: { members: true, _count: { select: { members: true, posts: true } } },
+    });
+    res.json(groups);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/groups', auth, async (req, res) => {
+  try {
+    const { name, description, privacy, country } = req.body;
+    if (!name) return res.status(400).json({ error: 'Nom du groupe requis' });
+    const group = await prisma.group.create({
+      data: {
+        name,
+        description: description || '',
+        privacy: privacy || 'PUBLIC',
+        country: country || 'Burkina Faso',
+        creatorId: req.user.id,
+        members: { create: { userId: req.user.id, role: 'ADMIN' } },
+      },
+    });
+    res.json(group);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/groups/:id/join', auth, async (req, res) => {
+  try {
+    const groupId = parseInt(req.params.id);
+    await prisma.groupMember.upsert({
+      where: { groupId_userId: { groupId, userId: req.user.id } },
+      update: {},
+      create: { groupId, userId: req.user.id, role: 'MEMBER' },
+    });
+    res.json({ ok: true });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// --- MONETISATION CREATEURS (SOUTIEN / POURBOIRES FCFA) ---
+app.post('/api/creators/:id/tip', auth, async (req, res) => {
+  try {
+    const creatorId = parseInt(req.params.id);
+    const { amountFcfa, operator, postId } = req.body;
+    const amount = parseInt(amountFcfa);
+    if (!amount || amount < 100) return res.status(400).json({ error: 'Montant minimum : 100 FCFA' });
+    await prisma.creatorTip.create({
+      data: { amountFcfa: amount, operator: operator || 'Mobile Money', senderId: req.user.id, creatorId, postId: postId ? parseInt(postId) : null },
+    });
+    const creator = await prisma.user.update({
+      where: { id: creatorId },
+      data: { earningsFcfa: { increment: amount } },
+    });
+    res.json({ ok: true, earningsFcfa: creator.earningsFcfa });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// --- PROFIL COMPLET (VILLE, TRAVAIL, ETUDES, BIO) ---
+app.post('/api/profile/details', auth, async (req, res) => {
+  try {
+    const { bio, city, work, education } = req.body;
+    const user = await prisma.user.update({
+      where: { id: req.user.id },
+      data: { bio, city, work, education },
+    });
+    res.json(user);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
