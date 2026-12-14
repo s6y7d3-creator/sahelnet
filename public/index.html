@@ -541,27 +541,70 @@
       if (f) { box.textContent = '📎 Fichier prêt : ' + f.name; box.classList.remove('hidden'); }
     }
 
-    async function createPost() {
+    function createPost() {
       const fd = new FormData();
       fd.append('content', document.getElementById('postContent').value);
       fd.append('country', document.getElementById('postCountry').value);
       fd.append('category', document.getElementById('postCategory').value);
+      const pt = document.getElementById('postType');
+      if (pt) fd.append('postType', pt.value);
       const price = document.getElementById('postPrice').value;
       if (price) fd.append('priceFcfa', price);
-      const file = document.getElementById('postMediaInput').files[0];
-      if (file) fd.append('media', file);
+      const files = document.getElementById('postMediaInput').files;
+      for (let i = 0; i < files.length; i++) fd.append('media', files[i]);
 
-      const res = await api('/api/posts', { method: 'POST', body: fd });
-      if (res.ok) {
-        document.getElementById('postContent').value = '';
-        document.getElementById('postPrice').value = '';
-        document.getElementById('postMediaInput').value = '';
-        document.getElementById('mediaPreviewBox').classList.add('hidden');
-        loadPosts();
-      } else {
-        const err = await res.json();
-        alert(err.error || 'Erreur lors de la publication');
+      const wrap = document.getElementById('uploadProgressWrap');
+      const bar = document.getElementById('uploadProgressBar');
+      const pctTxt = document.getElementById('uploadPercentText');
+      const statusTxt = document.getElementById('uploadStatusText');
+
+      if (wrap) {
+        wrap.style.display = 'block';
+        bar.style.width = '5%';
+        pctTxt.textContent = '5%';
+        statusTxt.textContent = files.length ? 'Envoi du fichier en cours...' : 'Publication...';
       }
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/posts', true);
+      if (token) xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+
+      xhr.upload.onprogress = function(e) {
+        if (e.lengthComputable && wrap) {
+          const pct = Math.min(95, Math.round((e.loaded / e.total) * 95));
+          bar.style.width = pct + '%';
+          pctTxt.textContent = pct + '%';
+          if (pct >= 90) statusTxt.textContent = 'Traitement vidéo/photo sur Cloudinary...';
+        }
+      };
+
+      xhr.onload = function() {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          if (wrap) {
+            bar.style.width = '100%';
+            pctTxt.textContent = '100%';
+            statusTxt.textContent = '✅ Publié !';
+            setTimeout(() => { wrap.style.display = 'none'; bar.style.width = '0%'; }, 1500);
+          }
+          document.getElementById('postContent').value = '';
+          document.getElementById('postPrice').value = '';
+          document.getElementById('postMediaInput').value = '';
+          document.getElementById('mediaPreviewBox').classList.add('hidden');
+          loadPosts();
+        } else {
+          if (wrap) wrap.style.display = 'none';
+          let msg = 'Erreur lors de la publication';
+          try { msg = JSON.parse(xhr.responseText).error || msg; } catch(e) {}
+          alert(msg);
+        }
+      };
+
+      xhr.onerror = function() {
+        if (wrap) wrap.style.display = 'none';
+        alert('Erreur réseau pendant envoi');
+      };
+
+      xhr.send(fd);
     }
 
     async function loadPosts() {
