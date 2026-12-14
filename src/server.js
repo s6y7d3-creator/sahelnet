@@ -131,7 +131,7 @@ app.get('/api/users/:id', auth, async (req, res) => {
         posts: {
           orderBy: [{ isSponsored: 'desc' }, { createdAt: 'desc' }],
           include: {
-            author: { select: { id: true, name: true, avatar: true, phone: true } }, vitrine: true,
+            author: { select: { id: true, name: true, avatar: true } }, vitrine: true,
             likes: true,
             comments: {
               include: { user: { select: { id: true, name: true, avatar: true } } },
@@ -167,7 +167,7 @@ app.get('/api/posts', auth, async (req, res) => {
     const posts = await prisma.post.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
-        author: { select: { id: true, name: true, avatar: true, phone: true } }, vitrine: true,
+        author: { select: { id: true, name: true, avatar: true } }, vitrine: true,
         likes: true,
         comments: {
           include: { user: { select: { id: true, name: true, avatar: true } } },
@@ -195,7 +195,7 @@ app.post('/api/posts', auth, upload.array('media', 10), async (req, res) => {
         authorId: req.user.id
       },
       include: {
-        author: { select: { id: true, name: true, avatar: true, phone: true } }, vitrine: true,
+        author: { select: { id: true, name: true, avatar: true } }, vitrine: true,
         likes: true,
         comments: true
       }
@@ -413,7 +413,7 @@ app.get('/api/vitrines', auth, async (req, res) => {
   try {
     const vitrines = await prisma.vitrine.findMany({
       orderBy: { createdAt: 'desc' },
-      include: { owner: { select: { id: true, name: true, phone: true } } },
+      include: { owner: { select: { id: true, name: true } } },
     });
     res.json(vitrines);
   } catch (err) { res.status(500).json({ error: err.message }); }
@@ -437,6 +437,23 @@ app.post('/api/vitrines', auth, upload.single('logo'), async (req, res) => {
     });
     res.json(vitrine);
   } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+
+app.post('/api/creators/tip', auth, async (req, res) => {
+  try {
+    const { creatorId, postId, amountFcfa, operator } = req.body;
+    const amount = parseInt(amountFcfa);
+    const cId = parseInt(creatorId);
+    if (!amount || amount <= 0 || !cId) return res.status(400).json({ error: 'Montant invalide' });
+    const tip = await prisma.creatorTip.create({
+      data: { amountFcfa: amount, operator: operator || 'Mobile Money', senderId: req.user.id, creatorId: cId, postId: postId ? parseInt(postId) : null }
+    });
+    await prisma.user.update({ where: { id: cId }, data: { earningsFcfa: { increment: amount } } });
+    res.json({ ok: true, tip });
+  } catch (e) {
+    res.status(500).json({ error: 'Erreur envoi soutien' });
+  }
 });
 
 app.post('/api/posts/:id/sponsor', auth, async (req, res) => {
@@ -502,7 +519,7 @@ app.post('/api/posts/direct', auth, async (req, res) => {
         groupId: groupId ? parseInt(groupId) : null,
         authorId: req.user.id,
       },
-      include: { author: { select: { id: true, name: true, avatar: true, phone: true } }, likes: true, comments: true },
+      include: { author: { select: { id: true, name: true, avatar: true } }, likes: true, comments: true },
     });
     res.json(post);
   } catch (err) { res.status(500).json({ error: err.message }); }
