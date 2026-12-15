@@ -211,6 +211,7 @@
         <div class="menu-item active" onclick="switchTab('feed')"><div class="menu-icon" style="background:#e7f3ff;color:#1877f2;">🏠</div>Accueil</div>
         <div class="menu-item" onclick="switchTab('friends')"><div class="menu-icon" style="background:#dcfce7;color:#16a34a;">👥</div>Amis & Membres</div>
         <div class="menu-item" onclick="switchTab('vitrines')"><div class="menu-icon" style="background:#fef3c7;color:#d97706;">🏪</div>Vitrines SAHEL-PRO</div>
+        <div class="menu-item" onclick="switchTab('groups')"><div class="menu-icon" style="background:#e0e7ff;color:#4338ca;">🏛️</div>Groupes & Communautés</div>
         <div class="menu-item" onclick="filterCategory('MARKET', this)"><div class="menu-icon" style="background:#dbeafe;color:#2563eb;">🛒</div>Marketplace (FCFA)</div>
         <div class="menu-item" onclick="filterCategory('VIDEO', this)"><div class="menu-icon" style="background:#fee2e2;color:#dc2626;">🎬</div>Watch (Vidéos)</div>
         <div class="menu-item" onclick="toggleEcoData()"><div class="menu-icon" style="background:#f3e8ff;color:#7e22ce;">📶</div><span id="ecoDataLabel">Mode Éco Data : OFF</span></div>
@@ -371,6 +372,33 @@
         </div>
 
         <!-- VUE PROFIL -->
+        
+        <!-- VUE GROUPES AES -->
+        <div id="view-groups" class="hidden">
+          <div class="card" style="padding:20px;margin-bottom:16px;">
+            <h3 style="margin-bottom:12px;">🏛️ Créer un Groupe / Communauté AES</h3>
+            <div class="input-group"><input type="text" id="grpName" placeholder="Nom du groupe (ex: Agriculteurs & Éleveurs AES)" /></div>
+            <div class="input-group"><input type="text" id="grpDesc" placeholder="Description et objectif de la communauté..." /></div>
+            <div style="display:flex;gap:10px;margin-bottom:12px;">
+              <select id="grpCountry" style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+                <option value="Burkina Faso">🇧🇫 Burkina Faso</option>
+                <option value="Mali">🇲🇱 Mali</option>
+                <option value="Niger">🇳🇪 Niger</option>
+                <option value="AES (Tous)">🌍 Toute l'AES</option>
+              </select>
+              <select id="grpPrivacy" style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px;">
+                <option value="PUBLIC">🌍 Groupe Public</option>
+                <option value="PRIVATE">🔒 Groupe Privé</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="createGroup()">Créer le Groupe</button>
+          </div>
+          <div class="card" style="padding:20px;">
+            <h3 style="margin-bottom:12px;">🤝 Communautés actives sur SAHELNET</h3>
+            <div id="groupsContainer">Chargement des groupes...</div>
+          </div>
+        </div>
+
         <div id="view-profile" class="hidden">
           <div class="card" style="padding:20px;margin-bottom:16px;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -880,6 +908,47 @@ async function loadPosts() {
       } else {
         alert(d.error || 'Erreur retrait');
       }
+    }
+  
+    async function loadGroups() {
+      const r = await api('/api/groups');
+      if (!r.ok) return;
+      const list = await r.json();
+      const box = document.getElementById('groupsContainer');
+      if (!box) return;
+      box.innerHTML = list.map(g => {
+        const isMember = currentUser && g.members && g.members.some(m => m.userId === currentUser.id);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);gap:10px;">
+          <div>
+            <strong>🏛️ ${g.name}</strong> <span style="font-size:11px;background:#e0e7ff;color:#3730a3;padding:2px 8px;border-radius:99px;">${g.country}</span>
+            <div style="font-size:13px;color:var(--muted);margin-top:3px;">${g.description || 'Communauté SAHELNET'}</div>
+            <div style="font-size:12px;color:#16a34a;font-weight:700;margin-top:3px;">👥 ${g._count?.members || 1} membre(s)</div>
+          </div>
+          ${isMember
+            ? '<span style="background:#dcfce7;color:#166534;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:700;">✅ Membre</span>'
+            : `<button class="btn-action btn-blue" onclick="joinGroup(${g.id})">+ Rejoindre</button>`}
+        </div>`;
+      }).join('') || '<p style="color:var(--muted);">Aucun groupe créé pour le moment. Soyez le premier !</p>';
+    }
+    async function createGroup() {
+      const name = document.getElementById('grpName').value.trim();
+      const description = document.getElementById('grpDesc').value.trim();
+      const country = document.getElementById('grpCountry').value;
+      const privacy = document.getElementById('grpPrivacy').value;
+      if (!name) return alert('Veuillez saisir un nom de groupe.');
+      const r = await api('/api/groups', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, description, country, privacy }) });
+      if (r.ok) {
+        document.getElementById('grpName').value = '';
+        document.getElementById('grpDesc').value = '';
+        alert('✅ Groupe créé avec succès !');
+        loadGroups();
+      } else {
+        alert('Erreur création groupe');
+      }
+    }
+    async function joinGroup(id) {
+      const r = await api('/api/groups/' + id + '/join', { method: 'POST' });
+      if (r.ok) { alert('🎉 Vous avez rejoint le groupe !'); loadGroups(); }
     }
   </script>
 
