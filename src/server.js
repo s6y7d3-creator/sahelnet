@@ -184,7 +184,11 @@ app.get('/api/posts', auth, async (req, res) => {
 app.post('/api/posts', auth, upload.array('media', 10), async (req, res) => {
   try {
     const { content, priceFcfa, category, country, vitrineId } = req.body;
-    const mediaUrls = (req.files || []).map(f => f.path);
+    let mediaUrls = (req.files || []).map(f => f.path);
+    if (req.body && req.body.directUrls) {
+      const list = Array.isArray(req.body.directUrls) ? req.body.directUrls : JSON.parse(req.body.directUrls);
+      mediaUrls = mediaUrls.concat(list.filter(Boolean));
+    }
     if ((!content || !content.trim()) && mediaUrls.length === 0) {
       return res.status(400).json({ error: 'Contenu ou mÃ©dia requis' });
     }
