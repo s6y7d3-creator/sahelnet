@@ -629,8 +629,8 @@ async function loadPosts() {
         const isMine = currentUser && p.authorId === currentUser.id;
         let mediaHtml = '';
         if ((p.mediaUrl || (p.mediaUrls && p.mediaUrls[0]))) {
-          if (p.mediaType && p.mediaType.startsWith('video')) {
-            mediaHtml = `<video class="post-media" controls src="${(p.mediaUrl || (p.mediaUrls && p.mediaUrls[0]))}"></video>`;
+          const _u = p.mediaUrl || (p.mediaUrls && p.mediaUrls[0]) || ''; if ((p.mediaType && p.mediaType.startsWith('video')) || _u.includes('/video/') || /\.(mp4|webm|mov|ogg)(\?|$)/i.test(_u)) {
+            mediaHtml = `<div style="background:#000;"><video class="post-media" onplay="regView(${p.id})" controls playsinline style="width:100%;max-height:520px;display:block;" src="${ecoData && _u.includes('/upload/') ? _u.replace('/upload/', '/upload/q_auto:eco,w_854/') : _u}"></video><div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0f172a;color:#fff;font-size:12px;"><span id="vc-${p.id}">👁️ ${p.viewsCount || 0} vues</span><button type="button" onclick="openWatchModal(${p.id}, '${_u}', '${(p.author?.name || 'Membre').replace(/'/g, '')}', '${(p.content || '').replace(/['\n\r]/g, ' ')}', ${p.authorId}, ${p.viewsCount || 0})" style="background:#1877f2;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:700;cursor:pointer;">🎬 Mode Watch (Plein écran & Qualité)</button></div></div>`;
           } else {
             mediaHtml = `<img class="post-media" src="${formatMediaUrl((p.mediaUrl || (p.mediaUrls && p.mediaUrls[0])))}" />`;
           }
