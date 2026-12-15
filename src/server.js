@@ -452,6 +452,81 @@ app.post('/api/vitrines', auth, upload.single('logo'), async (req, res) => {
 });
 
 
+
+// PAIEMENT REEL MOBILE MONEY (CINETPAY BURKINA / MALI / NIGER)
+app.post('/api/payments/cinetpay/init', auth, async (req, res) => {
+  try {
+    const { amountFcfa, purpose, targetId, description } = req.body;
+    const amount = parseInt(amountFcfa);
+    if (!amount || amount < 100) return res.status(400).json({ error: 'Montant minimum 100 FCFA' });
+
+    const apiKey = process.env.CINETPAY_API_KEY;
+    const siteId = process.env.CINETPAY_SITE_ID;
+    const txId = 'SN-' + purpose + '-' + targetId + '-' + req.user.id + '-' + Date.now();
+    const baseUrl = req.protocol + '://' + req.get('host');
+
+    if (!apiKey || !siteId) {
+      return res.json({ mode: 'SIMULATION', transactionId: txId, message: 'Clés CinetPay non configurées sur Render (mode test actif).' });
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    const cpRes = await fetch('https://' + 'api-checkout.cinetpay.com' + '/v2/payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        apikey: apiKey,
+        site_id: siteId,
+        transaction_id: txId,
+        amount: amount,
+        currency: 'XOF',
+        description: description || 'Paiement SAHELNET AES',
+        notify_url: baseUrl + '/api/payments/cinetpay/webhook',
+        return_url: baseUrl + '/',
+        channels: 'MOBILE_MONEY',
+        customer_name: user?.name || 'Membre SAHELNET',
+        customer_email: user?.email || 'contact@sahelnet.com',
+        customer_phone_number: user?.phone || '+22600000000',
+        metadata: JSON.stringify({ purpose, targetId, senderId: req.user.id, amount })
+      })
+    });
+    const cpData = await cpRes.json();
+    if (cpData.code === '201' && cpData.data?.payment_url) {
+      return res.json({ mode: 'LIVE', paymentUrl: cpData.data.payment_url, transactionId: txId });
+    }
+    res.status(400).json({ error: cpData.message || 'Erreur initialisation CinetPay' });
+  } catch (e) {
+    res.status(500).json({ error: 'Erreur passerelle Mobile Money' });
+  }
+});
+
+app.post('/api/payments/cinetpay/webhook', async (req, res) => {
+  try {
+    const txId = req.body.cpm_trans_id || req.body.transaction_id;
+    const apiKey = process.env.CINETPAY_API_KEY;
+    const siteId = process.env.CINETPAY_SITE_ID;
+    if (!txId || !apiKey || !siteId) return res.sendStatus(200);
+
+    const checkRes = await fetch('https://' + 'api-checkout.cinetpay.com' + '/v2/payment/check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apikey: apiKey, site_id: siteId, transaction_id: txId })
+    });
+    const check = await checkRes.json();
+    if (check.code === '00' && check.data?.status === 'ACCEPTED') {
+      const meta = JSON.parse(check.data.metadata || '{}');
+      if (meta.purpose === 'TIP' && meta.targetId) {
+        await prisma.user.update({ where: { id: parseInt(meta.targetId) }, data: { earningsFcfa: { increment: parseInt(meta.amount) } } });
+        await createNotification(parseInt(meta.targetId), parseInt(meta.senderId), 'TIP', `Vous avez reçu un soutien Mobile Money réel de ${meta.amount} FCFA !`);
+      } else if (meta.purpose === 'SPONSOR' && meta.targetId) {
+        await prisma.post.update({ where: { id: parseInt(meta.targetId) }, data: { isSponsored: true } });
+      }
+    }
+    res.sendStatus(200);
+  } catch (e) {
+    res.sendStatus(200);
+  }
+});
+
 app.post('/api/creators/tip', auth, async (req, res) => {
   try {
     const { creatorId, postId, amountFcfa, operator } = req.body;

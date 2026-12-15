@@ -757,6 +757,13 @@ async function loadPosts() {
     function closeSponsorModal() { document.getElementById('sponsorModal').classList.add('hidden'); }
 
     async function confirmSponsor() {
+      const _pId = document.getElementById('sponsorPostId').value;
+      const [_d, _amt] = document.getElementById('sponsorPlanSelect').value.split('|');
+      try {
+        const cp = await api('/api/payments/cinetpay/init', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amountFcfa: _amt, purpose: 'SPONSOR', targetId: _pId, description: 'Sponsoring SAHELNET ' + _d + 'j' }) });
+        const cpData = await cp.json();
+        if (cpData.mode === 'LIVE' && cpData.paymentUrl) { window.location.href = cpData.paymentUrl; return; }
+      } catch(e) {}
       const postId = document.getElementById('sponsorPostId').value;
       const [days, amountFcfa] = document.getElementById('sponsorPlanSelect').value.split('|');
       const operator = document.getElementById('sponsorOperator').value;
