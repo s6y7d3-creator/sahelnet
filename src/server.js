@@ -569,6 +569,64 @@ app.post('/api/creators/withdraw', auth, async (req, res) => {
   }
 });
 
+
+// ENREGISTREMENT PAIEMENT MOBILE MONEY (EN ATTENTE DU SMS)
+app.post('/api/payments/submit-sms', auth, async (req, res) => {
+  try {
+    const { smsRef, amountFcfa, operator, country, purpose, targetId } = req.body;
+    const cleanRef = (smsRef || '').trim().toUpperCase();
+    const amount = parseInt(amountFcfa);
+    if (!cleanRef || cleanRef.length < 5 || !amount) {
+      return res.status(400).json({ error: 'Référence SMS invalide.' });
+    }
+    const existing = await prisma.mobilePayment.findUnique({ where: { smsRef: cleanRef } });
+    if (existing) {
+      return res.status(400).json({ error: 'Cette référence SMS a déjà été utilisée.' });
+    }
+    const tx = await prisma.mobilePayment.create({
+      data: { smsRef: cleanRef, amountFcfa: amount, operator: operator || 'Orange Money', country: country || 'BF', purpose, targetId: parseInt(targetId), senderId: req.user.id, status: 'PENDING' }
+    });
+    res.json({ ok: true, status: 'PENDING', id: tx.id });
+  } catch (e) {
+    res.status(500).json({ error: 'Erreur enregistrement référence SMS' });
+  }
+});
+
+// WEBHOOK SMS AUTOMATIQUE 24H/24 (APPELE PAR TON TELEPHONE ANDROID 67360154)
+app.post('/api/payments/sms-webhook', async (req, res) => {
+  try {
+    const secret = process.env.SMS_WEBHOOK_SECRET || 'SAHELNET_AES_2026';
+    if ((req.headers['x-sms-secret'] || req.body.secret) !== secret) {
+      return res.status(401).json({ error: 'Clé secrète invalide' });
+    }
+    const text = (req.body.text || req.body.message || req.body.sms || '').toUpperCase();
+    if (!text) return res.status(400).json({ error: 'Texte SMS vide' });
+
+    const pendingList = await prisma.mobilePayment.findMany({ where: { status: 'PENDING' } });
+    let matched = null;
+    for (const tx of pendingList) {
+      if (text.includes(tx.smsRef) && text.includes(String(tx.amountFcfa))) {
+        matched = tx;
+        break;
+      }
+    }
+    if (!matched) return res.json({ ok: true, matched: false });
+
+    await prisma.mobilePayment.update({ where: { id: matched.id }, data: { status: 'CONFIRMED', rawSms: text } });
+
+    if (matched.purpose === 'SPONSOR') {
+      await prisma.post.update({ where: { id: matched.targetId }, data: { isSponsored: true } });
+      await createNotification(matched.senderId, matched.senderId, 'SPONSOR', `Votre sponsoring de ${matched.amountFcfa} FCFA (Réf: ${matched.smsRef}) est activé automatiquement !`);
+    } else if (matched.purpose === 'TIP') {
+      await prisma.user.update({ where: { id: matched.targetId }, data: { earningsFcfa: { increment: matched.amountFcfa } } });
+      await createNotification(matched.targetId, matched.senderId, 'TIP', `Soutien Mobile Money vérifié de ${matched.amountFcfa} FCFA reçu !`);
+    }
+    res.json({ ok: true, matched: true, ref: matched.smsRef });
+  } catch (e) {
+    res.status(500).json({ error: 'Erreur webhook SMS' });
+  }
+});
+
 app.post('/api/posts/:id/sponsor', auth, async (req, res) => {
   try {
     const postId = parseInt(req.params.id);

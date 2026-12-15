@@ -770,6 +770,11 @@ async function loadPosts() {
       const phone = document.getElementById('sponsorPhone').value.trim();
       const smsRef = (document.getElementById('smsTxRef')?.value || '').trim();
       if (!smsRef) { alert('Veuillez coller l\'ID de transaction SMS reçu après votre transfert Mobile Money.'); return; }
+      const sub = await api('/api/payments/submit-sms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ smsRef, amountFcfa, operator, country: document.getElementById('aesPayCountry')?.value || 'BF', purpose: 'SPONSOR', targetId: postId }) });
+      const subData = await sub.json();
+      if (!sub.ok) { alert(subData.error || 'Référence SMS invalide'); return; }
+      alert('⏳ Référence SMS enregistrée (' + smsRef + ') ! Dès réception du SMS Orange Money sur le 67360154 (quelques secondes), votre publication sera sponsorisée automatiquement.');
+      closeSponsorModal(); return;
       const res = await api(`/api/posts/${postId}/sponsor`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

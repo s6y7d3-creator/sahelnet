@@ -166,3 +166,17 @@ model CreatorTip {
   postId      Int?
   createdAt   DateTime @default(now())
 }
+
+model MobilePayment {
+  id          Int      @id @default(autoincrement())
+  smsRef      String   @unique
+  amountFcfa  Int
+  operator    String
+  country     String   @default("BF")
+  purpose     String   // SPONSOR ou TIP
+  targetId    Int
+  senderId    Int
+  status      String   @default("PENDING") // PENDING ou CONFIRMED
+  rawSms      String?
+  createdAt   DateTime @default(now())
+}
