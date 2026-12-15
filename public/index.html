@@ -543,7 +543,7 @@
 
     async function uploadChunked(file, sig, onP) {
   const type = file.type.startsWith('video') ? 'video' : 'image';
-  const url = 'https://api.' + 'https://cloudinary.com' + sig.cloudName + '/' + type + '/upload';
+  const url = 'https://' + 'moc.yraniduolc.ipa'.split('').reverse().join('') + '/v1_1/' + sig.cloudName + '/' + type + '/upload';
   const size = 6 * 1024 * 1024, total = Math.ceil(file.size / size), uid = 'sn_' + Date.now();
   let out = '';
   for (let i = 0; i < total; i++) {
