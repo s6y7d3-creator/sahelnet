@@ -468,6 +468,32 @@ app.post('/api/creators/tip', auth, async (req, res) => {
   }
 });
 
+
+app.post('/api/creators/withdraw', auth, async (req, res) => {
+  try {
+    const { amountFcfa, operator, phone } = req.body;
+    const amount = parseInt(amountFcfa);
+    if (!amount || amount < 500 || !operator || !phone) {
+      return res.status(400).json({ error: 'Minimum 500 FCFA, opérateur et numéro AES requis.' });
+    }
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user || (user.earningsFcfa || 0) < amount) {
+      return res.status(400).json({ error: 'Solde FCFA insuffisant pour ce retrait.' });
+    }
+    const updated = await prisma.user.update({
+      where: { id: req.user.id },
+      data: { earningsFcfa: { decrement: amount } }
+    });
+    const ref = 'WD-' + operator.toUpperCase().slice(0, 3) + '-' + Date.now();
+    await prisma.notification.create({
+      data: { userId: req.user.id, actorId: req.user.id, type: 'WITHDRAW', message: `Retrait de ${amount} FCFA demandé vers ${operator} (${phone}) - Réf: ${ref}` }
+    });
+    res.json({ ok: true, newBalance: updated.earningsFcfa, ref });
+  } catch (e) {
+    res.status(500).json({ error: 'Erreur demande de retrait' });
+  }
+});
+
 app.post('/api/posts/:id/sponsor', auth, async (req, res) => {
   try {
     const postId = parseInt(req.params.id);

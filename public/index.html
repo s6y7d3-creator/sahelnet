@@ -372,6 +372,29 @@
 
         <!-- VUE PROFIL -->
         <div id="view-profile" class="hidden">
+          <div class="card" style="padding:20px;margin-bottom:16px;background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <div style="font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#93c5fd;">💰 Portefeuille Créateur SAHELNET</div>
+                <div id="walletBalanceDisplay" style="font-size:28px;font-weight:900;margin:4px 0;">0 FCFA</div>
+                <div style="font-size:12px;color:#cbd5e1;">Gains cumulés via les soutiens 💎 de vos vidéos et publications</div>
+              </div>
+              <button class="btn-action btn-green" onclick="document.getElementById('withdrawBox').classList.toggle('hidden')">💸 Retirer mes gains</button>
+            </div>
+            <div id="withdrawBox" class="hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.15);">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px;">
+                <select id="wdOperator" style="padding:10px;border-radius:8px;border:none;">
+                  <option value="Orange Money">🟠 Orange Money</option>
+                  <option value="Moov Money">🔵 Moov Money</option>
+                  <option value="Wave">🌊 Wave</option>
+                  <option value="Telecel Money">🔴 Telecel Money</option>
+                </select>
+                <input type="text" id="wdPhone" placeholder="Numéro (+226 / +223 / +227)" style="padding:10px;border-radius:8px;border:none;" />
+                <input type="number" id="wdAmount" placeholder="Montant FCFA (min 500)" style="padding:10px;border-radius:8px;border:none;" />
+              </div>
+              <button class="btn-action btn-blue" onclick="requestWithdraw()">Confirmer le retrait Mobile Money</button>
+            </div>
+          </div>
           <div class="card" style="padding:20px;">
             <h3 style="margin-bottom:14px;">⚙️ Personnaliser mon Profil</h3>
             <div class="input-group">
@@ -488,7 +511,7 @@
       if (!token) return;
       const res = await api('/api/me');
       if (!res.ok) return logout();
-      currentUser = await res.json();
+      currentUser = await res.json(); const wb = document.getElementById("walletBalanceDisplay"); if (wb) wb.textContent = (currentUser.earningsFcfa || 0).toLocaleString() + " FCFA";
 
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appScreen').classList.remove('hidden');
@@ -842,6 +865,22 @@ async function loadPosts() {
 
     if (token) initApp();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+  
+    async function requestWithdraw() {
+      const operator = document.getElementById('wdOperator').value;
+      const phone = document.getElementById('wdPhone').value.trim();
+      const amountFcfa = document.getElementById('wdAmount').value;
+      const r = await api('/api/creators/withdraw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ operator, phone, amountFcfa }) });
+      const d = await r.json();
+      if (r.ok) {
+        alert('✅ Demande de retrait enregistrée ! Réf: ' + d.ref);
+        document.getElementById('walletBalanceDisplay').textContent = (d.newBalance || 0).toLocaleString() + ' FCFA';
+        document.getElementById('wdAmount').value = '';
+        document.getElementById('withdrawBox').classList.add('hidden');
+      } else {
+        alert(d.error || 'Erreur retrait');
+      }
+    }
   </script>
 
   <div id="tipModal" class="modal-bg hidden">
