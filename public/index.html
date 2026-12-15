@@ -768,6 +768,8 @@ async function loadPosts() {
       const [days, amountFcfa] = document.getElementById('sponsorPlanSelect').value.split('|');
       const operator = document.getElementById('sponsorOperator').value;
       const phone = document.getElementById('sponsorPhone').value.trim();
+      const smsRef = (document.getElementById('smsTxRef')?.value || '').trim();
+      if (!smsRef) { alert('Veuillez coller l\'ID de transaction SMS reçu après votre transfert Mobile Money.'); return; }
       const res = await api(`/api/posts/${postId}/sponsor`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
