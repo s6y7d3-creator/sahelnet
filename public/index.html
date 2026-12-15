@@ -523,7 +523,7 @@
       renderPosts();
     }
 
-    function filterCategory(cat, el) {
+    function filterCategory(cat, el) { if (typeof switchTab === 'function') switchTab('feed');
       selectedCategory = selectedCategory === cat ? 'ALL' : cat;
       switchTab('feed');
       renderPosts();
