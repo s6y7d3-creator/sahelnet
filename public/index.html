@@ -552,7 +552,7 @@
       const x = new XMLHttpRequest(), fd = new FormData();
       fd.append('file', file.slice(s, e), file.name);
       fd.append('api_key', sig.apiKey); fd.append('timestamp', sig.timestamp);
-      fd.append('signature', sig.signature); fd.append('folder', sig.folder);
+      fd.append('signature', sig.signature); fd.append('folder', sig.folder || 'sahelnet_uploads');
       x.open('POST', url, true);
       x.setRequestHeader('X-Unique-Upload-Id', uid);
       x.setRequestHeader('Content-Range', 'bytes ' + s + '-' + (e - 1) + '/' + file.size);
