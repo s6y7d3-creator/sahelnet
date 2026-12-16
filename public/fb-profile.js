@@ -255,14 +255,14 @@
             box.appendChild(el('div', 'grid-column:1/-1;background:#fff;padding:20px;border-radius:12px;text-align:center;color:#64748b;', { textContent: 'Aucun ami pour le moment. Allez dans Amis & Membres pour ajouter vos contacts AES !' }));
           }
           others.forEach(f => {
-            const card = el('div', 'background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,0.06);display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;');
+            const card = el('div', 'background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,0.06);display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;cursor:pointer;', { onclick: (ev) => { if (ev.target.tagName !== 'BUTTON') viewMemberFbProfile(f.id); } });
             card.append(
               el('img', 'width:64px;height:64px;border-radius:50%;object-fit:cover;background:#e2e8f0;', { src: f.avatar || '/icon-512.png?v=6' }),
               el('div', 'font-weight:800;font-size:13px;color:#0f172a;', { textContent: f.name || 'Membre AES' }),
               el('div', 'font-size:11px;color:#16a34a;', { textContent: f.city || f.country || 'AES' }),
               el('button', 'background:#dcfce7;color:#15803d;border:none;padding:6px 12px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;width:100%;', {
                 textContent: '💬 Message',
-                onclick: () => { if (typeof openChatWith === 'function') openChatWith(f.id, f.name); else if (typeof switchTab === 'function') switchTab('friends'); }
+                onclick: () => { if (typeof startChat === 'function') startChat(f.id); else if (typeof switchTab === 'function') switchTab('friends'); }
               })
             );
             box.appendChild(card);
