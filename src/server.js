@@ -89,7 +89,7 @@ app.post('/api/auth/login', async (req, res) => {
 app.get('/api/me', auth, async (req, res) => {
   const user = await prisma.user.findUnique({
     where: { id: req.user.id },
-    select: { id: true, name: true, email: true, bio: true, avatar: true, location: true, createdAt: true }
+    select: { id: true, name: true, email: true, bio: true, avatar: true, coverImage: true, city: true, work: true, education: true, location: true, createdAt: true }
   });
   res.json(user);
 });
