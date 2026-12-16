@@ -9,11 +9,29 @@
     const cover = el('div', 'height:210px;background:linear-gradient(135deg,#0f172a,#16a34a,#eab308);position:relative;background-size:cover;background-position:center;', { id: 'fbCoverBox' });
     if (u.coverImage) cover.style.backgroundImage = 'url(' + u.coverImage + ')';
     const covInp = el('input', 'display:none;', { type: 'file', accept: 'image/*' });
-    covInp.onchange = async function() {
+    covInp.onchange = function() {
       if (!this.files || !this.files[0]) return;
-      const file = this.files[0]; cover.style.backgroundImage = 'url(' + URL.createObjectURL(file) + ')'; const fd = new FormData(); fd.append('cover', file);
-      const r = await fetch('/api/profile/cover', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') }, body: fd });
-      if (r.ok) { const d = await r.json(); if (d.coverImage) cover.style.backgroundImage = 'url(' + d.coverImage + ')'; alert('Couverture enregistree !'); } else { const err = await r.json().catch(() => ({})); alert('Erreur couverture : ' + (err.error || r.status)); }
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = async function() {
+          const c = document.createElement('canvas');
+          const maxW = 900, scale = Math.min(1, maxW / img.width);
+          c.width = img.width * scale; c.height = img.height * scale;
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL('image/jpeg', 0.78);
+          cover.style.backgroundImage = 'url(' + dataUrl + ')';
+          const r = await fetch('/api/profile/cover', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') },
+            body: JSON.stringify({ coverData: dataUrl })
+          });
+          if (r.ok) { alert('Photo de couverture enregistree !'); }
+          else { alert('Erreur sauvegarde couverture'); }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(this.files[0]);
     };
     cover.append(covInp, el('button', 'position:absolute;right:14px;bottom:14px;background:rgba(15,23,42,0.78);color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;', { textContent: 'Changer la couverture', onclick: () => covInp.click() }));
     const topInfo = el('div', 'padding:0 20px 16px;position:relative;');

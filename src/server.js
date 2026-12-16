@@ -416,6 +416,14 @@ const PORT = process.env.PORT || 3000;
 // --- VITRINES SAHEL-PRO, COUVERTURE & SPONSORING MOBILE MONEY ---
 app.post('/api/profile/cover', auth, upload.single('cover'), async (req, res) => {
   try {
+    const imgUrl = req.body.coverData || (req.file ? req.file.path : null);
+    if (!imgUrl) return res.status(400).json({ error: 'Image requise' });
+    const user = await prisma.user.update({ where: { id: req.user.id }, data: { coverImage: imgUrl } });
+    return res.json({ coverImage: user.coverImage });
+  } catch (err) { return res.status(500).json({ error: err.message }); }
+});
+app.post('/api/profile/cover-old', auth, upload.single('cover'), async (req, res) => {
+  try {
     if (!req.file) return res.status(400).json({ error: 'Image requise' });
     const user = await prisma.user.update({
       where: { id: req.user.id },

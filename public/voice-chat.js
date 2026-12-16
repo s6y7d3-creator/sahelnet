@@ -12,7 +12,7 @@
       const txt = sp.textContent.trim();
       if (txt.startsWith('[VOICE]')) {
         const url = txt.slice(7).trim();
-        sp.innerHTML = '<div style="font-size:11px;font-weight:700;margin-bottom:4px;">ðŸŽ¤ Note Vocale AES</div><audio controls src="' + url + '" style="max-width:220px;height:34px;"></audio>';
+        sp.innerHTML = '<div style="font-size:11px;font-weight:700;margin-bottom:4px;">🎤 Note Vocale AES</div><audio controls src="' + url + '" style="max-width:220px;height:34px;"></audio>';
         sp.dataset.formatted = '1';
       } else if (txt.startsWith('[IMG]')) {
         const url = txt.slice(5).trim();
@@ -58,7 +58,7 @@
         } catch (e) {
           alert('Erreur lors de l envoi du fichier.');
         } finally {
-          btnF.disabled = false; btnF.textContent = 'ðŸ“Ž';
+          btnF.disabled = false; btnF.textContent = '📎';
           this.value = '';
         }
       };
@@ -67,7 +67,7 @@
       btnFile.type = 'button';
       btnFile.id = 'btnChatFile';
       btnFile.title = 'Envoyer un fichier, PDF ou photo';
-      btnFile.textContent = 'ðŸ“Ž';
+      btnFile.textContent = '📎';
       btnFile.style.cssText = 'border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:8px 11px;font-size:17px;cursor:pointer;';
       btnFile.onclick = () => fileInp.click();
 
@@ -76,7 +76,7 @@
       btnVoice.type = 'button';
       btnVoice.id = 'btnChatVoice';
       btnVoice.title = 'Enregistrer une note vocale';
-      btnVoice.textContent = 'ðŸŽ¤';
+      btnVoice.textContent = '🎤';
       btnVoice.style.cssText = 'border:none;background:#16a34a;color:#fff;border-radius:8px;padding:8px 12px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;';
       btnVoice.onclick = async () => {
         if (typeof activeChatUserId === 'undefined' || !activeChatUserId) return alert('Choisissez d abord un contact.');
@@ -114,7 +114,7 @@
               alert('Erreur envoi note vocale.');
             } finally {
               btnVoice.disabled = false;
-              btnVoice.textContent = 'ðŸŽ¤';
+              btnVoice.textContent = '🎤';
             }
           };
 
