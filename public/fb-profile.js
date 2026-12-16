@@ -322,19 +322,52 @@
           if (!mine.length) pw.appendChild(el('div', 'background:#fff;padding:20px;border-radius:12px;text-align:center;color:#64748b;', { textContent: 'Aucune publication sur votre mur.' }));
           mine.forEach(p => {
             const c = el('div', 'background:#fff;border-radius:14px;padding:15px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,0.06);');
-            const pHead = el('div', 'display:flex;align-items:center;gap:10px;margin-bottom:10px;');
-            pHead.append(
+            const pHead = el('div', 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;');
+            const pLeft = el('div', 'display:flex;align-items:center;gap:10px;');
+            pLeft.append(
               el('img', 'width:40px;height:40px;border-radius:50%;object-fit:cover;', { src: window.currentUser.avatar || '/icon-512.png?v=6' }),
-              el('div', '', { innerHTML: '<div style="font-weight:800;font-size:14px;color:#0f172a;">' + (window.currentUser.name || 'Membre AES') + '</div><div style="font-size:11px;color:#64748b;">' + new Date(p.createdAt).toLocaleString() + '</div>' })
+              el('div', '', { innerHTML: '<div style="font-weight:800;font-size:14px;color:#0f172a;">' + (window.currentUser.name || 'Membre AES') + '</div><div style="font-size:11px;color:#64748b;">' + new Date(p.createdAt).toLocaleString() + (p.country ? ' • ' + p.country : '') + '</div>' })
             );
-            const txtBody = p.body || p.content || p.caption || p.text || p.description || ''; if (txtBody) c.appendChild(el('div', 'font-size:14px;color:#1e293b;margin-bottom:8px;line-height:1.45;white-space:pre-wrap;', { textContent: txtBody }));
-            const mUrl = p.mediaUrl || p.media || p.fileUrl || p.url || p.imageUrl || p.videoUrl || p.image || (Array.isArray(p.attachments) && p.attachments[0] ? p.attachments[0].url : '');
-            const isVid = mUrl && (String(p.mediaType || p.type || '').toUpperCase().includes('VIDEO') || ['.mp4','.webm','.mov','.ogg'].some(x => mUrl.toLowerCase().includes(x)) || mUrl.startsWith('data:video')); if (isVid) c.appendChild(el('video', 'width:100%;max-height:360px;border-radius:10px;background:#000;', { controls: true, playsInline: true, src: mUrl }));
-            else if (mUrl) c.appendChild(el('img', 'width:100%;max-height:340px;object-fit:cover;border-radius:10px;', { src: mUrl }));
+            pHead.appendChild(pLeft);
+            c.appendChild(pHead);
+
+            if (p.content) {
+              c.appendChild(el('div', 'font-size:14px;color:#1e293b;margin-bottom:10px;line-height:1.5;white-space:pre-wrap;', { textContent: p.content }));
+            }
+
+            let medias = [];
+            if (Array.isArray(p.mediaUrls)) medias = p.mediaUrls.filter(Boolean);
+            else if (typeof p.mediaUrls === 'string' && p.mediaUrls.trim()) {
+              try { const parsed = JSON.parse(p.mediaUrls); if (Array.isArray(parsed)) medias = parsed.filter(Boolean); } catch (e) { medias = p.mediaUrls.split(',').map(s => s.trim()).filter(Boolean); }
+            }
+            if (p.mediaUrl && !medias.includes(p.mediaUrl)) medias.unshift(p.mediaUrl);
+
+            if (medias.length) {
+              const mGrid = el('div', medias.length > 1 ? 'display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;' : 'margin-bottom:8px;');
+              medias.forEach(u => {
+                const isVid = String(p.mediaType || '').toUpperCase().includes('VIDEO') || ['.mp4','.webm','.mov','.ogg'].some(ext => u.toLowerCase().includes(ext));
+                if (isVid) {
+                  mGrid.appendChild(el('video', 'width:100%;max-height:360px;border-radius:10px;background:#000;', { controls: true, playsInline: true, src: u }));
+                } else {
+                  mGrid.appendChild(el('img', 'width:100%;' + (medias.length > 1 ? 'height:190px;' : 'max-height:380px;') + 'object-fit:cover;border-radius:10px;cursor:pointer;', { src: u, onclick: () => window.open(u, '_blank') }));
+                }
+              });
+              c.appendChild(mGrid);
+            }
+
             const likesCount = Array.isArray(p.likes) ? p.likes.length : (p._count && p._count.likes ? p._count.likes : 0);
-            const pFoot = el('div', 'display:flex;gap:12px;border-top:1px solid #f1f5f9;padding-top:8px;margin-top:8px;font-size:13px;font-weight:700;color:#475569;');
-            pFoot.append(el('span', '', { textContent: 'J aime (' + likesCount + ')' }), el('span', '', { textContent: 'Commenter' }));
-            c.appendChild(pFoot); pw.appendChild(c);
+            const comsCount = Array.isArray(p.comments) ? p.comments.length : (p._count && p._count.comments ? p._count.comments : 0);
+            const pFoot = el('div', 'display:flex;justify-content:space-around;border-top:1px solid #f1f5f9;padding-top:9px;margin-top:6px;font-size:13px;font-weight:700;color:#475569;');
+            const likeBtn = el('button', 'background:none;border:none;color:#475569;font-weight:700;font-size:13px;cursor:pointer;', { textContent: 'J aime (' + likesCount + ')' });
+            likeBtn.onclick = async () => {
+              const r = await fetch('/api/posts/' + p.id + '/like', { method: 'POST', headers: { 'Authorization': 'Bearer ' + getTk() } });
+              if (r.ok) loadProfileAll();
+            };
+            const comBtn = el('button', 'background:none;border:none;color:#475569;font-weight:700;font-size:13px;cursor:pointer;', { textContent: 'Commenter (' + comsCount + ')' });
+            comBtn.onclick = () => { if (typeof switchTab === 'function') switchTab('feed'); };
+            pFoot.append(likeBtn, comBtn);
+            c.appendChild(pFoot);
+            pw.appendChild(c);
           });
         }
         const ph = document.getElementById('fbSec_photos'), miniPh = document.getElementById('fbMiniPhotosGrid');
@@ -342,10 +375,12 @@
         if (window.currentUser.avatar && !window.currentUser.avatar.includes('icon-512')) urls.push(window.currentUser.avatar);
         if (window.currentUser.coverImage) urls.push(window.currentUser.coverImage);
         mine.forEach(p => {
-          const u = p.mediaUrl || p.media || p.fileUrl || p.url || p.imageUrl || p.image;
+          let listU = []; if (Array.isArray(p.mediaUrls)) listU = p.mediaUrls; else if (typeof p.mediaUrls === 'string') { try { listU = JSON.parse(p.mediaUrls); } catch(e){} } if (p.mediaUrl) listU.push(p.mediaUrl);
+          listU.forEach(u => {
           if (u && (p.mediaType === 'IMAGE' || ['.jpg','.jpeg','.png','.gif','.webp'].some(ext => u.toLowerCase().includes(ext)) || u.startsWith('data:image') || u.includes('/image/upload/'))) {
             if (!urls.includes(u)) urls.push(u);
           }
+          });
         });
         if (ph) {
           ph.innerHTML = '';
