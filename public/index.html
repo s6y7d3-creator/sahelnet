@@ -227,7 +227,7 @@
         
         <div id="view-feed">
           <div class="card" style="padding:14px;display:flex;gap:12px;overflow-x:auto;">
-            <div style="min-width:110px;height:165px;border-radius:12px;background:linear-gradient(160deg,#16a34a,#15803d);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;" onclick="document.getElementById('postContent').focus()">
+            <div style="min-width:110px;height:165px;border-radius:12px;background:linear-gradient(160deg,#16a34a,#15803d);color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;" onclick="openStoryModal()">
               <div style="width:34px;height:34px;border-radius:50%;background:#fff;color:#16a34a;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;">+</div>
               <div style="font-size:12px;font-weight:700;">Publier un Moment AES</div>
             </div>
@@ -1051,5 +1051,6 @@ async function loadPosts() {
       document.getElementById('watchModal').style.display = 'none';
     }
   </script>
+<script src="/stories.js"></script>
 </body>
 </html>

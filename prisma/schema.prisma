@@ -15,6 +15,7 @@ model User {
   earningsFcfa Int           @default(0)
   groups       GroupMember[]
   vitrines   Vitrine[]
+  stories    Story[]
   id            Int             @id @default(autoincrement())
   name          String
   email         String          @unique
@@ -179,4 +180,17 @@ model MobilePayment {
   status      String   @default("PENDING") // PENDING ou CONFIRMED
   rawSms      String?
   createdAt   DateTime @default(now())
+}
+
+model Story {
+  id Int @id @default(autoincrement())
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text String?
+  mediaUrl String?
+  mediaType String @default("TEXT")
+  bgColor String @default("#16a34a")
+  viewsCount Int @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }

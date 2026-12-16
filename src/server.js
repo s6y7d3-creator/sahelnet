@@ -162,6 +162,7 @@ app.get('/api/users/:id', auth, async (req, res) => {
 });
 
 // PUBLICATIONS
+require('./stories')(app, prisma, auth, upload);
 app.get('/api/posts', auth, async (req, res) => {
   try {
     const posts = await prisma.post.findMany({
