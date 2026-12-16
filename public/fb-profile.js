@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
   function el(t, c, p) { const n = document.createElement(t); if (c) n.style.cssText = c; if (p) Object.assign(n, p); return n; }
 
   function buildFacebookProfile() {
@@ -12,7 +12,7 @@
     covInp.onchange = async function() {
       if (!this.files || !this.files[0]) return;
       const fd = new FormData(); fd.append('cover', this.files[0]);
-      const r = await fetch('/api/profile/cover', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }, body: fd });
+      const r = await fetch('/api/profile/cover', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') }, body: fd });
       if (r.ok) { const d = await r.json(); if (d.coverImage) cover.style.backgroundImage = 'url(' + d.coverImage + ')'; alert('Couverture mise a jour !'); }
     };
     cover.append(covInp, el('button', 'position:absolute;right:14px;bottom:14px;background:rgba(15,23,42,0.78);color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;', { textContent: 'Changer la couverture', onclick: () => covInp.click() }));
@@ -25,7 +25,7 @@
     avInp.onchange = async function() {
       if (!this.files || !this.files[0]) return;
       const fd = new FormData(); fd.append('avatar', this.files[0]);
-      const r = await fetch('/api/profile', { method: 'PUT', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }, body: fd });
+      const r = await fetch('/api/profile', { method: 'PUT', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') }, body: fd });
       if (r.ok) { const d = await r.json(); if (d.avatar) { avImg.src = d.avatar; const n = document.getElementById('navAvatar'); if (n) n.src = d.avatar; } alert('Photo mise a jour !'); }
     };
     avBox.append(avImg, avInp, el('button', 'position:absolute;right:2px;bottom:2px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:#16a34a;color:#fff;cursor:pointer;font-size:12px;', { textContent: '+', onclick: () => avInp.click() }));
@@ -52,7 +52,7 @@
     const bioIn = el('input', 'width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;box-sizing:border-box;', { id: 'fbInBio', placeholder: 'Biographie...' });
     const saveB = el('button', 'background:#16a34a;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:700;cursor:pointer;', { textContent: 'Enregistrer' });
     saveB.onclick = async () => {
-      const r = await fetch('/api/profile/details', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('token') }, body: JSON.stringify({ name: document.getElementById('fbInName').value, city: document.getElementById('fbInCity').value, work: document.getElementById('fbInWork').value, education: document.getElementById('fbInEdu').value, bio: document.getElementById('fbInBio').value }) });
+      const r = await fetch('/api/profile/details', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') }, body: JSON.stringify({ name: document.getElementById('fbInName').value, city: document.getElementById('fbInCity').value, work: document.getElementById('fbInWork').value, education: document.getElementById('fbInEdu').value, bio: document.getElementById('fbInBio').value }) });
       if (r.ok) { window.currentUser = Object.assign(window.currentUser || {}, await r.json()); refreshFbProfileData(); alert('Profil mis a jour !'); }
     };
     aboutWrap.append(el('h3', 'margin:0 0 12px;font-size:16px;', { textContent: 'Informations personnelles' }), grid, bioIn, saveB);
@@ -68,7 +68,7 @@
   async function refreshFbProfileData() {
     buildFacebookProfile();
     try {
-      const meR = await fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+      const meR = await fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') } });
       if (meR.ok) {
         const u = await meR.json(); window.currentUser = u;
         document.getElementById('fbUserName').textContent = u.name || '';
@@ -80,7 +80,7 @@
         document.getElementById('fbInName').value = u.name || ''; document.getElementById('fbInCity').value = u.city || u.location || '';
         document.getElementById('fbInWork').value = u.work || ''; document.getElementById('fbInEdu').value = u.education || ''; document.getElementById('fbInBio').value = u.bio || '';
       }
-      const pR = await fetch('/api/posts', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+      const pR = await fetch('/api/posts', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') } });
       if (pR.ok && window.currentUser) {
         const all = await pR.json(), mine = (Array.isArray(all) ? all : []).filter(p => p.authorId === window.currentUser.id);
         const pw = document.getElementById('fbSec_posts'); pw.innerHTML = '';
@@ -121,7 +121,7 @@
     const btn = document.getElementById('btnStartStopLive');
     if (activeLiveId) { await stopHostLive(); return; }
     const title = document.getElementById('liveTitleInput').value.trim() || 'En direct sur SAHELNET AES';
-    const r = await fetch('/api/lives/start', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('token') }, body: JSON.stringify({ title }) });
+    const r = await fetch('/api/lives/start', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') }, body: JSON.stringify({ title }) });
     if (!r.ok) return;
     activeLiveId = (await r.json()).id; btn.textContent = 'Terminer'; btn.style.background = '#334155';
     document.getElementById('liveBadgeHost').textContent = 'EN DIRECT';
@@ -131,7 +131,7 @@
     frameTimer = setInterval(async () => {
       if (!activeLiveId) return;
       ctx.drawImage(vid, 0, 0, 480, 360);
-      const sr = await fetch('/api/lives/' + activeLiveId + '/frame', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('token') }, body: JSON.stringify({ frame: canvas.toDataURL('image/jpeg', 0.55) }) });
+      const sr = await fetch('/api/lives/' + activeLiveId + '/frame', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') }, body: JSON.stringify({ frame: canvas.toDataURL('image/jpeg', 0.55) }) });
       if (sr.ok) { const info = await sr.json(); document.getElementById('liveViewersHost').textContent = info.viewers + ' spectateurs'; const box = document.getElementById('liveHostComments'); box.innerHTML = ''; (info.comments || []).forEach(c => box.appendChild(el('div', 'background:rgba(0,0,0,0.55);padding:4px 10px;border-radius:12px;width:fit-content;', { textContent: c.user + ': ' + c.text }))); }
     }, 1200);
   }
@@ -139,7 +139,7 @@
     clearInterval(frameTimer); const idToStop = activeLiveId; activeLiveId = null;
     if (liveRecorder && liveRecorder.state !== 'inactive') liveRecorder.stop();
     if (liveStream) { liveStream.getTracks().forEach(t => t.stop()); liveStream = null; }
-    if (idToStop) { const fd = new FormData(); if (liveChunks.length) fd.append('replay', new Blob(liveChunks, { type: 'video/webm' }), 'direct_aes.webm'); await fetch('/api/lives/' + idToStop + '/stop', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }, body: fd }).catch(() => {}); }
+    if (idToStop) { const fd = new FormData(); if (liveChunks.length) fd.append('replay', new Blob(liveChunks, { type: 'video/webm' }), 'direct_aes.webm'); await fetch('/api/lives/' + idToStop + '/stop', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') }, body: fd }).catch(() => {}); }
     const m = document.getElementById('liveHostModal'); if (m) m.style.display = 'none';
     const btn = document.getElementById('btnStartStopLive'); if (btn) { btn.textContent = 'Demarrer'; btn.style.background = '#dc2626'; }
   }
@@ -157,10 +157,10 @@
       m.append(top, mid, bot); document.body.appendChild(m);
     }
     m.style.display = 'flex';
-    document.getElementById('btnSendLiveComm').onclick = async () => { const inp = document.getElementById('watchLiveInput'); if (!inp.value.trim()) return; await fetch('/api/lives/' + liveId + '/comment', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('token') }, body: JSON.stringify({ text: inp.value }) }); inp.value = ''; };
+    document.getElementById('btnSendLiveComm').onclick = async () => { const inp = document.getElementById('watchLiveInput'); if (!inp.value.trim()) return; await fetch('/api/lives/' + liveId + '/comment', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') }, body: JSON.stringify({ text: inp.value }) }); inp.value = ''; };
     clearInterval(watchTimer);
     watchTimer = setInterval(async () => {
-      const r = await fetch('/api/lives/' + liveId + '/stream', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+      const r = await fetch('/api/lives/' + liveId + '/stream', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') } });
       if (!r.ok) { clearInterval(watchTimer); alert('Direct termine.'); m.style.display = 'none'; return; }
       const d = await r.json();
       document.getElementById('watchLiveTitle').textContent = d.host.name + ' - ' + d.title;
@@ -171,7 +171,7 @@
   };
   async function pollActiveLives() {
     try {
-      const r = await fetch('/api/lives', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+      const r = await fetch('/api/lives', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') } });
       if (!r.ok) return;
       const list = await r.json(), feed = document.getElementById('view-feed');
       if (!feed) return;
@@ -197,7 +197,7 @@
     if (leftSide && !document.getElementById('navFbProfileBtn')) {
       const pBtn = el('div', 'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;color:#0f172a;', {
         id: 'navFbProfileBtn',
-        textContent: '👤 Mon Profil Facebook',
+        textContent: 'ðŸ‘¤ Mon Profil Facebook',
         onclick: () => { if (typeof switchTab === 'function') switchTab('profile'); }
       });
       leftSide.insertBefore(pBtn, leftSide.children[1] || null);
@@ -206,9 +206,9 @@
     if (feed && !document.getElementById('quickLiveBar')) {
       const bar = el('div', 'background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;box-shadow:0 1px 4px rgba(0,0,0,0.06);', { id: 'quickLiveBar' });
       bar.append(
-        el('button', 'flex:1;background:#fee2e2;color:#b91c1c;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;', { textContent: '🔴 Video en direct', onclick: () => openGoLiveModal() }),
-        el('button', 'flex:1;background:#dcfce7;color:#15803d;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;', { textContent: '🎬 Reels AES', onclick: () => { if (typeof openReelsMode === 'function') openReelsModal(); } }),
-        el('button', 'flex:1;background:#e0f2fe;color:#0369a1;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;', { textContent: '👤 Mon Profil', onclick: () => { if (typeof switchTab === 'function') switchTab('profile'); } })
+        el('button', 'flex:1;background:#fee2e2;color:#b91c1c;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;', { textContent: 'ðŸ”´ Video en direct', onclick: () => openGoLiveModal() }),
+        el('button', 'flex:1;background:#dcfce7;color:#15803d;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;', { textContent: 'ðŸŽ¬ Reels AES', onclick: () => { if (typeof openReelsMode === 'function') openReelsModal(); } }),
+        el('button', 'flex:1;background:#e0f2fe;color:#0369a1;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;', { textContent: 'ðŸ‘¤ Mon Profil', onclick: () => { if (typeof switchTab === 'function') switchTab('profile'); } })
       );
       feed.insertBefore(bar, feed.firstChild);
     }
@@ -222,7 +222,7 @@
       const fbAv = document.getElementById('fbAvatarImg');
       if (fbAv) fbAv.src = navAv.src;
     }
-    const tk = localStorage.getItem('token');
+    const tk = localStorage.getItem('sahelnet_token');
     if (!tk) return;
     try {
       const r = await fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + tk } });
@@ -261,7 +261,7 @@
               el('div', 'font-weight:800;font-size:13px;color:#0f172a;', { textContent: f.name || 'Membre AES' }),
               el('div', 'font-size:11px;color:#16a34a;', { textContent: f.city || f.country || 'AES' }),
               el('button', 'background:#dcfce7;color:#15803d;border:none;padding:6px 12px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;width:100%;', {
-                textContent: '💬 Message',
+                textContent: 'ðŸ’¬ Message',
                 onclick: () => { if (typeof openChatWith === 'function') openChatWith(f.id, f.name); else if (typeof switchTab === 'function') switchTab('friends'); }
               })
             );

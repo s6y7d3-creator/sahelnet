@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
   let mediaRecorder = null;
   let audioChunks = [];
   let recTimer = null;
@@ -12,7 +12,7 @@
       const txt = sp.textContent.trim();
       if (txt.startsWith('[VOICE]')) {
         const url = txt.slice(7).trim();
-        sp.innerHTML = '<div style="font-size:11px;font-weight:700;margin-bottom:4px;">🎤 Note Vocale AES</div><audio controls src="' + url + '" style="max-width:220px;height:34px;"></audio>';
+        sp.innerHTML = '<div style="font-size:11px;font-weight:700;margin-bottom:4px;">ðŸŽ¤ Note Vocale AES</div><audio controls src="' + url + '" style="max-width:220px;height:34px;"></audio>';
         sp.dataset.formatted = '1';
       } else if (txt.startsWith('[IMG]')) {
         const url = txt.slice(5).trim();
@@ -23,7 +23,7 @@
         const idx = rest.indexOf('|');
         const fname = idx > -1 ? rest.slice(0, idx) : 'Document';
         const url = idx > -1 ? rest.slice(idx + 1) : rest;
-        sp.innerHTML = '<a href="' + url + '" target="_blank" download style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px;font-weight:700;"><span>📄</span><span style="text-decoration:underline;">' + fname + '</span></a>';
+        sp.innerHTML = '<a href="' + url + '" target="_blank" download style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px;font-weight:700;"><span>ðŸ“„</span><span style="text-decoration:underline;">' + fname + '</span></a>';
         sp.dataset.formatted = '1';
       }
     });
@@ -43,14 +43,14 @@
         if (!this.files || !this.files[0]) return;
         if (typeof activeChatUserId === 'undefined' || !activeChatUserId) return alert('Choisissez d abord un contact.');
         const btnF = document.getElementById('btnChatFile');
-        btnF.disabled = true; btnF.textContent = '⏳';
+        btnF.disabled = true; btnF.textContent = 'â³';
         try {
           const fd = new FormData();
           fd.append('receiverId', activeChatUserId);
           fd.append('file', this.files[0]);
           const r = await fetch('/api/messages/file', {
             method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
+            headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') },
             body: fd
           });
           if (!r.ok) throw new Error();
@@ -58,7 +58,7 @@
         } catch (e) {
           alert('Erreur lors de l envoi du fichier.');
         } finally {
-          btnF.disabled = false; btnF.textContent = '📎';
+          btnF.disabled = false; btnF.textContent = 'ðŸ“Ž';
           this.value = '';
         }
       };
@@ -67,7 +67,7 @@
       btnFile.type = 'button';
       btnFile.id = 'btnChatFile';
       btnFile.title = 'Envoyer un fichier, PDF ou photo';
-      btnFile.textContent = '📎';
+      btnFile.textContent = 'ðŸ“Ž';
       btnFile.style.cssText = 'border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:8px 11px;font-size:17px;cursor:pointer;';
       btnFile.onclick = () => fileInp.click();
 
@@ -76,7 +76,7 @@
       btnVoice.type = 'button';
       btnVoice.id = 'btnChatVoice';
       btnVoice.title = 'Enregistrer une note vocale';
-      btnVoice.textContent = '🎤';
+      btnVoice.textContent = 'ðŸŽ¤';
       btnVoice.style.cssText = 'border:none;background:#16a34a;color:#fff;border-radius:8px;padding:8px 12px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;';
       btnVoice.onclick = async () => {
         if (typeof activeChatUserId === 'undefined' || !activeChatUserId) return alert('Choisissez d abord un contact.');
@@ -96,7 +96,7 @@
             clearInterval(recTimer);
             stream.getTracks().forEach(t => t.stop());
             btnVoice.style.background = '#16a34a';
-            btnVoice.textContent = '⏳';
+            btnVoice.textContent = 'â³';
             btnVoice.disabled = true;
             try {
               const blob = new Blob(audioChunks, { type: 'audio/webm' });
@@ -105,7 +105,7 @@
               fd.append('audio', blob, 'note_vocale_aes.webm');
               const r = await fetch('/api/messages/voice', {
                 method: 'POST',
-                headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') },
+                headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') },
                 body: fd
               });
               if (!r.ok) throw new Error();
@@ -114,19 +114,19 @@
               alert('Erreur envoi note vocale.');
             } finally {
               btnVoice.disabled = false;
-              btnVoice.textContent = '🎤';
+              btnVoice.textContent = 'ðŸŽ¤';
             }
           };
 
           mediaRecorder.start();
           recSec = 0;
           btnVoice.style.background = '#dc2626';
-          btnVoice.textContent = '⏹️ 0:00';
+          btnVoice.textContent = 'â¹ï¸ 0:00';
           recTimer = setInterval(() => {
             recSec++;
             const m = Math.floor(recSec / 60);
             const s = String(recSec % 60).padStart(2, '0');
-            btnVoice.textContent = '⏹️ ' + m + ':' + s;
+            btnVoice.textContent = 'â¹ï¸ ' + m + ':' + s;
           }, 1000);
         } catch (err) {
           alert('Autorisez le micro sur votre navigateur pour envoyer une note vocale.');

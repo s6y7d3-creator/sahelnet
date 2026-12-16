@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
   function el(t, c, p) { const n = document.createElement(t); if (c) n.style.cssText = c; if (p) Object.assign(n, p); return n; }
 
   window.openReelsMode = async function() {
@@ -7,7 +7,7 @@
       m = el('div', 'position:fixed;inset:0;background:#000;z-index:10010;display:flex;flex-direction:column;color:#fff;', { id: 'reelsOverlay' });
       const top = el('div', 'position:absolute;top:0;left:0;right:0;z-index:5;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(0,0,0,0.7),transparent);');
       top.append(
-        el('div', 'font-weight:900;font-size:17px;', { textContent: '🎬 Reels AES' }),
+        el('div', 'font-weight:900;font-size:17px;', { textContent: 'ðŸŽ¬ Reels AES' }),
         el('button', 'background:rgba(255,255,255,0.2);border:none;color:#fff;width:36px;height:36px;border-radius:50%;font-weight:800;cursor:pointer;', { textContent: 'X', onclick: () => { m.style.display = 'none'; m.querySelectorAll('video').forEach(v => v.pause()); } })
       );
       const scroller = el('div', 'flex:1;overflow-y:scroll;scroll-snap-type:y mandatory;', { id: 'reelsScroller' });
@@ -18,7 +18,7 @@
     const scroller = document.getElementById('reelsScroller');
     scroller.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;">Chargement des Reels AES...</div>';
     try {
-      const r = await fetch('/api/posts', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+      const r = await fetch('/api/posts', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') } });
       const all = await r.json();
       const vids = (Array.isArray(all) ? all : []).filter(p => p.mediaUrl && p.mediaType === 'VIDEO');
       scroller.innerHTML = '';
@@ -47,7 +47,7 @@
       if (sidebar && !document.getElementById('sideReelsBtn')) {
         const item = el('div', 'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;', {
           id: 'sideReelsBtn',
-          textContent: '🎬 Reels AES (TikTok)',
+          textContent: 'ðŸŽ¬ Reels AES (TikTok)',
           onclick: openReelsMode
         });
         sidebar.insertBefore(item, sidebar.children[1] || null);

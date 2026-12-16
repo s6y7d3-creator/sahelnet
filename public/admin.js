@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
   function el(t, c, p) { const n = document.createElement(t); if (c) n.style.cssText = c; if (p) Object.assign(n, p); return n; }
 
   window.openAdminDashboard = async function() {
@@ -21,7 +21,7 @@
     body.innerHTML = '<p style="text-align:center;color:#64748b;">Chargement des statistiques...</p>';
 
     try {
-      const r = await fetch('/api/admin/stats', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+      const r = await fetch('/api/admin/stats', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') } });
       if (!r.ok) {
         body.innerHTML = '<div style="padding:20px;text-align:center;color:#dc2626;font-weight:700;">Acces reserve au compte administrateur principal.</div>';
         return;
@@ -64,7 +64,7 @@
             right.appendChild(el('button', 'background:#16a34a;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer;', {
               textContent: 'Valider',
               onclick: async () => {
-                await fetch('/api/admin/payments/' + p.id + '/confirm', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+                await fetch('/api/admin/payments/' + p.id + '/confirm', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') } });
                 openAdminDashboard();
               }
             }));
@@ -95,7 +95,7 @@
       const item = el('div', '', {
         id: 'sideAdminBtn',
         className: 'menu-item',
-        innerHTML: '<div class="menu-icon" style="background:#fee2e2;color:#b91c1c;">🛡️</div>Espace Admin',
+        innerHTML: '<div class="menu-icon" style="background:#fee2e2;color:#b91c1c;">ðŸ›¡ï¸</div>Espace Admin',
         onclick: openAdminDashboard
       });
       sidebar.appendChild(item);

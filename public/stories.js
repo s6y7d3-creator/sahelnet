@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
   let bg = 'linear-gradient(135deg,#16a34a,#15803d)', groups = [], gIdx = 0, iIdx = 0, timer = null;
   function el(t, c, p) { const n = document.createElement(t); if (c) n.style.cssText = c; if (p) Object.assign(n, p); return n; }
   function avUrl(u) { return u.avatar || '/favicon.ico'; }
@@ -31,7 +31,7 @@
         try {
           const fd = new FormData(); fd.append('text', inp.value); fd.append('bgColor', bg);
           if (fileInp.files && fileInp.files[0]) fd.append('media', fileInp.files[0]);
-          const r = await fetch('/api/stories', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') }, body: fd });
+          const r = await fetch('/api/stories', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') }, body: fd });
           if (!r.ok) throw new Error();
           m1.style.display = 'none'; loadStoriesBar();
         } catch (e) { alert('Erreur publication Moment AES.'); }
@@ -84,13 +84,13 @@
     if (it.mediaUrl && it.mediaType === 'IMAGE') { st.style.background = '#000'; ct.appendChild(el('img', 'max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;', { src: it.mediaUrl })); cp.textContent = it.text || ''; }
     else if (it.mediaUrl && it.mediaType === 'VIDEO') { st.style.background = '#000'; ct.appendChild(el('video', 'max-width:100%;max-height:100%;border-radius:10px;', { src: it.mediaUrl, autoplay: true, controls: true })); cp.textContent = it.text || ''; }
     else { st.style.background = it.bgColor || 'linear-gradient(135deg,#16a34a,#15803d)'; ct.appendChild(el('div', 'font-size:24px;font-weight:800;line-height:1.4;max-width:500px;', { textContent: it.text || '' })); cp.textContent = ''; }
-    fetch('/api/stories/' + it.id + '/view', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } }).catch(() => {});
+    fetch('/api/stories/' + it.id + '/view', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') } }).catch(() => {});
     timer = setTimeout(nextItem, it.mediaType === 'VIDEO' ? 15000 : 6000);
   }
   window.loadStoriesBar = async function() {
     initModals();
     try {
-      const r = await fetch('/api/stories', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('token') } });
+      const r = await fetch('/api/stories', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') } });
       if (!r.ok) return;
       groups = await r.json();
       const addCard = document.querySelector('[onclick*="openStoryModal"]');
