@@ -110,7 +110,19 @@
       const r = await fetch('/api/posts', { method: 'POST', headers: { 'Authorization': 'Bearer ' + getTk() }, body: fd });
       if (r.ok) { compIn.value = ''; loadProfileAll(); }
     };
-    compTop.append(compAv, compIn, compBtn);
+    const wallFile = el('input', 'display:none;', { type: 'file', accept: 'image/*,video/*', id: 'fbWallFile' });
+    const wallLbl = el('label', 'background:#f1f5f9;color:#15803d;padding:8px 12px;border-radius:20px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;', { textContent: 'Photo/Video' });
+    wallLbl.appendChild(wallFile);
+    compBtn.onclick = async () => {
+      const txt = compIn.value.trim(), f = wallFile.files && wallFile.files[0];
+      if (!txt && !f) return;
+      const fd = new FormData();
+      if (txt) { fd.append('content', txt); fd.append('body', txt); }
+      if (f) fd.append('media', f);
+      const r = await fetch('/api/posts', { method: 'POST', headers: { 'Authorization': 'Bearer ' + getTk() }, body: fd });
+      if (r.ok) { compIn.value = ''; wallFile.value = ''; loadProfileAll(); }
+    };
+    compTop.append(compAv, compIn, wallLbl, compBtn);
     composer.appendChild(compTop);
     const wallPosts = el('div', '', { id: 'fbWallPostsList' });
     rightCol.append(composer, wallPosts);
@@ -315,9 +327,9 @@
               el('img', 'width:40px;height:40px;border-radius:50%;object-fit:cover;', { src: window.currentUser.avatar || '/icon-512.png?v=6' }),
               el('div', '', { innerHTML: '<div style="font-weight:800;font-size:14px;color:#0f172a;">' + (window.currentUser.name || 'Membre AES') + '</div><div style="font-size:11px;color:#64748b;">' + new Date(p.createdAt).toLocaleString() + '</div>' })
             );
-            c.append(pHead, el('div', 'font-size:14px;color:#1e293b;margin-bottom:8px;line-height:1.45;', { textContent: p.content || p.text || '' }));
-            const mUrl = p.mediaUrl || p.imageUrl || p.image;
-            if (mUrl && (p.mediaType === 'VIDEO' || mUrl.toLowerCase().includes('.mp4'))) c.appendChild(el('video', 'width:100%;max-height:340px;border-radius:10px;', { controls: true, src: mUrl }));
+            const txtBody = p.body || p.content || p.caption || p.text || p.description || ''; if (txtBody) c.appendChild(el('div', 'font-size:14px;color:#1e293b;margin-bottom:8px;line-height:1.45;white-space:pre-wrap;', { textContent: txtBody }));
+            const mUrl = p.mediaUrl || p.media || p.fileUrl || p.url || p.imageUrl || p.videoUrl || p.image || (Array.isArray(p.attachments) && p.attachments[0] ? p.attachments[0].url : '');
+            const isVid = mUrl && (String(p.mediaType || p.type || '').toUpperCase().includes('VIDEO') || ['.mp4','.webm','.mov','.ogg'].some(x => mUrl.toLowerCase().includes(x)) || mUrl.startsWith('data:video')); if (isVid) c.appendChild(el('video', 'width:100%;max-height:360px;border-radius:10px;background:#000;', { controls: true, playsInline: true, src: mUrl }));
             else if (mUrl) c.appendChild(el('img', 'width:100%;max-height:340px;object-fit:cover;border-radius:10px;', { src: mUrl }));
             const likesCount = Array.isArray(p.likes) ? p.likes.length : (p._count && p._count.likes ? p._count.likes : 0);
             const pFoot = el('div', 'display:flex;gap:12px;border-top:1px solid #f1f5f9;padding-top:8px;margin-top:8px;font-size:13px;font-weight:700;color:#475569;');
@@ -330,7 +342,7 @@
         if (window.currentUser.avatar && !window.currentUser.avatar.includes('icon-512')) urls.push(window.currentUser.avatar);
         if (window.currentUser.coverImage) urls.push(window.currentUser.coverImage);
         mine.forEach(p => {
-          const u = p.mediaUrl || p.imageUrl || p.image;
+          const u = p.mediaUrl || p.media || p.fileUrl || p.url || p.imageUrl || p.image;
           if (u && (p.mediaType === 'IMAGE' || ['.jpg','.jpeg','.png','.gif','.webp'].some(ext => u.toLowerCase().includes(ext)) || u.startsWith('data:image') || u.includes('/image/upload/'))) {
             if (!urls.includes(u)) urls.push(u);
           }
