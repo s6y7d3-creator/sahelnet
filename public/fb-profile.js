@@ -191,9 +191,26 @@
         const ph = document.getElementById('fbSec_photos');
         if (ph) {
           ph.innerHTML = '';
-          const imgs = mine.filter(p => p.mediaUrl && p.mediaType === 'IMAGE');
-          if (!imgs.length) ph.appendChild(el('div', 'grid-column:1/-1;background:#fff;padding:20px;border-radius:12px;text-align:center;color:#64748b;', { textContent: 'Aucune photo publiee.' }));
-          imgs.forEach(p => ph.appendChild(el('img', 'width:100%;height:130px;object-fit:cover;border-radius:10px;', { src: p.mediaUrl })));
+          const urls = [];
+          if (window.currentUser && window.currentUser.avatar && !window.currentUser.avatar.includes('icon-512')) urls.push(window.currentUser.avatar);
+          if (window.currentUser && window.currentUser.coverImage) urls.push(window.currentUser.coverImage);
+          mine.forEach(p => {
+            const u = p.mediaUrl || p.imageUrl || p.image;
+            if (u && (p.mediaType === 'IMAGE' || ['.jpg','.jpeg','.png','.gif','.webp'].some(ext => u.toLowerCase().includes(ext)) || u.startsWith('data:image') || u.includes('/image/upload/'))) {
+              if (!urls.includes(u)) urls.push(u);
+            }
+          });
+          if (!urls.length) {
+            ph.appendChild(el('div', 'grid-column:1/-1;background:#fff;padding:20px;border-radius:12px;text-align:center;color:#64748b;', { textContent: 'Aucune photo publiee.' }));
+          } else {
+            urls.forEach(src => {
+              const im = el('img', 'width:100%;height:140px;object-fit:cover;border-radius:10px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.08);', {
+                src: src,
+                onclick: () => window.open(src, '_blank')
+              });
+              ph.appendChild(im);
+            });
+          }
         }
       }
       let fr = await fetch('/api/friends', { headers: { 'Authorization': 'Bearer ' + tk } }); if (!fr.ok) fr = await fetch('/api/users', { headers: { 'Authorization': 'Bearer ' + tk } });
