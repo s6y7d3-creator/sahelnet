@@ -175,7 +175,7 @@
       }
       const pR = await fetch('/api/posts', { headers: { 'Authorization': 'Bearer ' + tk } });
       if (pR.ok && window.currentUser) {
-        const all = await pR.json(), mine = (Array.isArray(all) ? all : []).filter(p => p.authorId === window.currentUser.id);
+        const all = await pR.json(), mine = (Array.isArray(all) ? all : []).filter(p => String(p.authorId || (p.author && p.author.id)) === String(window.currentUser.id));
         const pw = document.getElementById('fbSec_posts');
         if (pw) {
           pw.innerHTML = '';
@@ -196,9 +196,9 @@
           imgs.forEach(p => ph.appendChild(el('img', 'width:100%;height:130px;object-fit:cover;border-radius:10px;', { src: p.mediaUrl })));
         }
       }
-      const fr = await fetch('/api/friends', { headers: { 'Authorization': 'Bearer ' + tk } });
+      let fr = await fetch('/api/friends', { headers: { 'Authorization': 'Bearer ' + tk } }); if (!fr.ok) fr = await fetch('/api/users', { headers: { 'Authorization': 'Bearer ' + tk } });
       if (fr.ok) {
-        const list = await fr.json(), box = document.getElementById('fbSec_friends');
+        const rawFr = await fr.json(), list = (Array.isArray(rawFr) ? rawFr : (rawFr.users || [])).filter(u => !window.currentUser || String(u.id) !== String(window.currentUser.id)), box = document.getElementById('fbSec_friends');
         if (box) {
           box.innerHTML = '';
           if (!list.length) box.appendChild(el('div', 'grid-column:1/-1;background:#fff;padding:20px;border-radius:12px;text-align:center;color:#64748b;', { textContent: 'Aucun membre trouve.' }));
@@ -241,6 +241,62 @@
       feed.insertBefore(bar, feed.firstChild);
     }
   }
+
+
+  window.openGoLiveModal = async function() {
+    let m = document.getElementById('liveHostModal');
+    if (!m) {
+      m = el('div', 'position:fixed;inset:0;background:rgba(15,23,42,0.88);z-index:10030;display:flex;align-items:center;justify-content:center;padding:12px;', { id: 'liveHostModal' });
+      const box = el('div', 'background:#0f172a;color:#fff;width:100%;max-width:520px;border-radius:16px;padding:18px;box-shadow:0 12px 35px rgba(0,0,0,0.4);');
+      const vid = el('video', 'width:100%;height:270px;background:#000;border-radius:12px;object-fit:cover;margin-bottom:10px;', { id: 'livePreviewVid', autoplay: true, muted: true, playsInline: true });
+      const titleIn = el('input', 'width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff;margin-bottom:10px;box-sizing:border-box;', { id: 'liveTitleInput', placeholder: 'Titre du direct (ex: Actualite AES en direct...)' });
+      const row = el('div', 'display:flex;gap:8px;');
+      const startB = el('button', 'flex:1;background:#dc2626;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:800;cursor:pointer;', { id: 'btnStartLive', textContent: 'Demarrer le Direct' });
+      const closeB = el('button', 'background:#334155;color:#fff;border:none;padding:11px 16px;border-radius:10px;font-weight:700;cursor:pointer;', { textContent: 'Fermer' });
+      row.append(startB, closeB);
+      box.append(el('div', 'font-weight:900;font-size:17px;margin-bottom:10px;', { textContent: 'Direct Video SAHELNET AES' }), vid, titleIn, row);
+      m.appendChild(box);
+      document.body.appendChild(m);
+
+      let stream = null, liveId = null, timer = null;
+      closeB.onclick = async () => {
+        if (timer) clearInterval(timer);
+        if (liveId) { await fetch('/api/lives/' + liveId + '/stop', { method: 'POST', headers: { 'Authorization': 'Bearer ' + getTk() } }).catch(() => {}); liveId = null; }
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        m.style.display = 'none';
+      };
+      startB.onclick = async () => {
+        if (liveId) { closeB.onclick(); return; }
+        const r = await fetch('/api/lives/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getTk() },
+          body: JSON.stringify({ title: titleIn.value || 'Direct SAHELNET AES' })
+        });
+        if (!r.ok) { alert('Erreur demarrage direct'); return; }
+        const d = await r.json(); liveId = d.id;
+        startB.textContent = 'EN DIRECT (Arreter)';
+        const canvas = document.createElement('canvas'); canvas.width = 480; canvas.height = 360;
+        const ctx = canvas.getContext('2d');
+        timer = setInterval(() => {
+          if (!liveId) return;
+          ctx.drawImage(vid, 0, 0, 480, 360);
+          fetch('/api/lives/' + liveId + '/frame', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getTk() },
+            body: JSON.stringify({ frame: canvas.toDataURL('image/jpeg', 0.5) })
+          }).catch(() => {});
+        }, 1200);
+      };
+      m._openCam = async () => {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          vid.srcObject = stream;
+        } catch (e) { alert('Autorisez la camera et le micro pour passer en direct.'); }
+      };
+    }
+    m.style.display = 'flex';
+    if (m._openCam) m._openCam();
+  };
 
   document.addEventListener('DOMContentLoaded', () => {
     injectShortcuts();
