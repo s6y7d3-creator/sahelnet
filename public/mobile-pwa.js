@@ -89,3 +89,83 @@
     if (el) el.classList.add('active');
   }
 })();
+
+(function() {
+  let lastBackPress = 0;
+
+  function pushNavState(tag) {
+    try { history.pushState({ sahelnetNav: tag || 'view', t: Date.now() }, ''); } catch (e) {}
+  }
+
+  // Initialiser un etat de base pour empecher la fermeture directe
+  pushNavState('home');
+
+  // Intercepter les clics qui ouvrent une modale ou un onglet pour empiler l'historique
+  document.addEventListener('click', function(e) {
+    const t = e.target;
+    if (!t) return;
+    const clickable = t.closest('button, .menu-item, .nav-icon-btn, [onclick]');
+    if (clickable) {
+      const txt = (clickable.textContent || clickable.id || '').toLowerCase();
+      if (!txt.includes('retour') && !txt.includes('fermer') && clickable.textContent.trim() !== 'X') {
+        pushNavState('action');
+      }
+    }
+  }, true);
+
+  window.addEventListener('popstate', function() {
+    // 1. Fermer en priorite toute fenetre plein ecran ou modale ouverte
+    const overlays = [
+      'reelsOverlay', 'liveHostModal', 'liveWatchModal', 'storyViewerModal',
+      'storyCreatorModal', 'watchModal', 'callModal', 'chatModal', 'profileModal'
+    ];
+    for (const id of overlays) {
+      const el = document.getElementById(id);
+      if (el && el.style.display !== 'none' && getComputedStyle(el).display !== 'none') {
+        el.querySelectorAll('video, audio').forEach(m => { try { m.pause(); } catch (e) {} });
+        el.style.display = 'none';
+        pushNavState('closed_' + id);
+        return;
+      }
+    }
+
+    // Fermer aussi toute modale generique visible (.modal, .overlay)
+    const genericModals = Array.from(document.querySelectorAll('.modal, .modal-overlay, [id*="Modal"]'))
+      .filter(m => m.style.display && m.style.display !== 'none' && getComputedStyle(m).display !== 'none');
+    if (genericModals.length) {
+      const topModal = genericModals[genericModals.length - 1];
+      topModal.querySelectorAll('video, audio').forEach(m => { try { m.pause(); } catch (e) {} });
+      topModal.style.display = 'none';
+      pushNavState('closed_modal');
+      return;
+    }
+
+    // 2. Si on n'est pas sur le fil d'actualite (Accueil), revenir a l'Accueil
+    const feed = document.getElementById('view-feed');
+    if (feed && (feed.style.display === 'none' || getComputedStyle(feed).display === 'none')) {
+      if (typeof switchTab === 'function') switchTab('feed');
+      pushNavState('home');
+      return;
+    }
+
+    // 3. Si on est deja sur l'Accueil : demander un 2e appui rapide pour quitter
+    const now = Date.now();
+    if (now - lastBackPress < 2000) {
+      return; // Laisse Android fermer l'application au 2e appui
+    }
+    lastBackPress = now;
+    pushNavState('home_guard');
+
+    let toast = document.getElementById('sahelBackToast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'sahelBackToast';
+      toast.style.cssText = 'position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.92);color:#fff;padding:10px 18px;border-radius:24px;font-size:13px;font-weight:700;z-index:99999;box-shadow:0 4px 14px rgba(0,0,0,0.3);pointer-events:none;';
+      toast.textContent = 'Appuyez encore sur Retour pour quitter SAHELNET';
+      document.body.appendChild(toast);
+    }
+    toast.style.display = 'block';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { toast.style.display = 'none'; }, 1900);
+  });
+})();
