@@ -425,6 +425,104 @@ app.post('/api/profile/cover', auth, upload.single('cover'), async (req, res) =>
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+
+// --- PROFIL FACEBOOK DETAILS, AMIS & DIRECT LIVE AES ---
+app.put('/api/profile/details', auth, async (req, res) => {
+  try {
+    const { name, city, work, education, bio } = req.body;
+    const data = {};
+    if (name && name.trim()) data.name = name.trim();
+    if (bio !== undefined) data.bio = bio;
+    if (city !== undefined) data.city = city;
+    if (work !== undefined) data.work = work;
+    if (education !== undefined) data.education = education;
+    let user;
+    try {
+      user = await prisma.user.update({ where: { id: req.user.id }, data });
+    } catch (e) {
+      const safe = {};
+      if (data.name) safe.name = data.name;
+      if (data.bio !== undefined) safe.bio = data.bio;
+      user = await prisma.user.update({ where: { id: req.user.id }, data: safe });
+    }
+    res.json(Object.assign(user, { city, work, education }));
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.get('/api/friends', auth, async (req, res) => {
+  try {
+    const users = await prisma.user.findMany({
+      where: { id: { not: req.user.id } },
+      take: 40,
+      select: { id: true, name: true, avatar: true, bio: true, country: true }
+    });
+    res.json(users);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+const activeLives = new Map();
+app.get('/api/lives', auth, (req, res) => {
+  const now = Date.now();
+  const list = [];
+  for (const [id, l] of activeLives.entries()) {
+    if (now - l.updatedAt > 20000) { activeLives.delete(id); continue; }
+    list.push({ id, title: l.title, host: l.host, viewers: l.viewers.size });
+  }
+  res.json(list);
+});
+
+app.post('/api/lives/start', auth, async (req, res) => {
+  try {
+    const u = await prisma.user.findUnique({ where: { id: req.user.id }, select: { id: true, name: true, avatar: true } });
+    const id = 'live_' + req.user.id + '_' + Date.now();
+    activeLives.set(id, { id, title: req.body.title || 'En direct sur SAHELNET AES', host: u, frame: null, viewers: new Set(), comments: [], updatedAt: Date.now() });
+    res.json({ id });
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+app.post('/api/lives/:id/frame', auth, (req, res) => {
+  const l = activeLives.get(req.params.id);
+  if (!l) return res.status(404).json({ error: 'Direct introuvable' });
+  l.frame = req.body.frame;
+  l.updatedAt = Date.now();
+  res.json({ viewers: l.viewers.size, comments: l.comments.slice(-25) });
+});
+
+app.get('/api/lives/:id/stream', auth, (req, res) => {
+  const l = activeLives.get(req.params.id);
+  if (!l) return res.status(404).json({ error: 'Direct termine' });
+  l.viewers.add(req.user.id);
+  res.json({ id: l.id, title: l.title, host: l.host, frame: l.frame, viewers: l.viewers.size, comments: l.comments.slice(-25) });
+});
+
+app.post('/api/lives/:id/comment', auth, async (req, res) => {
+  const l = activeLives.get(req.params.id);
+  if (!l) return res.status(404).json({ error: 'Direct termine' });
+  const u = await prisma.user.findUnique({ where: { id: req.user.id }, select: { name: true } });
+  if (req.body.text && req.body.text.trim()) {
+    l.comments.push({ user: u ? u.name : 'Membre', text: req.body.text.trim() });
+  }
+  res.json({ ok: true });
+});
+
+app.post('/api/lives/:id/stop', auth, upload.single('replay'), async (req, res) => {
+  const l = activeLives.get(req.params.id);
+  activeLives.delete(req.params.id);
+  try {
+    if (req.file) {
+      await prisma.post.create({
+        data: {
+          content: '🔴 Rediffusion Direct AES : ' + (l ? l.title : 'Live SAHELNET'),
+          mediaUrl: req.file.path,
+          mediaType: 'VIDEO',
+          authorId: req.user.id
+        }
+      });
+    }
+  } catch (e) {}
+  res.json({ ok: true });
+});
+
 app.get('/api/vitrines', auth, async (req, res) => {
   try {
     const vitrines = await prisma.vitrine.findMany({

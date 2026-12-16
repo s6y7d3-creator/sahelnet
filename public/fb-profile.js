@@ -36,7 +36,7 @@
     btns.append(el('button', 'background:#dc2626;color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;', { textContent: 'Passer en Direct', onclick: () => openGoLiveModal() }), el('button', 'background:#e2e8f0;color:#0f172a;border:none;padding:10px 14px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;', { textContent: 'Modifier profil', onclick: () => switchFbSubTab('about') }));
     avWrap.append(avLeft, btns);
     const tabs = el('div', 'display:flex;gap:6px;border-top:1px solid #e2e8f0;padding-top:10px;overflow-x:auto;');
-    [{ id: 'posts', label: 'Publications' }, { id: 'about', label: 'A propos' }, { id: 'photos', label: 'Photos' }, { id: 'wallet', label: 'Portefeuille FCFA' }].forEach((tb, i) => {
+    [{ id: 'posts', label: 'Publications' }, { id: 'about', label: 'A propos' }, { id: 'photos', label: 'Photos' }, { id: 'friends', label: 'Amis' }, { id: 'wallet', label: 'Portefeuille FCFA' }].forEach((tb, i) => {
       tabs.appendChild(el('button', 'border:none;background:' + (i === 0 ? '#dcfce7' : 'transparent') + ';color:' + (i === 0 ? '#15803d' : '#475569') + ';padding:8px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;', { id: 'fbTabBtn_' + tb.id, textContent: tb.label, onclick: () => switchFbSubTab(tb.id) }));
     });
     topInfo.append(avWrap, tabs); card.append(cover, topInfo);
@@ -56,12 +56,12 @@
       if (r.ok) { window.currentUser = Object.assign(window.currentUser || {}, await r.json()); refreshFbProfileData(); alert('Profil mis a jour !'); }
     };
     aboutWrap.append(el('h3', 'margin:0 0 12px;font-size:16px;', { textContent: 'Informations personnelles' }), grid, bioIn, saveB);
-    subArea.append(el('div', '', { id: 'fbSec_posts' }), aboutWrap, el('div', 'display:none;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;', { id: 'fbSec_photos' }), walletWrap);
+    subArea.append(el('div', '', { id: 'fbSec_posts' }), aboutWrap, el('div', 'display:none;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;', { id: 'fbSec_photos' }), el('div', 'display:none;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;', { id: 'fbSec_friends' }), walletWrap);
   }
   window.switchFbSubTab = function(tab) {
-    ['posts', 'about', 'photos', 'wallet'].forEach(t => {
+    ['posts', 'about', 'photos', 'friends', 'wallet'].forEach(t => {
       const sec = document.getElementById('fbSec_' + t), btn = document.getElementById('fbTabBtn_' + t);
-      if (sec) sec.style.display = (t === tab) ? (t === 'photos' ? 'grid' : 'block') : 'none';
+      if (sec) sec.style.display = (t === tab) ? ((t === 'photos' || t === 'friends') ? 'grid' : 'block') : 'none';
       if (btn) { btn.style.background = (t === tab) ? '#dcfce7' : 'transparent'; btn.style.color = (t === tab) ? '#15803d' : '#475569'; }
     });
   };
@@ -214,6 +214,66 @@
     }
   }
   setTimeout(injectVisibleShortcuts, 900);
+
+  async function syncRealUserAndFriends() {
+    buildFacebookProfile();
+    const navAv = document.getElementById('navAvatar');
+    if (navAv && navAv.src && !navAv.src.includes('icon-512')) {
+      const fbAv = document.getElementById('fbAvatarImg');
+      if (fbAv) fbAv.src = navAv.src;
+    }
+    const tk = localStorage.getItem('token');
+    if (!tk) return;
+    try {
+      const r = await fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + tk } });
+      const r2 = r.ok ? r : await fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + tk } });
+      if (r2.ok) {
+        const u = await r2.json();
+        window.currentUser = u;
+        if (document.getElementById('fbUserName')) document.getElementById('fbUserName').textContent = u.name || 'Membre SAHELNET';
+        if (document.getElementById('fbUserBio')) document.getElementById('fbUserBio').textContent = u.bio || 'Membre de la communaute AES';
+        const parts = [u.city || u.location, u.work ? 'Travaille chez ' + u.work : '', u.education ? 'Etudes : ' + u.education : ''].filter(Boolean);
+        if (document.getElementById('fbUserMeta')) document.getElementById('fbUserMeta').textContent = parts.join(' - ') || 'Burkina Faso - Mali - Niger';
+        if (u.avatar && document.getElementById('fbAvatarImg')) document.getElementById('fbAvatarImg').src = u.avatar;
+        if (u.coverImage && document.getElementById('fbCoverBox')) document.getElementById('fbCoverBox').style.backgroundImage = 'url(' + u.coverImage + ')';
+        if (document.getElementById('fbInName')) document.getElementById('fbInName').value = u.name || '';
+        if (document.getElementById('fbInCity')) document.getElementById('fbInCity').value = u.city || u.location || '';
+        if (document.getElementById('fbInWork')) document.getElementById('fbInWork').value = u.work || '';
+        if (document.getElementById('fbInEdu')) document.getElementById('fbInEdu').value = u.education || '';
+        if (document.getElementById('fbInBio')) document.getElementById('fbInBio').value = u.bio || '';
+      }
+      const fr = await fetch('/api/friends', { headers: { 'Authorization': 'Bearer ' + tk } });
+      const fr2 = fr.ok ? fr : await fetch('/api/users', { headers: { 'Authorization': 'Bearer ' + tk } });
+      if (fr2.ok) {
+        const raw = await fr2.json();
+        const list = Array.isArray(raw) ? raw : (raw.friends || raw.users || []);
+        const box = document.getElementById('fbSec_friends');
+        if (box) {
+          box.innerHTML = '';
+          const others = list.filter(x => !window.currentUser || x.id !== window.currentUser.id);
+          if (!others.length) {
+            box.appendChild(el('div', 'grid-column:1/-1;background:#fff;padding:20px;border-radius:12px;text-align:center;color:#64748b;', { textContent: 'Aucun ami pour le moment. Allez dans Amis & Membres pour ajouter vos contacts AES !' }));
+          }
+          others.forEach(f => {
+            const card = el('div', 'background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,0.06);display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;');
+            card.append(
+              el('img', 'width:64px;height:64px;border-radius:50%;object-fit:cover;background:#e2e8f0;', { src: f.avatar || '/icon-512.png?v=6' }),
+              el('div', 'font-weight:800;font-size:13px;color:#0f172a;', { textContent: f.name || 'Membre AES' }),
+              el('div', 'font-size:11px;color:#16a34a;', { textContent: f.city || f.country || 'AES' }),
+              el('button', 'background:#dcfce7;color:#15803d;border:none;padding:6px 12px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;width:100%;', {
+                textContent: '💬 Message',
+                onclick: () => { if (typeof openChatWith === 'function') openChatWith(f.id, f.name); else if (typeof switchTab === 'function') switchTab('friends'); }
+              })
+            );
+            box.appendChild(card);
+          });
+        }
+      }
+    } catch (e) {}
+  }
+  setInterval(syncRealUserAndFriends, 4000);
+  setTimeout(syncRealUserAndFriends, 500);
+
 
   });
 })();
