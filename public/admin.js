@@ -1,4 +1,4 @@
-﻿(function() {
+(function() {
   function el(t, c, p) { const n = document.createElement(t); if (c) n.style.cssText = c; if (p) Object.assign(n, p); return n; }
 
   window.openAdminDashboard = async function() {
@@ -95,7 +95,7 @@
       const item = el('div', '', {
         id: 'sideAdminBtn',
         className: 'menu-item',
-        innerHTML: '<div class="menu-icon" style="background:#fee2e2;color:#b91c1c;">ðŸ›¡ï¸</div>Espace Admin',
+        innerHTML: '<div class="menu-icon" style="background:#fee2e2;color:#b91c1c;">🛡️</div>Espace Admin',
         onclick: openAdminDashboard
       });
       sidebar.appendChild(item);

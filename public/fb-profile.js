@@ -65,7 +65,7 @@
     avWrap.append(avLeft, btns);
 
     const tabs = el('div', 'display:flex;gap:6px;border-top:1px solid #e2e8f0;padding-top:10px;overflow-x:auto;');
-    [{ id: 'posts', label: 'Publications' }, { id: 'about', label: 'A propos' }, { id: 'photos', label: 'Photos' }, { id: 'friends', label: 'Amis' }, { id: 'wallet', label: 'Portefeuille FCFA' }].forEach((tb, i) => {
+    [{ id: 'posts', label: 'Publications' }, { id: 'about', label: 'À propos' }, { id: 'photos', label: 'Photos' }, { id: 'friends', label: 'Amis' }, { id: 'wallet', label: 'Portefeuille FCFA' }].forEach((tb, i) => {
       tabs.appendChild(el('button', 'border:none;background:' + (i === 0 ? '#dcfce7' : 'transparent') + ';color:' + (i === 0 ? '#15803d' : '#475569') + ';padding:9px 15px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;', { id: 'fbTabBtn_' + tb.id, textContent: tb.label, onclick: () => window.switchFbSubTab(tb.id) }));
     });
     topInfo.append(avWrap, tabs); card.append(cover, topInfo);
@@ -130,14 +130,14 @@
     const aboutWrap = el('div', 'background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,0.06);display:none;overflow:hidden;', { id: 'fbSec_about' });
     const aboutGrid = el('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));');
     const aboutNav = el('div', 'border-right:1px solid #e2e8f0;padding:14px;background:#f8fafc;display:flex;flex-direction:column;gap:4px;');
-    aboutNav.appendChild(el('h3', 'margin:0 0 10px;font-size:18px;font-weight:900;color:#0f172a;', { textContent: 'A propos' }));
+    aboutNav.appendChild(el('h3', 'margin:0 0 10px;font-size:18px;font-weight:900;color:#0f172a;', { textContent: 'À propos' }));
     const aboutCats = [
-      { id: 'overview', label: 'Vue d ensemble' },
-      { id: 'work', label: 'Emploi et etudes' },
-      { id: 'places', label: 'Lieux de residence' },
-      { id: 'contact', label: 'Coordonnees et infos generales' },
+      { id: 'overview', label: 'Vue d\'ensemble' },
+      { id: 'work', label: 'Emploi et études' },
+      { id: 'places', label: 'Lieux de résidence' },
+      { id: 'contact', label: 'Coordonnées et infos générales' },
       { id: 'family', label: 'Famille et relations' },
-      { id: 'details', label: 'Details sur vous' }
+      { id: 'details', label: 'Détails sur vous' }
     ];
     aboutCats.forEach((c, idx) => {
       aboutNav.appendChild(el('button', 'text-align:left;border:none;background:' + (idx === 0 ? '#dcfce7' : 'transparent') + ';color:' + (idx === 0 ? '#15803d' : '#334155') + ';padding:10px 12px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;', {
@@ -158,7 +158,7 @@
 
     const pOverview = el('div', '', { id: 'abPane_overview' });
     pOverview.append(
-      el('div', 'font-weight:800;font-size:15px;margin-bottom:12px;color:#0f172a;', { textContent: 'Resume de votre profil Facebook SAHELNET' }),
+      el('div', 'font-weight:800;font-size:15px;margin-bottom:12px;color:#0f172a;', { textContent: 'Résumé de votre profil SAHELNET' }),
       el('div', 'font-size:13px;color:#334155;line-height:1.8;', { id: 'abOverviewSummary', textContent: 'Remplissez vos rubriques a gauche pour completer votre profil.' })
     );
 
@@ -300,8 +300,8 @@
 
         const introItems = [
           u.work ? 'Travaille chez ' + u.work + (extra.role ? ' (' + extra.role + ')' : '') : '',
-          u.education ? 'A etudie a ' + u.education : '',
-          (u.city || u.location) ? 'Habite a ' + (u.city || u.location) : '',
+          u.education ? 'A étudié à ' + u.education : '',
+          (u.city || u.location) ? 'Habite à ' + (u.city || u.location) : '',
           extra.hometown ? 'Originaire de ' + extra.hometown : '',
           extra.relation ? 'Situation : ' + extra.relation : '',
           extra.phone ? 'Contact : ' + extra.phone : '',
