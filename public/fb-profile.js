@@ -11,9 +11,9 @@
     const covInp = el('input', 'display:none;', { type: 'file', accept: 'image/*' });
     covInp.onchange = async function() {
       if (!this.files || !this.files[0]) return;
-      const fd = new FormData(); fd.append('cover', this.files[0]);
+      const file = this.files[0]; cover.style.backgroundImage = 'url(' + URL.createObjectURL(file) + ')'; const fd = new FormData(); fd.append('cover', file);
       const r = await fetch('/api/profile/cover', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') }, body: fd });
-      if (r.ok) { const d = await r.json(); if (d.coverImage) cover.style.backgroundImage = 'url(' + d.coverImage + ')'; alert('Couverture mise a jour !'); }
+      if (r.ok) { const d = await r.json(); if (d.coverImage) cover.style.backgroundImage = 'url(' + d.coverImage + ')'; alert('Couverture enregistree !'); } else { const err = await r.json().catch(() => ({})); alert('Erreur couverture : ' + (err.error || r.status)); }
     };
     cover.append(covInp, el('button', 'position:absolute;right:14px;bottom:14px;background:rgba(15,23,42,0.78);color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;', { textContent: 'Changer la couverture', onclick: () => covInp.click() }));
     const topInfo = el('div', 'padding:0 20px 16px;position:relative;');
