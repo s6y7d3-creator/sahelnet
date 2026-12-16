@@ -165,6 +165,7 @@ app.get('/api/users/:id', auth, async (req, res) => {
 require('./stories')(app, prisma, auth, upload);
 require('./admin')(app, prisma, auth);
 require('./voice')(app, prisma, auth, upload);
+require('./live')(app, prisma, auth, upload);
 app.get('/api/posts', auth, async (req, res) => {
   try {
     const posts = await prisma.post.findMany({
