@@ -44,88 +44,6 @@
     return urls[0] || null;
   };
 
-  window.openFbVitrineDetail = async function(vitId) {
-    const view = document.getElementById('view-vitrines');
-    if (!view) return;
-    if (typeof switchTab === 'function') switchTab('vitrines');
-    Array.from(view.children).forEach(c => { c.style.display = 'none'; });
-    let pane = document.getElementById('fbVitrineDetailPane');
-    if (pane) pane.remove();
-    pane = el('div', '', { id: 'fbVitrineDetailPane' });
-    pane.innerHTML = '<div class="card" style="padding:20px;">Chargement de la vitrine...</div>';
-    view.appendChild(pane);
-
-    const r = await safeApi('/api/vitrines/' + vitId);
-    if (!r.ok) { pane.innerHTML = '<div class="card">Vitrine introuvable.</div>'; return; }
-    const v = await r.json();
-    const meId = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.id : 0;
-    const isOwner = v.ownerId === meId;
-
-    pane.innerHTML = '';
-    pane.appendChild(el('button', 'background:#e2e8f0;color:#0f172a;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:12px;', {
-      textContent: '← Retour aux vitrines',
-      onclick: () => { pane.remove(); Array.from(view.children).forEach(c => { c.style.display = ''; }); if (typeof loadVitrines === 'function') loadVitrines(); }
-    }));
-
-    const head = el('div', 'background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.08);margin-bottom:14px;');
-    const cov = el('div', 'height:185px;position:relative;background:' + (v.coverImage ? 'url("' + v.coverImage + '") center/cover' : 'linear-gradient(135deg,#0f172a,#1e3a8a)') + ';');
-    if (isOwner) {
-      const lbl = el('label', 'position:absolute;bottom:12px;right:12px;background:#fff;color:#0f172a;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.25);', { textContent: '📷 Ajouter / Changer photo de couverture' });
-      const inp = el('input', 'display:none;', { type: 'file', accept: 'image/*' });
-      inp.onchange = async () => {
-        if (!inp.files[0]) return;
-        lbl.textContent = '⏳ Envoi en cours...';
-        const url = await window.sahelUploadCover(inp.files[0]);
-        if (url) {
-          await safeApi('/api/vitrines/' + v.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ coverImage: url }) });
-          window.openFbVitrineDetail(v.id);
-        }
-      };
-      lbl.appendChild(inp); cov.appendChild(lbl);
-    }
-    head.appendChild(cov);
-
-    const info = el('div', 'padding:16px 20px;');
-    info.append(
-      el('div', 'font-size:21px;font-weight:900;color:#0f172a;', { textContent: '🏪 ' + v.name }),
-      el('div', 'font-size:13px;color:#475569;margin-top:4px;', { textContent: (v.category || 'Vitrine') + ' • 📍 ' + (v.city || '') + ' (' + (v.country || 'AES') + ')' }),
-      el('div', 'font-size:14px;color:#1e293b;margin-top:8px;', { textContent: v.description || 'Bienvenue dans notre vitrine SAHEL-PRO.' })
-    );
-    head.appendChild(info); pane.appendChild(head);
-
-    if (isOwner) {
-      let vitBg = '';
-      const box = el('div', 'background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;');
-      const ta = el('textarea', 'width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;min-height:65px;', { placeholder: 'Publier sur ' + v.name + ' (texte avec fond, photo ou vidéo)...' });
-      const bar = window.sahelAttachBgBar(ta, bg => { vitBg = bg; });
-      const fIn = el('input', 'margin-top:8px;font-size:12px;', { type: 'file', accept: 'image/*,video/*' });
-      const btn = el('button', 'background:#16a34a;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:800;cursor:pointer;margin-top:8px;float:right;', {
-        textContent: 'Publier sur la vitrine',
-        onclick: async () => {
-          if (!ta.value.trim() && !fIn.files[0]) return;
-          const fd = new FormData();
-          const cVal = (vitBg && !fIn.files[0]) ? ('[BG:' + vitBg + ']' + ta.value.trim()) : ta.value.trim();
-          fd.append('content', cVal); fd.append('vitrineId', String(v.id)); fd.append('country', v.country || 'Burkina Faso');
-          if (fIn.files[0]) fd.append('media', fIn.files[0]);
-          const res = await safeApi('/api/posts', { method: 'POST', body: fd });
-          if (res.ok) window.openFbVitrineDetail(v.id);
-        }
-      });
-      box.append(ta, bar, fIn, btn, el('div', 'clear:both;'));
-      pane.appendChild(box);
-    }
-
-    (v.posts || []).forEach(p => {
-      const pc = el('div', 'background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;');
-      pc.append(el('div', 'font-weight:800;font-size:14px;', { textContent: '🏪 ' + v.name + ' • ' + new Date(p.createdAt).toLocaleDateString() }), el('div', 'margin:8px 0;white-space:pre-wrap;', { textContent: p.content || '' }));
-      let urls = []; try { urls = JSON.parse(p.mediaUrls || '[]'); } catch (e) {}
-      urls.forEach(u => {
-        if (u.includes('/video/') || /\.(mp4|webm|mov)$/i.test(u)) pc.appendChild(el('video', 'width:100%;max-height:360px;border-radius:8px;background:#000;', { controls: true, src: u }));
-        else pc.appendChild(el('img', 'width:100%;max-height:380px;object-fit:cover;border-radius:8px;', { src: u }));
-      });
-      pane.appendChild(pc);
-    });
-  };
   let storyTimer = null;
   window.openFbStoryViewer = function(stories, startIdx) {
     if (!stories || !stories.length) return;
@@ -151,6 +69,7 @@
         vid.onended = () => showAt(idx + 1); stage.appendChild(vid);
       } else if (mUrl) {
         stage.appendChild(el('img', 'width:100%;height:100%;object-fit:contain;border-radius:10px;', { src: mUrl }));
+        if (s.caption) stage.appendChild(el('div', 'position:absolute;bottom:14px;left:14px;right:14px;background:rgba(0,0,0,0.65);padding:8px 12px;border-radius:10px;font-size:15px;font-weight:700;', { textContent: s.caption }));
         storyTimer = setTimeout(() => showAt(idx + 1), 5000);
       } else {
         stage.style.background = s.bgColor || 'linear-gradient(135deg,#15803d,#1e3a8a)';
@@ -161,7 +80,7 @@
       const foot = el('div', 'padding:10px 12px;background:rgba(15,23,42,0.95);z-index:6;display:flex;flex-direction:column;gap:8px;');
       const emojis = el('div', 'display:flex;justify-content:space-around;');
       ['❤️', '😂', '😮', '😢', '🔥', '👏'].forEach(em => emojis.appendChild(el('button', 'background:rgba(255,255,255,0.12);border:none;border-radius:99px;font-size:20px;padding:4px 10px;cursor:pointer;', {
-        textContent: em, onclick: async () => { if (s.userId) await safeApi('/api/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ receiverId: s.userId, content: 'A réagi ' + em + ' à votre Moment' }) }); }
+        textContent: em, onclick: async () => { if (s.userId) await safeApi('/api/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ receiverId: s.userId, content: 'A réagi ' + em + ' à votre Moment' }) }); const p = el('div', 'position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);font-size:56px;z-index:9;', { textContent: em }); stage.appendChild(p); setTimeout(() => p.remove(), 650); }
       })));
       const row = el('div', 'display:flex;gap:6px;');
       const rIn = el('input', 'flex:1;padding:8px 12px;border-radius:99px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.12);color:#fff;font-size:13px;', { placeholder: 'Envoyer un message...' });
@@ -238,11 +157,42 @@
     });
   };
 
-  const origSwitch = window.switchTab;
-  window.switchTab = function(tab) {
-    if (tab === 'reels' || tab === 'watch') { window.renderFbReelsAndWatch(tab); return; }
-    if (typeof origSwitch === 'function') origSwitch(tab);
+  const origFilterCat = window.filterCategory;
+  window.filterCategory = function(cat, elBtn) {
+    if (cat === 'VIDEO') { window.renderFbReelsAndWatch('watch'); return; }
+    if (cat === 'REEL') { window.renderFbReelsAndWatch('reels'); return; }
+    if (typeof origFilterCat === 'function') origFilterCat(cat, elBtn);
   };
+
+  async function syncRealStoriesRow() {
+    const addBtn = document.querySelector('[onclick="openStoryModal()"]');
+    if (!addBtn || !addBtn.parentElement || !localStorage.getItem('sahelnet_token')) return;
+    const row = addBtn.parentElement;
+    const r = await safeApi('/api/stories');
+    if (!r.ok) return;
+    const list = await r.json();
+    row.querySelectorAll('.real-user-story-card').forEach(x => x.remove());
+    list.forEach((s, i) => {
+      const mUrl = s.mediaUrl || '';
+      const isImg = mUrl && !mUrl.includes('/video/') && !/\.(mp4|webm|mov)$/i.test(mUrl);
+      const bg = isImg ? 'url("' + mUrl + '") center/cover' : (s.bgColor || 'linear-gradient(160deg,#15803d,#1e3a8a)');
+      const c = el('div', 'min-width:110px;height:165px;border-radius:12px;background:' + bg + ';color:#fff;padding:10px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;position:relative;box-shadow:0 2px 6px rgba(0,0,0,0.18);', { className: 'real-user-story-card' });
+      c.append(
+        el('div', 'background:rgba(15,23,42,0.7);padding:3px 7px;border-radius:99px;font-size:11px;font-weight:800;align-self:flex-start;', { textContent: (s.user ? s.user.name.split(' ')[0] : 'Membre') }),
+        el('div', 'font-size:12px;font-weight:800;text-shadow:0 1px 3px #000;', { textContent: (s.caption || (isImg ? '📷 Photo' : '🎬 Vidéo')).slice(0, 34) })
+      );
+      c.onclick = () => window.openFbStoryViewer(list, i);
+      row.insertBefore(c, addBtn.nextSibling);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const item = e.target.closest('.menu-item, button, a, div');
+    if (!item || !item.textContent) return;
+    const t = item.textContent.trim();
+    if (t.startsWith('Reels AES')) { e.preventDefault(); e.stopPropagation(); window.renderFbReelsAndWatch('reels'); }
+    else if (t.startsWith('Watch (Vid')) { e.preventDefault(); e.stopPropagation(); window.renderFbReelsAndWatch('watch'); }
+  }, true);
 
   setInterval(() => {
     const vBox = document.getElementById('vitrinesContainer');
@@ -271,10 +221,8 @@
         if (pub) pub.addEventListener('click', () => { if (gBg && ta.value.trim() && !ta.value.startsWith('[BG:')) ta.value = '[BG:' + gBg + ']' + ta.value.trim(); }, true);
       }
     }
-    const addStory = document.querySelector('[onclick="openStoryModal()"]');
-    if (addStory && addStory.parentElement) Array.from(addStory.parentElement.children).forEach((card, i) => {
-      if (i === 0 || card.dataset.fbStoryBound) return; card.dataset.fbStoryBound = '1'; card.style.cursor = 'pointer';
-      card.addEventListener('click', async (e) => { e.preventDefault(); e.stopPropagation(); const r = await safeApi('/api/stories'); const list = r.ok ? await r.json() : []; if (list.length) window.openFbStoryViewer(list, Math.min(i - 1, list.length - 1)); }, true);
-    });
   }, 700);
+
+  syncRealStoriesRow();
+  setInterval(syncRealStoriesRow, 20000);
 })();
