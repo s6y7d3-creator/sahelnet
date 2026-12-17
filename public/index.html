@@ -342,6 +342,7 @@
               <input type="text" id="vitCity" placeholder="Ville (ex: Bobo-Dioulasso)" style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />
               <input type="text" id="vitWhatsapp" placeholder="WhatsApp (ex: 22670000000)" style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />
             </div>
+            <div style="margin-bottom:10px;font-size:13px;font-weight:700;color:#475569;">📷 Photo de couverture (optionnel) : <input type="file" id="vitCoverFile" accept="image/*" style="margin-top:4px;"></div>
             <button class="btn-primary" onclick="createVitrine()">Créer ma Vitrine PRO</button>
           </div>
           <div id="vitrinesContainer"></div>
@@ -997,15 +998,29 @@ async function loadPosts() {
       openVitrinePage(vitrineId);
     }
     async function createVitrine() {
+      const name = document.getElementById('vitName').value.trim();
+      if (!name) { alert('Entrez le nom de votre vitrine !'); return; }
       const fd = new FormData();
-      fd.append('name', document.getElementById('vitName').value);
+      fd.append('name', name);
       fd.append('category', document.getElementById('vitCategory').value);
       fd.append('city', document.getElementById('vitCity').value);
       fd.append('whatsapp', document.getElementById('vitWhatsapp').value);
+      const covFile = document.getElementById('vitCoverFile')?.files?.[0];
+      if (covFile) fd.append('coverImage', covFile);
       const res = await api('/api/vitrines', { method: 'POST', body: fd });
-      if (res.ok) { alert('Vitrine SAHEL-PRO créée !'); loadVitrines(); }
+      if (res.ok) {
+        const created = await res.json();
+        if (covFile && created && created.id && !created.coverImage) {
+          await uploadVitrineCover(created.id, covFile);
+        } else {
+          await loadVitrines();
+        }
+        alert('✅ Vitrine SAHEL-PRO créée avec succès !');
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert('Erreur création vitrine : ' + (err.error || res.status));
+      }
     }
-
     async function loadNotifications() {
       const res = await api('/api/notifications');
       if (!res.ok) return;
