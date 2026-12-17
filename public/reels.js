@@ -6,17 +6,25 @@
     return fetch(url, opts);
   }
 
-  window.openFbCommentsSheet = async function(postId, initialComments, onCountChange) {
+  window.openFbCommentsSheet = async function(postId, initialComments, onCountChange, postAuthorId) {
     let sheet = document.getElementById('fbCommentsSheet');
     if (sheet) sheet.remove();
+    const me = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null;
+    let replyToUser = null;
+
     sheet = el('div', 'position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:100005;display:flex;align-items:flex-end;justify-content:center;', { id: 'fbCommentsSheet' });
-    const box = el('div', 'width:100%;max-width:480px;height:68vh;background:#fff;color:#0f172a;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 30px rgba(0,0,0,0.4);');
+    const box = el('div', 'width:100%;max-width:480px;height:72vh;background:#fff;color:#0f172a;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 30px rgba(0,0,0,0.4);');
     const hdr = el('div', 'padding:12px 16px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;');
     const titleSpan = el('span', '', { textContent: '💬 Commentaires' });
     const closeBtn = el('button', 'background:#e2e8f0;border:none;width:30px;height:30px;border-radius:50%;font-weight:900;cursor:pointer;', { textContent: '✕', onclick: () => sheet.remove() });
     hdr.append(titleSpan, closeBtn);
 
     const listDiv = el('div', 'flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;');
+    const replyBanner = el('div', 'display:none;padding:6px 14px;background:#eff6ff;color:#1d4ed8;font-size:12px;font-weight:700;justify-content:space-between;align-items:center;border-top:1px solid #dbeafe;');
+    const replyLabel = el('span');
+    const cancelReply = el('button', 'background:none;border:none;color:#64748b;font-weight:900;cursor:pointer;', { textContent: '✕', onclick: () => { replyToUser = null; replyBanner.style.display = 'none'; inp.placeholder = 'Écrire un commentaire...'; } });
+    replyBanner.append(replyLabel, cancelReply);
+
     const form = el('div', 'padding:10px 12px;border-top:1px solid #e2e8f0;display:flex;gap:8px;background:#f8fafc;');
     const inp = el('input', 'flex:1;padding:10px 14px;border-radius:99px;border:1px solid #cbd5e1;font-size:14px;', { placeholder: 'Écrire un commentaire...' });
     const send = el('button', 'background:#1877f2;color:#fff;border:none;padding:10px 16px;border-radius:99px;font-weight:800;cursor:pointer;', { textContent: 'Envoyer' });
@@ -29,12 +37,42 @@
         listDiv.innerHTML = '<div style="text-align:center;color:#64748b;padding:30px 10px;font-size:14px;">Aucun commentaire pour le moment. Soyez le premier à réagir !</div>';
         return;
       }
-      comments.forEach(c => {
-        const row = el('div', 'background:#f1f5f9;padding:10px 12px;border-radius:12px;');
+      comments.forEach((c, idx) => {
+        const isReply = String(c.content || '').startsWith('↳ @');
+        const wrap = el('div', isReply ? 'margin-left:24px;' : '');
+        const bubble = el('div', 'background:' + (isReply ? '#eff6ff' : '#f1f5f9') + ';padding:9px 12px;border-radius:14px;display:inline-block;max-width:100%;');
         const who = (c.user && c.user.name) ? c.user.name : 'Membre SAHELNET';
-        const dt = c.createdAt ? new Date(c.createdAt).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
-        row.innerHTML = '<div style="font-weight:800;font-size:13px;color:#0f172a;">' + who + ' <span style="font-weight:400;color:#64748b;font-size:11px;">' + dt + '</span></div><div style="font-size:14px;margin-top:3px;color:#1e293b;">' + (c.content || '') + '</div>';
-        listDiv.appendChild(row);
+        const isPostAuthor = postAuthorId && c.userId === postAuthorId;
+        const badge = isPostAuthor ? ' <span style="background:#dbeafe;color:#1d4ed8;font-size:10px;padding:1px 6px;border-radius:99px;font-weight:800;">Auteur</span>' : '';
+        bubble.innerHTML = '<div style="font-weight:800;font-size:13px;color:#0f172a;">' + who + badge + '</div><div style="font-size:14px;margin-top:2px;color:#1e293b;white-space:pre-wrap;">' + (c.content || '') + '</div>';
+
+        const actions = el('div', 'display:flex;align-items:center;gap:12px;margin-top:3px;padding-left:6px;font-size:12px;font-weight:700;color:#64748b;');
+        let cLikes = c._likes || 0;
+        const likeBtn = el('span', 'cursor:pointer;', {
+          textContent: '👍 J\'aime' + (cLikes ? ' (' + cLikes + ')' : ''),
+          onclick: () => { cLikes = cLikes ? 0 : 1; c._likes = cLikes; likeBtn.style.color = cLikes ? '#1877f2' : '#64748b'; likeBtn.textContent = '👍 J\'aime' + (cLikes ? ' (' + cLikes + ')' : ''); }
+        });
+        const repBtn = el('span', 'cursor:pointer;', {
+          textContent: '↩️ Répondre',
+          onclick: () => {
+            replyToUser = who;
+            replyLabel.textContent = '↩️ Réponse à ' + who;
+            replyBanner.style.display = 'flex';
+            inp.placeholder = 'Répondre à ' + who + '...';
+            inp.focus();
+          }
+        });
+        const dt = el('span', 'font-weight:400;font-size:11px;', { textContent: c.createdAt ? new Date(c.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '' });
+        actions.append(likeBtn, repBtn, dt);
+
+        if (me && (c.userId === me.id || isPostAuthor)) {
+          actions.appendChild(el('span', 'cursor:pointer;color:#dc2626;', {
+            textContent: 'Supprimer',
+            onclick: () => { currentList.splice(idx, 1); renderList(currentList); }
+          }));
+        }
+        wrap.append(bubble, actions);
+        listDiv.appendChild(wrap);
       });
       listDiv.scrollTop = listDiv.scrollHeight;
     }
@@ -43,19 +81,23 @@
     renderList(currentList);
 
     send.onclick = async () => {
-      const txt = inp.value.trim();
-      if (!txt) return;
+      const raw = inp.value.trim();
+      if (!raw) return;
+      const finalTxt = replyToUser ? ('↳ @' + replyToUser + ' : ' + raw) : raw;
       send.disabled = true;
       const r = await authFetch('/api/posts/' + postId + '/comments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: txt })
+        body: JSON.stringify({ content: finalTxt })
       });
       send.disabled = false;
       if (r.ok) {
         const created = await r.json();
-        currentList.push(created && created.content ? created : { content: txt, user: { name: 'Moi' }, createdAt: new Date().toISOString() });
+        currentList.push(created && created.content ? created : { content: finalTxt, userId: me ? me.id : 0, user: { name: me ? me.name : 'Moi' }, createdAt: new Date().toISOString() });
         inp.value = '';
+        replyToUser = null;
+        replyBanner.style.display = 'none';
+        inp.placeholder = 'Écrire un commentaire...';
         renderList(currentList);
       }
     };
@@ -63,7 +105,7 @@
     sheet.onclick = (e) => { if (e.target === sheet) sheet.remove(); };
 
     form.append(inp, send);
-    box.append(hdr, listDiv, form);
+    box.append(hdr, listDiv, replyBanner, form);
     sheet.appendChild(box);
     document.body.appendChild(sheet);
   };
