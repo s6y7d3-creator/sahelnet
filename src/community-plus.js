@@ -172,4 +172,39 @@ module.exports = function(app, prisma, auth, upload) {
       res.json(updated);
     } catch (e) { res.status(500).json({ error: e.message }); }
   });
+  app.get('/api/vitrines/:id', auth, async (req, res) => {
+    try {
+      const vit = await prisma.vitrine.findUnique({
+        where: { id: parseInt(req.params.id) },
+        include: {
+          owner: { select: { id: true, name: true, avatar: true } },
+          posts: { orderBy: { createdAt: 'desc' }, include: { author: { select: { id: true, name: true, avatar: true } }, likes: true } }
+        }
+      });
+      if (!vit) return res.status(404).json({ error: 'Vitrine introuvable' });
+      res.json(vit);
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
+
+  app.put('/api/vitrines/:id', auth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const vit = await prisma.vitrine.findUnique({ where: { id } });
+      if (!vit || vit.ownerId !== req.user.id) return res.status(403).json({ error: 'Réservé au propriétaire' });
+      const { name, category, city, whatsapp, description, coverImage, logo } = req.body;
+      const updated = await prisma.vitrine.update({
+        where: { id },
+        data: {
+          ...(name ? { name: name.trim() } : {}),
+          ...(category !== undefined ? { category } : {}),
+          ...(city !== undefined ? { city } : {}),
+          ...(whatsapp !== undefined ? { whatsapp } : {}),
+          ...(description !== undefined ? { description } : {}),
+          ...(coverImage !== undefined ? { coverImage } : {}),
+          ...(logo !== undefined ? { logo } : {})
+        }
+      });
+      res.json(updated);
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
 };
