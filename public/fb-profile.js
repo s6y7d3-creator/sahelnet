@@ -482,3 +482,107 @@
     if (typeof origSwitch === 'function') { window.switchTab = function(t) { origSwitch(t); if (t === 'profile') loadProfileAll(); }; }
   });
 })();
+
+(function() {
+  window._sahelVidPos = window._sahelVidPos || {};
+
+  function getVidPostId(v) {
+    if (!v) return null;
+    if (v.dataset && v.dataset.postId) return v.dataset.postId;
+    const onp = v.getAttribute('onplay') || '';
+    const m = onp.match(/regView\((\d+)\)/);
+    if (m) { v.dataset.postId = m[1]; return m[1]; }
+    if (v.parentElement) {
+      const vc = v.parentElement.querySelector('[id^="vc-"]');
+      if (vc) {
+        const pid = vc.id.replace('vc-', '');
+        v.dataset.postId = pid;
+        return pid;
+      }
+    }
+    return null;
+  }
+
+  function getViewedSet() {
+    const uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : 'guest';
+    try { return new Set(JSON.parse(localStorage.getItem('sahelnet_viewed_' + uid) || '[]').map(String)); } catch (e) { return new Set(); }
+  }
+
+  function saveViewedSet(s) {
+    const uid = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? currentUser.id : 'guest';
+    try { localStorage.setItem('sahelnet_viewed_' + uid, JSON.stringify(Array.from(s))); } catch (e) {}
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const origRegView = window.regView;
+    if (typeof origRegView === 'function') {
+      window.regView = async function(pid) {
+        const key = String(pid);
+        const viewed = getViewedSet();
+        if (viewed.has(key) || window['v_' + key]) return;
+        window['v_' + key] = true;
+        viewed.add(key);
+        saveViewedSet(viewed);
+        try {
+          const r = await api('/api/posts/' + pid + '/view', { method: 'POST' });
+          if (r.ok) {
+            const d = await r.json();
+            document.querySelectorAll('#vc-' + pid).forEach(el => { el.textContent = '\uD83D\uDC41\uFE0F ' + d.viewsCount + ' vues'; });
+            const wv = document.getElementById('watchViewsText');
+            if (wv && String(wv.dataset.pid) === key) wv.textContent = '\uD83D\uDC41\uFE0F ' + d.viewsCount + ' vues';
+          }
+        } catch (e) {}
+      };
+    }
+
+    const origOpenWatch = window.openWatchModal;
+    if (typeof origOpenWatch === 'function') {
+      window.openWatchModal = function(pid, url, authName, txt, aid, views) {
+        const already = getViewedSet().has(String(pid));
+        origOpenWatch(pid, url, authName, txt, aid, views);
+        const wv = document.getElementById('watchViewsText');
+        if (wv) {
+          wv.dataset.pid = String(pid);
+          wv.textContent = '\uD83D\uDC41\uFE0F ' + (already ? (views || 0) : ((views || 0) + 1)) + ' vues';
+        }
+        const wp = document.getElementById('watchVideoPlayer');
+        if (wp) {
+          wp.dataset.postId = String(pid);
+          const savedT = window._sahelVidPos[String(pid)];
+          if (savedT && savedT > 0.5) {
+            wp.addEventListener('loadedmetadata', function onMeta() {
+              wp.removeEventListener('loadedmetadata', onMeta);
+              try { wp.currentTime = savedT; } catch (err) {}
+            });
+          }
+        }
+      };
+    }
+  });
+
+  document.addEventListener('play', function(e) {
+    const v = e.target;
+    if (!v || v.tagName !== 'VIDEO') return;
+    const pid = getVidPostId(v);
+    document.querySelectorAll('video').forEach(other => {
+      if (other !== v && !other.paused) other.pause();
+    });
+    if (pid && window._sahelVidPos[pid] && Math.abs(v.currentTime - window._sahelVidPos[pid]) > 1) {
+      try { v.currentTime = window._sahelVidPos[pid]; } catch (err) {}
+    }
+  }, true);
+
+  document.addEventListener('timeupdate', function(e) {
+    const v = e.target;
+    if (!v || v.tagName !== 'VIDEO' || v.paused) return;
+    const pid = getVidPostId(v);
+    if (pid) {
+      window._sahelVidPos[pid] = v.currentTime;
+      document.querySelectorAll('video').forEach(other => {
+        if (other !== v && getVidPostId(other) === pid && Math.abs(other.currentTime - v.currentTime) > 1.5) {
+          try { other.currentTime = v.currentTime; } catch (err) {}
+        }
+      });
+    }
+  }, true);
+})();
