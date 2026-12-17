@@ -189,8 +189,8 @@
   function injectAllUi() {
     unlockComposer();
     if (!document.getElementById('navSupportBtn')) {
-      const candidates = Array.from(document.querySelectorAll('.menu-item, .nav-item, aside div, nav div, div'));
-      const ecoItem = candidates.find(x => x.offsetParent !== null && x.textContent && x.textContent.trim().startsWith('Mode Éco Data') && x.textContent.length < 45);
+      const candidates = Array.from(document.querySelectorAll('.menu-item, .nav-item, div, a, button'));
+      const ecoItem = candidates.find(x => x.offsetParent !== null && x.children.length <= 3 && x.textContent && x.textContent.includes('Mode Éco Data') && x.textContent.length < 60);
       if (ecoItem && ecoItem.parentElement) {
         const menuParent = ecoItem.parentElement;
         const supBtn = el('div', 'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;color:#0f172a;margin-top:4px;', {
