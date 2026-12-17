@@ -919,6 +919,8 @@ async function loadPosts() {
       if (!v) return;
       const isOwner = currentUser && v.ownerId === currentUser.id;
       const covBg = v.coverImage ? `url("${v.coverImage}") center/cover` : 'linear-gradient(135deg,#d97706,#78350f)';
+      const followKey = 'sahelnet_vit_follow_' + v.id;
+      const isFollowing = localStorage.getItem(followKey) === '1';
 
       box.innerHTML = `
         <button onclick="loadVitrines()" style="background:#e2e8f0;color:#0f172a;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:12px;">← Retour aux vitrines</button>
@@ -926,9 +928,15 @@ async function loadPosts() {
           <div style="position:relative;height:185px;background:${covBg};">
             ${isOwner ? `<label style="position:absolute;bottom:10px;right:12px;background:#fff;color:#0f172a;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.35);">📷 Photo de couverture<input type="file" accept="image/*" style="display:none;" onchange="uploadVitrineCover(${v.id}, this.files[0])"></label>` : ''}
           </div>
-          <div style="padding:16px 20px;">
-            <div style="font-size:21px;font-weight:900;">🏪 ${v.name}</div>
-            <div style="font-size:13px;color:var(--muted);margin-top:4px;">${v.category} • 📍 ${v.city}, ${v.country}</div>
+          <div style="padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <div style="font-size:21px;font-weight:900;">🏪 ${v.name}</div>
+              <div style="font-size:13px;color:var(--muted);margin-top:4px;">${v.category} • 📍 ${v.city}, ${v.country}</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button id="vitFollowBtn-${v.id}" onclick="toggleVitrineFollow(${v.id})" style="background:${isFollowing ? '#dcfce7' : '#1877f2'};color:${isFollowing ? '#15803d' : '#fff'};border:none;padding:8px 16px;border-radius:8px;font-weight:800;cursor:pointer;">${isFollowing ? '✓ Abonné à la page' : '👍 Suivre la page'}</button>
+              ${v.whatsapp ? `<a href="https://wa.me{v.whatsapp.replace(/\D/g,'')}" target="_blank" class="btn-action" style="background:#16a34a;color:#fff;text-decoration:none;font-size:13px;">WhatsApp</a>` : ''}
+            </div>
           </div>
         </div>
         ${isOwner ? `
@@ -957,10 +965,65 @@ async function loadPosts() {
         const mediaHtml = (p.mediaUrls || []).map(u => (u.includes('/video/') || /\.(mp4|webm|mov)$/i.test(u))
           ? `<video controls src="${u}" style="width:100%;max-height:360px;border-radius:8px;background:#000;"></video>`
           : `<img src="${u}" style="width:100%;max-height:380px;object-fit:cover;border-radius:8px;">`).join('');
-        return `<div class="card" style="padding:14px;margin-bottom:10px;"><div style="font-weight:800;font-size:14px;">🏪 ${v.name} • ${new Date(p.createdAt).toLocaleDateString()}</div>${bodyHtml}${mediaHtml}</div>`;
+        const likesCount = (p.likes && p.likes.length) || 0;
+        const comCount = (p.comments && p.comments.length) || 0;
+        return `<div class="card" style="padding:14px;margin-bottom:12px;">
+          <div style="font-weight:800;font-size:14px;">🏪 ${v.name} <span style="font-weight:400;color:var(--muted);font-size:12px;">• ${new Date(p.createdAt).toLocaleDateString()}</span></div>
+          ${bodyHtml}
+          ${mediaHtml}
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:8px 0;border-bottom:1px solid #e2e8f0;margin-top:8px;">
+            <span id="vitLikeCount-${p.id}">👍❤️ ${likesCount} J'aime</span>
+            <span id="vitComCount-${p.id}" style="cursor:pointer;font-weight:700;color:#1877f2;" onclick="openVitPostComments(${p.id}, ${v.ownerId})">${comCount} avis / commentaires</span>
+          </div>
+          <div style="display:flex;gap:6px;padding-top:8px;flex-wrap:wrap;">
+            <button class="post-btn" onclick="likeVitrinePost(${p.id})">👍 J'aime</button>
+            <button class="post-btn" onclick="openVitPostComments(${p.id}, ${v.ownerId})">💬 Donner un avis / Répondre</button>
+            <button class="post-btn" onclick="sharePost(${p.id})">↗️ Partager</button>
+            ${isOwner ? `<button class="post-btn" style="color:#dc2626;" onclick="deleteVitrinePost(${p.id}, ${v.id})">🗑️ Supprimer</button>` : ''}
+          </div>
+        </div>`;
       }).join('') : '<div class="card" style="padding:16px;text-align:center;color:var(--muted);">Aucune publication sur cette vitrine pour le moment.</div>';
     }
 
+    function toggleVitrineFollow(vitrineId) {
+      const k = 'sahelnet_vit_follow_' + vitrineId;
+      const next = localStorage.getItem(k) === '1' ? '0' : '1';
+      localStorage.setItem(k, next);
+      const b = document.getElementById('vitFollowBtn-' + vitrineId);
+      if (b) {
+        b.style.background = next === '1' ? '#dcfce7' : '#1877f2';
+        b.style.color = next === '1' ? '#15803d' : '#fff';
+        b.textContent = next === '1' ? '✓ Abonné à la page' : '👍 Suivre la page';
+      }
+    }
+
+    async function likeVitrinePost(postId) {
+      const r = await api('/api/posts/' + postId + '/like', { method: 'POST' });
+      if (r.ok) {
+        const d = await r.json();
+        const el = document.getElementById('vitLikeCount-' + postId);
+        if (el) el.textContent = "👍❤️ " + (d.likesCount ?? 1) + " J'aime";
+      }
+    }
+
+    async function openVitPostComments(postId, ownerId) {
+      const r = await api('/api/posts');
+      const list = r.ok ? await r.json() : [];
+      const post = Array.isArray(list) ? list.find(x => x.id === postId) : null;
+      const comments = (post && Array.isArray(post.comments)) ? post.comments : [];
+      if (typeof window.openFbCommentsSheet === 'function') {
+        window.openFbCommentsSheet(postId, comments, (n) => {
+          const sp = document.getElementById('vitComCount-' + postId);
+          if (sp) sp.textContent = n + ' avis / commentaires';
+        }, ownerId);
+      }
+    }
+
+    async function deleteVitrinePost(postId, vitrineId) {
+      if (!confirm('Supprimer cette publication de la vitrine ?')) return;
+      await api('/api/posts/' + postId, { method: 'DELETE' });
+      openVitrinePage(vitrineId);
+    }
     function setVitBg(bg) {
       window._vitSelBg = bg;
       const ta = document.getElementById('vitPostTxt');
