@@ -320,4 +320,131 @@
   refreshRealOnlineContacts();
   setInterval(injectAllUi, 800);
   setInterval(() => { refreshRealOnlineContacts(); updateSupportBadge(); }, 25000);
+
+  window.openFbPageDetail = async function(pageId) {
+    const view = document.getElementById('view-pages');
+    if (!view) return;
+    if (typeof switchTab === 'function') switchTab('pages');
+    Array.from(view.children).forEach(c => { c.style.display = 'none'; });
+    let pane = document.getElementById('fbPageDetailPane');
+    if (pane) pane.remove();
+    pane = el('div', '', { id: 'fbPageDetailPane' });
+    pane.innerHTML = '<div class="card" style="padding:20px;">Chargement de la vitrine...</div>';
+    view.appendChild(pane);
+
+    const r = await safeApi('/api/pages/' + pageId);
+    if (!r.ok) { pane.innerHTML = '<div class="card">Vitrine introuvable.</div>'; return; }
+    const p = await r.json();
+    const meId = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.id : 0;
+    const isOwner = p.ownerId === meId;
+
+    pane.innerHTML = '';
+    pane.appendChild(el('button', 'background:#e2e8f0;color:#0f172a;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:12px;', {
+      textContent: '← Retour aux vitrines',
+      onclick: () => {
+        pane.remove();
+        Array.from(view.children).forEach(c => { c.style.display = ''; });
+        if (typeof loadPages === 'function') loadPages();
+      }
+    }));
+
+    const head = el('div', 'background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.08);margin-bottom:14px;');
+    const coverDiv = el('div', 'height:175px;position:relative;background:' + (p.coverImage ? 'url("' + p.coverImage + '") center/cover' : 'linear-gradient(135deg,#0f172a,#1e3a8a)') + ';');
+    if (isOwner) {
+      const covBtn = el('label', 'position:absolute;bottom:10px;right:10px;background:rgba(15,23,42,0.82);color:#fff;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;', { textContent: '📷 Changer photo de couverture' });
+      const covIn = el('input', 'display:none;', { type: 'file', accept: 'image/*' });
+      covIn.onchange = async () => {
+        if (!covIn.files[0]) return;
+        const fd = new FormData(); fd.append('media', covIn.files[0]); fd.append('content', 'Mise à jour couverture vitrine');
+        const up = await safeApi('/api/posts', { method: 'POST', body: fd });
+        if (up.ok) {
+          const post = await up.json();
+          let urls = []; try { urls = JSON.parse(post.mediaUrls || '[]'); } catch (e) {}
+          if (urls[0]) {
+            await safeApi('/api/pages/' + p.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ coverImage: urls[0] }) });
+            window.openFbPageDetail(p.id);
+          }
+        }
+      };
+      covBtn.appendChild(covIn);
+      coverDiv.appendChild(covBtn);
+    }
+    head.appendChild(coverDiv);
+
+    const info = el('div', 'padding:16px 20px;');
+    info.append(
+      el('div', 'font-size:21px;font-weight:900;color:#0f172a;', { textContent: '🏪 ' + p.name }),
+      el('div', 'font-size:13px;color:#475569;margin-top:4px;', { textContent: (p.category || 'Boutique SAHEL-PRO') + ' • ' + (p.country || 'AES') + ' • ' + ((p.followers && p.followers.length) || 0) + ' abonné(s)' }),
+      el('div', 'font-size:14px;color:#1e293b;margin-top:8px;', { textContent: p.description || 'Bienvenue dans notre vitrine officielle SAHEL-PRO.' })
+    );
+
+    if (isOwner) {
+      const editBox = el('div', 'margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;display:flex;flex-direction:column;gap:8px;');
+      const nIn = el('input', 'padding:8px;border:1px solid #cbd5e1;border-radius:8px;', { value: p.name, placeholder: 'Nom de la vitrine' });
+      const dIn = el('textarea', 'padding:8px;border:1px solid #cbd5e1;border-radius:8px;', { value: p.description || '', placeholder: 'Description / Catalogue...' });
+      const cIn = el('input', 'padding:8px;border:1px solid #cbd5e1;border-radius:8px;', { value: p.coverImage || '', placeholder: 'Ou coller le lien URL de la couverture' });
+      const saveB = el('button', 'background:#1877f2;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:800;cursor:pointer;', {
+        textContent: '💾 Enregistrer les modifications de la vitrine',
+        onclick: async () => {
+          const res = await safeApi('/api/pages/' + p.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nIn.value, description: dIn.value, coverImage: cIn.value }) });
+          if (res.ok) { alert('✅ Vitrine mise à jour !'); window.openFbPageDetail(p.id); }
+        }
+      });
+      editBox.append(el('b', 'font-size:13px;', { textContent: '⚙️ Personnaliser ma vitrine' }), nIn, dIn, cIn, saveB);
+      info.appendChild(editBox);
+    }
+    head.appendChild(info);
+    pane.appendChild(head);
+  };
+
+  function setupMobileBarAndPages() {
+    // 1. Barre horizontale mobile pour accéder aux Vitrines, Marketplace, En ligne, Support, Parrainage
+    if (window.innerWidth <= 900 && !document.getElementById('sahelMobileRibbon')) {
+      const mainTarget = document.querySelector('#view-feed, main, .main-content');
+      if (mainTarget && mainTarget.parentElement) {
+        const ribbon = el('div', 'display:flex;gap:8px;overflow-x:auto;padding:8px 10px;background:#fff;border-bottom:1px solid #e2e8f0;margin-bottom:10px;position:sticky;top:54px;z-index:40;', { id: 'sahelMobileRibbon' });
+        const items = [
+          { label: '🏪 Vitrines', fn: () => window.switchTab('pages') },
+          { label: '🛒 Marché FCFA', fn: () => window.switchTab('market') },
+          { label: '🏛️ Groupes', fn: () => window.switchTab('groups') },
+          { label: '🟢 En ligne', fn: async () => {
+            const r = await safeApi('/api/presence/online');
+            const list = r.ok ? await r.json() : [];
+            if (!list.length) return alert('Aucun autre membre connecté en ce moment.');
+            alert('🟢 Membres en ligne :\n' + list.map(u => '• ' + u.name).join('\n'));
+          }},
+          { label: '🎧 Support', fn: () => window.openSupportModal() },
+          { label: '🎁 Parrainage', fn: () => window.openReferralIdeasModal() }
+        ];
+        items.forEach(it => {
+          const b = el('button', 'white-space:nowrap;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:800;cursor:pointer;', { textContent: it.label });
+          b.onclick = it.fn;
+          ribbon.appendChild(b);
+        });
+        mainTarget.parentElement.insertBefore(ribbon, mainTarget);
+      }
+    }
+    // 2. Bouton "Ouvrir" sur chaque vitrine SAHEL-PRO
+    const pView = document.getElementById('view-pages');
+    if (pView) {
+      pView.querySelectorAll('button').forEach(btn => {
+        const t = (btn.textContent || '').trim();
+        if ((t.includes('Suivre') || t.includes('Abonné')) && !btn.dataset.fbPageBound) {
+          btn.dataset.fbPageBound = '1';
+          const openB = el('button', 'background:#1877f2;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;', {
+            textContent: 'Ouvrir',
+            onclick: async (e) => {
+              e.stopPropagation();
+              const row = btn.closest('div[style*="flex"], div[style*="border"]') || btn.parentElement.parentElement;
+              const list = await (await safeApi('/api/pages')).json();
+              const found = list.find(x => row && row.textContent.includes(x.name));
+              if (found) window.openFbPageDetail(found.id);
+            }
+          });
+          btn.parentElement.insertBefore(openB, btn);
+        }
+      });
+    }
+  }
+  setInterval(setupMobileBarAndPages, 900);
 })();

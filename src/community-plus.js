@@ -136,4 +136,40 @@ module.exports = function(app, prisma, auth, upload) {
     improvementIdeas.unshift({ id: Date.now(), author: u ? u.name : 'Membre', description: req.body.description.trim(), createdAt: new Date().toISOString() });
     res.json({ ok: true });
   });
+  app.get('/api/pages/:id', auth, async (req, res) => {
+    try {
+      const page = await prisma.page.findUnique({
+        where: { id: parseInt(req.params.id) },
+        include: { owner: { select: { id: true, name: true, avatar: true } }, followers: true }
+      });
+      if (!page) return res.status(404).json({ error: 'Vitrine introuvable' });
+      const posts = await prisma.post.findMany({
+        where: { authorId: page.ownerId, category: 'PAGE_' + page.id },
+        orderBy: { createdAt: 'desc' },
+        include: { author: { select: { id: true, name: true, avatar: true } }, likes: true }
+      });
+      res.json({ ...page, posts });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
+
+  app.put('/api/pages/:id', auth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const page = await prisma.page.findUnique({ where: { id } });
+      if (!page || page.ownerId !== req.user.id) return res.status(403).json({ error: 'Réservé au propriétaire' });
+      const { name, category, description, coverImage, avatar, phone } = req.body;
+      const updated = await prisma.page.update({
+        where: { id },
+        data: {
+          ...(name ? { name: name.trim() } : {}),
+          ...(category !== undefined ? { category } : {}),
+          ...(description !== undefined ? { description } : {}),
+          ...(coverImage !== undefined ? { coverImage } : {}),
+          ...(avatar !== undefined ? { avatar } : {}),
+          ...(phone !== undefined ? { phone } : {})
+        }
+      });
+      res.json(updated);
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
 };
