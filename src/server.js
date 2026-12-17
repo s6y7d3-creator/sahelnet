@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -166,6 +166,7 @@ require('./stories')(app, prisma, auth, upload);
 require('./admin')(app, prisma, auth);
 require('./voice')(app, prisma, auth, upload);
 require('./live')(app, prisma, auth, upload);
+require('./community-plus')(app, prisma, auth, upload);
 app.get('/api/posts', auth, async (req, res) => {
   try {
     const posts = await prisma.post.findMany({
