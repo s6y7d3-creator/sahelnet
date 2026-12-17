@@ -345,9 +345,21 @@
             if (medias.length) {
               const mGrid = el('div', medias.length > 1 ? 'display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;' : 'margin-bottom:8px;');
               medias.forEach(u => {
-                const isVid = String(p.mediaType || '').toUpperCase().includes('VIDEO') || ['.mp4','.webm','.mov','.ogg'].some(ext => u.toLowerCase().includes(ext));
+                const isVid = String(p.mediaType || '').toUpperCase().includes('VIDEO') || u.includes('/video/') || ['.mp4','.webm','.mov','.ogg'].some(ext => u.toLowerCase().includes(ext));
                 if (isVid) {
-                  mGrid.appendChild(el('video', 'width:100%;max-height:360px;border-radius:10px;background:#000;', { controls: true, playsInline: true, src: u }));
+                  const vidWrap = el('div', 'background:#000;border-radius:10px;overflow:hidden;');
+                  const vidSrc = (typeof ecoData !== 'undefined' && ecoData && u.includes('/upload/')) ? u.replace('/upload/', '/upload/q_auto:eco,w_854/') : u;
+                  const vidEl = el('video', 'width:100%;max-height:520px;display:block;', { className: 'post-media', controls: true, playsInline: true, src: vidSrc, onplay: () => { if (typeof regView === 'function') regView(p.id); } });
+                  const bar = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0f172a;color:#fff;font-size:12px;');
+                  const vcSpan = el('span', '', { id: 'vc-' + p.id, textContent: String.fromCodePoint(0x1F441) + String.fromCharCode(0xFE0F) + ' ' + (p.viewsCount || 0) + ' vues' });
+                  const wBtn = el('button', 'background:#1877f2;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:700;cursor:pointer;', {
+                    type: 'button',
+                    textContent: String.fromCodePoint(0x1F3AC) + ' Mode Watch (Plein ' + String.fromCharCode(0x00E9) + 'cran & Qualit' + String.fromCharCode(0x00E9) + ')',
+                    onclick: () => { if (typeof openWatchModal === 'function') openWatchModal(p.id, u, (p.author && p.author.name) || 'Membre', (p.content || '').replace(/[\r\n]+/g, ' '), p.authorId, p.viewsCount || 0); }
+                  });
+                  bar.append(vcSpan, wBtn);
+                  vidWrap.append(vidEl, bar);
+                  mGrid.appendChild(vidWrap);
                 } else {
                   mGrid.appendChild(el('img', 'width:100%;' + (medias.length > 1 ? 'height:190px;' : 'max-height:380px;') + 'object-fit:cover;border-radius:10px;cursor:pointer;', { src: u, onclick: () => window.open(u, '_blank') }));
                 }
