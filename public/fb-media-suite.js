@@ -159,8 +159,8 @@
 
   const origFilterCat = window.filterCategory;
   window.filterCategory = function(cat, elBtn) {
-    if (cat === 'VIDEO') { window.renderFbReelsAndWatch('watch'); return; }
-    if (cat === 'REEL') { window.renderFbReelsAndWatch('reels'); return; }
+    if (cat === 'VIDEO') { window.openReelsMode(); return; }
+    if (cat === 'REEL') { window.openReelsMode(); return; }
     if (typeof origFilterCat === 'function') origFilterCat(cat, elBtn);
   };
 
@@ -190,8 +190,8 @@
     const item = e.target.closest('.menu-item, button, a, div');
     if (!item || !item.textContent) return;
     const t = item.textContent.trim();
-    if (t.startsWith('Reels AES')) { e.preventDefault(); e.stopPropagation(); window.renderFbReelsAndWatch('reels'); }
-    else if (t.startsWith('Watch (Vid')) { e.preventDefault(); e.stopPropagation(); window.renderFbReelsAndWatch('watch'); }
+    if (t.startsWith('Reels AES')) { e.preventDefault(); e.stopPropagation(); window.openReelsMode(); }
+    else if (t.startsWith('Watch (Vid')) { e.preventDefault(); e.stopPropagation(); window.openReelsMode(); }
   }, true);
 
   setInterval(() => {
