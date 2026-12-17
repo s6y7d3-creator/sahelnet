@@ -6,25 +6,26 @@
     return e;
   }
 
+  function safeApi(url, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({}, opts.headers || {});
+    const tk = localStorage.getItem('sahelnet_token');
+    if (tk) opts.headers['Authorization'] = 'Bearer ' + tk;
+    return fetch(url, opts);
+  }
+
   function unlockComposer() {
     const comp = document.querySelector('.composer');
     const inp = document.getElementById('postContent');
     if (comp) { comp.style.position = 'relative'; comp.style.zIndex = '15'; comp.style.pointerEvents = 'auto'; }
-    if (inp) {
-      inp.disabled = false; inp.readOnly = false; inp.style.pointerEvents = 'auto'; inp.style.cursor = 'text';
-      inp.addEventListener('click', (e) => { e.stopPropagation(); inp.focus(); });
-    }
-    document.querySelectorAll('.modal-backdrop').forEach(m => {
-      if (m.style.display === '' || m.style.display === 'none') m.style.pointerEvents = 'none';
-      else m.style.pointerEvents = 'auto';
-    });
+    if (inp) { inp.disabled = false; inp.readOnly = false; inp.style.pointerEvents = 'auto'; inp.style.cursor = 'text'; }
   }
 
   async function refreshRealOnlineContacts() {
     if (!localStorage.getItem('sahelnet_token')) return;
     try {
-      await api('/api/presence/ping', { method: 'POST' });
-      const r = await api('/api/presence/online');
+      await safeApi('/api/presence/ping', { method: 'POST' });
+      const r = await safeApi('/api/presence/online');
       if (!r.ok) return;
       const online = await r.json();
       document.querySelectorAll('.right-sidebar .card, .sidebar-right .card, aside .card').forEach(card => {
@@ -50,57 +51,87 @@
       });
     } catch (e) {}
   }
+
+  window.loadGroups = async function() {
+    const box = document.getElementById('groupsContainer');
+    const detail = document.getElementById('fbGroupDetailPane');
+    if (detail) detail.remove();
+    const view = document.getElementById('view-groups');
+    if (view) Array.from(view.children).forEach(c => { c.style.display = ''; });
+    if (!box) return;
+    box.innerHTML = '<div style="color:#64748b;padding:8px 0;">Chargement des communautés...</div>';
+    try {
+      const r = await safeApi('/api/groups');
+      if (!r.ok) { box.innerHTML = '<div style="color:#b91c1c;">Impossible de charger les groupes.</div>'; return; }
+      const list = await r.json();
+      if (!list.length) {
+        box.innerHTML = '<div style="color:#64748b;padding:10px 0;">Aucun groupe créé pour le moment. Créez le premier ci-dessus !</div>';
+        return;
+      }
+      box.innerHTML = '';
+      const meId = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.id : 0;
+      list.forEach(g => {
+        const isMember = g.creatorId === meId || (g.members && g.members.some(m => m.userId === meId));
+        const row = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #e2e8f0;gap:10px;flex-wrap:wrap;');
+        const left = el('div', 'cursor:pointer;flex:1;', { onclick: () => window.openFbGroupDetail(g.id) });
+        left.innerHTML = `<strong style="font-size:15px;color:#0f172a;">🏛️ ${g.name}</strong> <span style="font-size:11px;background:#e0e7ff;color:#3730a3;padding:2px 8px;border-radius:99px;">${g.country || 'AES'}</span> <span style="font-size:11px;background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:99px;">${g.privacy === 'PRIVATE' ? '🔒 Privé' : '🌍 Public'}</span><div style="font-size:13px;color:#475569;margin-top:3px;">${g.description || 'Communauté SAHELNET'}</div><div style="font-size:12px;color:#16a34a;font-weight:700;margin-top:3px;">👥 ${(g._count && g._count.members) || (g.members && g.members.length) || 1} membre(s)</div>`;
+        const btns = el('div', 'display:flex;gap:6px;');
+        btns.appendChild(el('button', 'background:#1877f2;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;', {
+          textContent: 'Ouvrir le groupe',
+          onclick: () => window.openFbGroupDetail(g.id)
+        }));
+        if (!isMember) {
+          btns.appendChild(el('button', 'background:#dcfce7;color:#15803d;border:none;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;', {
+            textContent: '+ Rejoindre',
+            onclick: async () => { await safeApi('/api/groups/' + g.id + '/join', { method: 'POST' }); window.loadGroups(); }
+          }));
+        }
+        row.append(left, btns);
+        box.appendChild(row);
+      });
+    } catch (e) { box.innerHTML = '<div style="color:#b91c1c;">Erreur réseau.</div>'; }
+  };
   window.openFbGroupDetail = async function(groupId) {
     const view = document.getElementById('view-groups');
     if (!view) return;
     if (typeof switchTab === 'function') switchTab('groups');
-    view.innerHTML = '<div class="card" style="padding:20px;">Chargement du groupe...</div>';
-    const r = await api('/api/groups/' + groupId);
-    if (!r.ok) { view.innerHTML = '<div class="card">Erreur de chargement.</div>'; return; }
+    Array.from(view.children).forEach(c => { c.style.display = 'none'; });
+    let pane = document.getElementById('fbGroupDetailPane');
+    if (pane) pane.remove();
+    pane = el('div', '', { id: 'fbGroupDetailPane' });
+    pane.innerHTML = '<div class="card" style="padding:20px;">Chargement du groupe...</div>';
+    view.appendChild(pane);
+
+    const r = await safeApi('/api/groups/' + groupId);
+    if (!r.ok) { pane.innerHTML = '<div class="card">Erreur de chargement.</div>'; return; }
     const g = await r.json();
     const meId = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.id : 0;
     const myM = (g.members || []).find(m => m.userId === meId);
     const isAdmin = g.creatorId === meId || (myM && myM.role === 'ADMIN');
 
-    view.innerHTML = '';
-    view.appendChild(el('button', 'background:#e2e8f0;color:#0f172a;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:12px;', {
+    pane.innerHTML = '';
+    pane.appendChild(el('button', 'background:#e2e8f0;color:#0f172a;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:12px;', {
       textContent: '← Retour aux groupes',
-      onclick: () => { if (typeof loadGroups === 'function') loadGroups(); }
+      onclick: () => window.loadGroups()
     }));
 
     const head = el('div', 'background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.08);margin-bottom:14px;');
-    head.appendChild(el('div', 'height:160px;background:' + (g.coverImage ? 'url("' + g.coverImage + '") center/cover' : 'linear-gradient(135deg,#15803d,#0f172a)') + ';'));
+    head.appendChild(el('div', 'height:150px;background:' + (g.coverImage ? 'url("' + g.coverImage + '") center/cover' : 'linear-gradient(135deg,#15803d,#0f172a)') + ';'));
     const info = el('div', 'padding:16px 20px;');
     info.append(
-      el('div', 'font-size:21px;font-weight:900;color:#0f172a;', { textContent: g.name }),
-      el('div', 'font-size:13px;color:#475569;margin-top:4px;', { textContent: (g.privacy === 'PRIVATE' ? '🔒 Groupe Privé' : '🌍 Groupe Public') + ' • ' + (g.country || 'AES') + ' • ' + (g.members ? g.members.length : 1) + ' membre(s)' }),
-      el('div', 'font-size:14px;color:#1e293b;margin-top:8px;', { textContent: g.description || 'Bienvenue sur ce groupe SAHELNET.' })
+      el('div', 'font-size:20px;font-weight:900;color:#0f172a;', { textContent: g.name }),
+      el('div', 'font-size:13px;color:#475569;margin-top:4px;', { textContent: (g.privacy === 'PRIVATE' ? '🔒 Privé' : '🌍 Public') + ' • ' + (g.country || 'AES') + ' • ' + (g.members ? g.members.length : 1) + ' membre(s)' }),
+      el('div', 'font-size:14px;color:#1e293b;margin-top:8px;', { textContent: g.description || 'Bienvenue dans ce groupe SAHELNET.' })
     );
 
-    const tabs = el('div', 'display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;');
-    if (!myM) {
-      tabs.appendChild(el('button', 'background:#1877f2;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;', {
-        textContent: '+ Rejoindre',
-        onclick: async () => { await api('/api/groups/' + g.id + '/join', { method: 'POST' }); window.openFbGroupDetail(g.id); }
-      }));
-    } else if (g.creatorId !== meId) {
-      tabs.appendChild(el('button', 'background:#fee2e2;color:#b91c1c;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;', {
-        textContent: 'Quitter',
-        onclick: async () => { await api('/api/groups/' + g.id + '/leave', { method: 'POST' }); window.openFbGroupDetail(g.id); }
-      }));
-    }
-
+    const tabs = el('div', 'display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;');
     const bFeed = el('button', 'background:#dcfce7;color:#15803d;border:none;padding:8px 12px;border-radius:8px;font-weight:800;cursor:pointer;', { textContent: '💬 Discussion (' + (g.posts ? g.posts.length : 0) + ')' });
     const bMem = el('button', 'background:#f1f5f9;color:#334155;border:none;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer;', { textContent: '👥 Membres (' + (g.members ? g.members.length : 0) + ')' });
     const bSet = isAdmin ? el('button', 'background:#f1f5f9;color:#334155;border:none;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer;', { textContent: '⚙️ Paramètres' }) : null;
-    tabs.append(bFeed, bMem);
-    if (bSet) tabs.appendChild(bSet);
-    info.appendChild(tabs);
-    head.appendChild(info);
-    view.appendChild(head);
+    tabs.append(bFeed, bMem); if (bSet) tabs.appendChild(bSet);
+    info.appendChild(tabs); head.appendChild(info); pane.appendChild(head);
 
-    const body = el('div', '');
-    view.appendChild(body);
+    const body = el('div', ''); pane.appendChild(body);
     function renderSub(mode) {
       [bFeed, bMem, bSet].forEach(b => { if (b) { b.style.background = '#f1f5f9'; b.style.color = '#334155'; } });
       body.innerHTML = '';
@@ -117,12 +148,11 @@
               const fd = new FormData();
               fd.append('content', txt.value.trim()); fd.append('groupId', String(g.id)); fd.append('country', g.country || 'AES');
               if (fIn.files[0]) fd.append('media', fIn.files[0]);
-              const res = await fetch('/api/posts', { method: 'POST', headers: { Authorization: 'Bearer ' + localStorage.getItem('sahelnet_token') }, body: fd });
+              const res = await safeApi('/api/posts', { method: 'POST', body: fd });
               if (res.ok) window.openFbGroupDetail(g.id);
             }
           });
-          box.append(txt, fIn, btn, el('div', 'clear:both;'));
-          body.appendChild(box);
+          box.append(txt, fIn, btn, el('div', 'clear:both;')); body.appendChild(box);
         }
         (g.posts || []).forEach(p => {
           const pc = el('div', 'background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;');
@@ -144,11 +174,11 @@
             const act = el('div', 'display:flex;gap:6px;');
             act.appendChild(el('button', 'background:#e0f2fe;color:#0369a1;border:none;padding:4px 8px;border-radius:6px;font-size:12px;cursor:pointer;', {
               textContent: m.role === 'ADMIN' ? 'Rétrograder' : 'Admin',
-              onclick: async () => { await api('/api/groups/' + g.id + '/members/' + m.userId + '/role', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: m.role === 'ADMIN' ? 'MEMBER' : 'ADMIN' }) }); window.openFbGroupDetail(g.id); }
+              onclick: async () => { await safeApi('/api/groups/' + g.id + '/members/' + m.userId + '/role', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: m.role === 'ADMIN' ? 'MEMBER' : 'ADMIN' }) }); window.openFbGroupDetail(g.id); }
             }));
             act.appendChild(el('button', 'background:#fee2e2;color:#b91c1c;border:none;padding:4px 8px;border-radius:6px;font-size:12px;cursor:pointer;', {
               textContent: 'Retirer',
-              onclick: async () => { await api('/api/groups/' + g.id + '/members/' + m.userId + '/role', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ remove: true }) }); window.openFbGroupDetail(g.id); }
+              onclick: async () => { await safeApi('/api/groups/' + g.id + '/members/' + m.userId + '/role', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ remove: true }) }); window.openFbGroupDetail(g.id); }
             }));
             r.appendChild(act);
           }
@@ -167,7 +197,7 @@
           el('button', 'background:#1877f2;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:800;cursor:pointer;', {
             textContent: 'Enregistrer',
             onclick: async () => {
-              const res = await api('/api/groups/' + g.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nIn.value, description: dIn.value, privacy: pSel.value, coverImage: cIn.value }) });
+              const res = await safeApi('/api/groups/' + g.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nIn.value, description: dIn.value, privacy: pSel.value, coverImage: cIn.value }) });
               if (res.ok) { alert('✅ Paramètres enregistrés !'); window.openFbGroupDetail(g.id); }
             }
           })
@@ -175,7 +205,7 @@
         if (g.creatorId === meId) {
           sc.appendChild(el('button', 'background:#fee2e2;color:#b91c1c;border:none;padding:9px;border-radius:8px;font-weight:700;cursor:pointer;', {
             textContent: '🗑️ Supprimer le groupe',
-            onclick: async () => { if (confirm('Supprimer ce groupe ?')) { await api('/api/groups/' + g.id, { method: 'DELETE' }); if (typeof loadGroups === 'function') loadGroups(); } }
+            onclick: async () => { if (confirm('Supprimer ce groupe ?')) { await safeApi('/api/groups/' + g.id, { method: 'DELETE' }); window.loadGroups(); } }
           }));
         }
         body.appendChild(sc);
@@ -186,47 +216,69 @@
     if (bSet) bSet.onclick = () => renderSub('settings');
     renderSub('feed');
   };
+  window.openSupportModal = async function() {
+    let m = document.getElementById('sahelSupportModal'); if (m) m.remove();
+    m = el('div', 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.72);z-index:999999;display:flex;align-items:center;justify-content:center;padding:14px;', { id: 'sahelSupportModal' });
+    const box = el('div', 'background:#fff;border-radius:16px;max-width:500px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.35);');
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;font-size:17px;">🎧 Service Support & Réclamations</h3><button onclick="document.getElementById('sahelSupportModal').remove()" style="border:none;background:#f1f5f9;border-radius:50%;width:30px;height:30px;cursor:pointer;font-weight:900;">✕</button></div>
+      <select id="supCat" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;"><option value="PAIEMENT_SPONSOR">💰 Paiement effectué mais publication non sponsorisée</option><option value="WALLET">🏦 Problème Portefeuille / Retrait FCFA</option><option value="BUG">🛠️ Bug technique ou sécurité</option></select>
+      <input id="supSmsRef" placeholder="ID de transaction SMS (ex: PP261216.1945.A12345)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;" />
+      <input id="supAmount" type="number" placeholder="Montant payé en FCFA (ex: 500)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;" />
+      <textarea id="supMsg" placeholder="Décrivez votre problème..." style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;min-height:70px;margin-bottom:8px;"></textarea>
+      <button id="supSendBtn" style="width:100%;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:800;cursor:pointer;">Envoyer au Support SAHELNET</button>
+      <div id="supList" style="margin-top:12px;font-size:13px;"></div>`;
+    m.appendChild(box); document.body.appendChild(m);
+    document.getElementById('supSendBtn').onclick = async () => {
+      const res = await safeApi('/api/support/tickets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ category: document.getElementById('supCat').value, subject: document.getElementById('supCat').selectedOptions[0].text, smsRef: document.getElementById('supSmsRef').value, amountFcfa: document.getElementById('supAmount').value, message: document.getElementById('supMsg').value }) });
+      const d = await res.json(); if (!res.ok) return alert(d.error || 'Erreur');
+      alert('✅ Réclamation (' + d.ticket.id + ') envoyée au Support !'); window.openSupportModal();
+    };
+    const tr = await safeApi('/api/support/tickets');
+    if (tr.ok) {
+      const td = await tr.json();
+      document.getElementById('supList').innerHTML = td.tickets.map(t => `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-top:6px;"><b>${t.id}</b> (${t.status}) : ${t.message} ${td.isAdmin && t.status !== 'RESOLU' ? `<button onclick="fetch('/api/support/tickets/${t.id}/resolve',{method:'POST',headers:{Authorization:'Bearer '+localStorage.getItem('sahelnet_token')}}).then(()=>openSupportModal())" style="background:#16a34a;color:#fff;border:none;padding:3px 8px;border-radius:5px;font-size:11px;cursor:pointer;margin-left:6px;">Résoudre</button>` : ''}</div>`).join('');
+    }
+  };
+
+  window.openReferralIdeasModal = async function() {
+    let m = document.getElementById('sahelRefModal'); if (m) m.remove();
+    const r = await safeApi('/api/referrals/me');
+    const data = r.ok ? await r.json() : { code: 'SAHEL-1', earningsFcfa: 0 };
+    const link = window.location.origin + '/?ref=' + data.code;
+    m = el('div', 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.72);z-index:999999;display:flex;align-items:center;justify-content:center;padding:14px;', { id: 'sahelRefModal' });
+    const box = el('div', 'background:#fff;border-radius:16px;max-width:500px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.35);');
+    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;font-size:17px;">🎁 Parrainage FCFA & Idées SAHELNET</h3><button onclick="document.getElementById('sahelRefModal').remove()" style="border:none;background:#f1f5f9;border-radius:50%;width:30px;height:30px;cursor:pointer;font-weight:900;">✕</button></div>
+      <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px;margin-bottom:12px;"><b style="color:#15803d;">💰 +250 FCFA par ami invité !</b><div style="font-size:12px;margin-top:4px;">Solde : <b>${data.earningsFcfa} FCFA</b> • Code : <b>${data.code}</b></div><input readonly value="${link}" style="width:100%;padding:7px;border:1px solid #bbf7d0;border-radius:6px;margin-top:6px;font-size:12px;" /><button onclick="navigator.clipboard&&navigator.clipboard.writeText('${link}');alert('✅ Lien copié !')" style="margin-top:6px;width:100%;background:#16a34a;color:#fff;border:none;padding:8px;border-radius:8px;font-weight:700;cursor:pointer;">📋 Copier mon lien d'invitation</button></div>
+      <div style="display:flex;gap:6px;margin-bottom:12px;"><input id="refCodeIn" placeholder="Entrer un code parrain (ex: SAHEL-1)" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:8px;" /><button id="refClaimBtn" style="background:#1877f2;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer;">Valider</button></div>
+      <textarea id="ideaDescIn" placeholder="💡 Proposer une idée pour améliorer SAHELNET..." style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;min-height:60px;margin-bottom:6px;"></textarea>
+      <button id="ideaSendBtn" style="width:100%;background:#0f172a;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:700;cursor:pointer;">Envoyer ma recommandation</button>`;
+    m.appendChild(box); document.body.appendChild(m);
+    document.getElementById('refClaimBtn').onclick = async () => {
+      const res = await safeApi('/api/referrals/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: document.getElementById('refCodeIn').value }) });
+      const d = await res.json(); alert(d.message || d.error); if (res.ok) window.openReferralIdeasModal();
+    };
+    document.getElementById('ideaSendBtn').onclick = async () => {
+      const res = await safeApi('/api/ideas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description: document.getElementById('ideaDescIn').value }) });
+      if (!res.ok) return alert('Erreur'); alert('🙏 Merci ! Suggestion envoyée à SAHELNET.'); document.getElementById('ideaDescIn').value = '';
+    };
+  };
+
   function injectAllUi() {
     unlockComposer();
     if (!document.getElementById('navSupportBtn')) {
-      const candidates = Array.from(document.querySelectorAll('.menu-item, .nav-item, div, a, button'));
-      const ecoItem = candidates.find(x => x.offsetParent !== null && x.children.length <= 3 && x.textContent && x.textContent.includes('Mode Éco Data') && x.textContent.length < 60);
+      const ecoItem = Array.from(document.querySelectorAll('.menu-item, .nav-item, div, a, button')).find(x => x.offsetParent !== null && x.children.length <= 3 && x.textContent && x.textContent.includes('Mode Éco Data') && x.textContent.length < 60);
       if (ecoItem && ecoItem.parentElement) {
-        const menuParent = ecoItem.parentElement;
-        const supBtn = el('div', 'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;color:#0f172a;margin-top:4px;', {
-          id: 'navSupportBtn',
-          textContent: '🎧 Support & Réclamations',
-          onclick: () => window.openSupportModal()
-        });
-        const refBtn = el('div', 'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;color:#15803d;', {
-          id: 'navReferralBtn',
-          textContent: '🎁 Parrainage FCFA & Idées',
-          onclick: () => window.openReferralIdeasModal()
-        });
-        menuParent.insertBefore(supBtn, ecoItem.nextSibling);
-        menuParent.insertBefore(refBtn, supBtn.nextSibling);
+        const p = ecoItem.parentElement;
+        const sup = el('div', 'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;color:#0f172a;margin-top:4px;position:relative;z-index:20;', { id: 'navSupportBtn', textContent: '🎧 Support & Réclamations' });
+        sup.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); window.openSupportModal(); });
+        const ref = el('div', 'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;color:#15803d;position:relative;z-index:20;', { id: 'navReferralBtn', textContent: '🎁 Parrainage FCFA & Idées' });
+        ref.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); window.openReferralIdeasModal(); });
+        p.insertBefore(sup, ecoItem.nextSibling);
+        p.insertBefore(ref, sup.nextSibling);
       }
     }
-    const view = document.getElementById('view-groups');
-    if (view) {
-      view.querySelectorAll('button').forEach(btn => {
-        const txt = (btn.textContent || '').trim();
-        if ((txt.includes('Membre') || txt.includes('Rejoindre')) && !btn.dataset.fbOpenAdded) {
-          btn.dataset.fbOpenAdded = '1';
-          const openB = el('button', 'background:#1877f2;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;', {
-            textContent: 'Ouvrir',
-            onclick: async (e) => {
-              e.stopPropagation();
-              const row = btn.closest('div[style*="flex"], div[style*="border"]') || btn.parentElement.parentElement;
-              const list = await (await api('/api/groups')).json();
-              const found = list.find(g => row && row.textContent.includes(g.name));
-              if (found) window.openFbGroupDetail(found.id);
-            }
-          });
-          btn.parentElement.insertBefore(openB, btn);
-        }
-      });
-    }
+    const gBox = document.getElementById('groupsContainer');
+    if (gBox && gBox.textContent.includes('Chargement des groupes')) window.loadGroups();
   }
 
   injectAllUi();
