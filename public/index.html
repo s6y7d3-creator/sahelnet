@@ -1063,17 +1063,21 @@ async function loadPosts() {
     async function createVitrine() {
       const name = document.getElementById('vitName').value.trim();
       if (!name) { alert('Entrez le nom de votre vitrine !'); return; }
-      const fd = new FormData();
-      fd.append('name', name);
-      fd.append('category', document.getElementById('vitCategory').value);
-      fd.append('city', document.getElementById('vitCity').value);
-      fd.append('whatsapp', document.getElementById('vitWhatsapp').value);
       const covFile = document.getElementById('vitCoverFile')?.files?.[0];
-      if (covFile) fd.append('coverImage', covFile);
-      const res = await api('/api/vitrines', { method: 'POST', body: fd });
+      const payload = {
+        name: name,
+        category: document.getElementById('vitCategory').value.trim() || 'Commerce',
+        city: document.getElementById('vitCity').value.trim() || 'Bobo-Dioulasso',
+        whatsapp: document.getElementById('vitWhatsapp').value.trim()
+      };
+      const res = await api('/api/vitrines', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
       if (res.ok) {
         const created = await res.json();
-        if (covFile && created && created.id && !created.coverImage) {
+        if (covFile && created && created.id) {
           await uploadVitrineCover(created.id, covFile);
         } else {
           await loadVitrines();
