@@ -713,14 +713,14 @@ async function loadPosts() {
             ${mediaHtml}
             <div class="post-stats">
               <span>👍❤️ ${p.likes?.length || 0} réactions</span>
-              <span>${p.comments?.length || 0} commentaires</span>
+              <span id="commentCount-${p.id}" style="cursor:pointer;font-weight:700;color:#1877f2;" onclick="openPostComments(${p.id})">${p.comments?.length || 0} commentaires</span>
             </div>
             
             <div class="post-buttons" style="position:relative;">
               <button class="post-btn" onclick="likePost(${p.id})">👍 J'aime</button>
               <button class="post-btn" onclick="reactPost(${p.id}, '❤️')">❤️ Adore</button>
               <button class="post-btn" onclick="reactPost(${p.id}, '🤝')">🤝 Solidaire</button>
-              <button class="post-btn" onclick="commentPost(${p.id})">💬 Commenter</button>
+              <button class="post-btn" onclick="openPostComments(${p.id})">💬 Commenter</button>
               <button class="post-btn" onclick="sharePost(${p.id})">↗️ Partager</button>
               ${isMine ? `<button class="post-btn" style="color:#dc2626;" onclick="deletePost(${p.id})">🗑️ Supprimer</button>` : ''}
             </div>
@@ -729,6 +729,20 @@ async function loadPosts() {
     }
 
     
+    async function openPostComments(postId) {
+      try {
+        const r = await api('/api/posts');
+        const list = r.ok ? await r.json() : [];
+        const post = Array.isArray(list) ? list.find(x => x.id === postId) : null;
+        const comments = (post && Array.isArray(post.comments)) ? post.comments : [];
+        if (typeof window.openFbCommentsSheet === 'function') {
+          window.openFbCommentsSheet(postId, comments, (n) => {
+            const sp = document.getElementById('commentCount-' + postId);
+            if (sp) sp.textContent = n + ' commentaires';
+          });
+        }
+      } catch (e) {}
+    }
     async function reactPost(id, emoji) {
       await api('/api/posts/' + id + '/comment', {
         method: 'POST',
