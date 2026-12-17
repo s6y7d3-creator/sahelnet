@@ -188,13 +188,12 @@
   };
   function injectAllUi() {
     unlockComposer();
-    // 1. Injecter Support & Parrainage juste sous "Mode Eco Data" dans le menu gauche
     if (!document.getElementById('navSupportBtn')) {
-      const allItems = Array.from(document.querySelectorAll('div, a, button, li'));
-      const ecoItem = allItems.find(x => x.children.length <= 2 && x.textContent && x.textContent.includes('Mode Éco Data'));
+      const candidates = Array.from(document.querySelectorAll('.menu-item, .nav-item, aside div, nav div, div'));
+      const ecoItem = candidates.find(x => x.offsetParent !== null && x.textContent && x.textContent.trim().startsWith('Mode Éco Data') && x.textContent.length < 45);
       if (ecoItem && ecoItem.parentElement) {
         const menuParent = ecoItem.parentElement;
-        const supBtn = el('div', 'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;color:#0f172a;', {
+        const supBtn = el('div', 'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;color:#0f172a;margin-top:4px;', {
           id: 'navSupportBtn',
           textContent: '🎧 Support & Réclamations',
           onclick: () => window.openSupportModal()
@@ -208,18 +207,17 @@
         menuParent.insertBefore(refBtn, supBtn.nextSibling);
       }
     }
-    // 2. Rendre chaque groupe ouvrable avec son bouton "Ouvrir le groupe"
     const view = document.getElementById('view-groups');
     if (view) {
       view.querySelectorAll('button').forEach(btn => {
         const txt = (btn.textContent || '').trim();
         if ((txt.includes('Membre') || txt.includes('Rejoindre')) && !btn.dataset.fbOpenAdded) {
           btn.dataset.fbOpenAdded = '1';
-          const openB = el('button', 'background:#1877f2;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-left:8px;', {
+          const openB = el('button', 'background:#1877f2;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-right:6px;', {
             textContent: 'Ouvrir',
             onclick: async (e) => {
               e.stopPropagation();
-              const row = btn.closest('div[style*="flex"], div[style*="border"], .card > div') || btn.parentElement.parentElement;
+              const row = btn.closest('div[style*="flex"], div[style*="border"]') || btn.parentElement.parentElement;
               const list = await (await api('/api/groups')).json();
               const found = list.find(g => row && row.textContent.includes(g.name));
               if (found) window.openFbGroupDetail(found.id);
@@ -231,10 +229,8 @@
     }
   }
 
+  injectAllUi();
+  refreshRealOnlineContacts();
   setInterval(injectAllUi, 800);
-  document.addEventListener('DOMContentLoaded', () => {
-    injectAllUi();
-    refreshRealOnlineContacts();
-    setInterval(refreshRealOnlineContacts, 30000);
-  });
+  setInterval(refreshRealOnlineContacts, 30000);
 })();
