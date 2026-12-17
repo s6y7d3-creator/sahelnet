@@ -447,4 +447,64 @@
     }
   }
   setInterval(setupMobileBarAndPages, 900);
+
+  const FB_BG_THEMES = [
+    { id: '', label: 'Normal', css: '' },
+    { id: 'linear-gradient(135deg,#15803d,#064e3b)', label: 'Vert Sahel', css: 'background:linear-gradient(135deg,#15803d,#064e3b);color:#fff;' },
+    { id: 'linear-gradient(135deg,#1d4ed8,#1e3a8a)', label: 'Bleu Royal', css: 'background:linear-gradient(135deg,#1d4ed8,#1e3a8a);color:#fff;' },
+    { id: 'linear-gradient(135deg,#dc2626,#eab308)', label: 'AES Or', css: 'background:linear-gradient(135deg,#dc2626,#eab308);color:#fff;' },
+    { id: 'linear-gradient(135deg,#7c3aed,#db2777)', label: 'Violet', css: 'background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;' },
+    { id: 'linear-gradient(135deg,#0f172a,#334155)', label: 'Nuit', css: 'background:linear-gradient(135deg,#0f172a,#334155);color:#fff;' }
+  ];
+  window.selectedPostBg = '';
+
+  function setupFbColoredBackgrounds() {
+    const inp = document.getElementById('postContent');
+    if (inp && !document.getElementById('fbBgPicker')) {
+      const bar = el('div', 'display:flex;align-items:center;gap:6px;margin:8px 0;flex-wrap:wrap;', { id: 'fbBgPicker' });
+      bar.appendChild(el('span', 'font-size:12px;font-weight:700;color:#475569;', { textContent: '🎨 Fond :' }));
+      FB_BG_THEMES.forEach(t => {
+        const dot = el('button', 'width:24px;height:24px;border-radius:6px;border:2px solid #cbd5e1;cursor:pointer;' + (t.css || 'background:#fff;'), {
+          type: 'button',
+          title: t.label,
+          onclick: () => {
+            window.selectedPostBg = t.id;
+            if (t.id) {
+              inp.style.cssText += ';min-height:130px;text-align:center;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;border-radius:12px;' + t.css;
+            } else {
+              inp.style.background = ''; inp.style.color = ''; inp.style.minHeight = ''; inp.style.textAlign = ''; inp.style.fontSize = ''; inp.style.fontWeight = '';
+            }
+          }
+        });
+        bar.appendChild(dot);
+      });
+      inp.parentElement.insertBefore(bar, inp.nextSibling);
+
+      // Intercepter fetch('/api/posts') pour joindre le marqueur de fond si choisi
+      const origFetch = window.fetch;
+      window.fetch = function(url, opts) {
+        if (typeof url === 'string' && url === '/api/posts' && opts && opts.method === 'POST' && opts.body instanceof FormData && window.selectedPostBg) {
+          const c = opts.body.get('content') || '';
+          if (c && !c.startsWith('[BG:')) {
+            opts.body.set('content', '[BG:' + window.selectedPostBg + ']' + c);
+          }
+          window.selectedPostBg = '';
+          inp.style.background = ''; inp.style.color = ''; inp.style.minHeight = ''; inp.style.textAlign = ''; inp.style.fontSize = ''; inp.style.fontWeight = '';
+        }
+        return origFetch.apply(this, arguments);
+      };
+    }
+
+    // Transformer les posts marques [BG:...] en belles cartes colorees facon Facebook
+    document.querySelectorAll('.post-content, .post-text, p, div').forEach(node => {
+      if (node.children.length === 0 && node.textContent && node.textContent.startsWith('[BG:')) {
+        const m = node.textContent.match(/^\[BG:([^\]]+)\]([\s\S]*)$/);
+        if (m) {
+          node.textContent = m[2];
+          node.style.cssText = 'background:' + m[1] + ';color:#fff;min-height:190px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;font-weight:900;padding:24px;border-radius:12px;margin:10px 0;line-height:1.35;white-space:pre-wrap;';
+        }
+      }
+    });
+  }
+  setInterval(setupFbColoredBackgrounds, 700);
 })();
