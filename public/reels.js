@@ -6,6 +6,67 @@
     return fetch(url, opts);
   }
 
+  window.openFbCommentsSheet = async function(postId, initialComments, onCountChange) {
+    let sheet = document.getElementById('fbCommentsSheet');
+    if (sheet) sheet.remove();
+    sheet = el('div', 'position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:100005;display:flex;align-items:flex-end;justify-content:center;', { id: 'fbCommentsSheet' });
+    const box = el('div', 'width:100%;max-width:480px;height:68vh;background:#fff;color:#0f172a;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 30px rgba(0,0,0,0.4);');
+    const hdr = el('div', 'padding:12px 16px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;');
+    const titleSpan = el('span', '', { textContent: '💬 Commentaires' });
+    const closeBtn = el('button', 'background:#e2e8f0;border:none;width:30px;height:30px;border-radius:50%;font-weight:900;cursor:pointer;', { textContent: '✕', onclick: () => sheet.remove() });
+    hdr.append(titleSpan, closeBtn);
+
+    const listDiv = el('div', 'flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;');
+    const form = el('div', 'padding:10px 12px;border-top:1px solid #e2e8f0;display:flex;gap:8px;background:#f8fafc;');
+    const inp = el('input', 'flex:1;padding:10px 14px;border-radius:99px;border:1px solid #cbd5e1;font-size:14px;', { placeholder: 'Écrire un commentaire...' });
+    const send = el('button', 'background:#1877f2;color:#fff;border:none;padding:10px 16px;border-radius:99px;font-weight:800;cursor:pointer;', { textContent: 'Envoyer' });
+
+    function renderList(comments) {
+      titleSpan.textContent = '💬 Commentaires (' + comments.length + ')';
+      if (typeof onCountChange === 'function') onCountChange(comments.length);
+      listDiv.innerHTML = '';
+      if (!comments.length) {
+        listDiv.innerHTML = '<div style="text-align:center;color:#64748b;padding:30px 10px;font-size:14px;">Aucun commentaire pour le moment. Soyez le premier à réagir !</div>';
+        return;
+      }
+      comments.forEach(c => {
+        const row = el('div', 'background:#f1f5f9;padding:10px 12px;border-radius:12px;');
+        const who = (c.user && c.user.name) ? c.user.name : 'Membre SAHELNET';
+        const dt = c.createdAt ? new Date(c.createdAt).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+        row.innerHTML = '<div style="font-weight:800;font-size:13px;color:#0f172a;">' + who + ' <span style="font-weight:400;color:#64748b;font-size:11px;">' + dt + '</span></div><div style="font-size:14px;margin-top:3px;color:#1e293b;">' + (c.content || '') + '</div>';
+        listDiv.appendChild(row);
+      });
+      listDiv.scrollTop = listDiv.scrollHeight;
+    }
+
+    let currentList = Array.isArray(initialComments) ? initialComments.slice() : [];
+    renderList(currentList);
+
+    send.onclick = async () => {
+      const txt = inp.value.trim();
+      if (!txt) return;
+      send.disabled = true;
+      const r = await authFetch('/api/posts/' + postId + '/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: txt })
+      });
+      send.disabled = false;
+      if (r.ok) {
+        const created = await r.json();
+        currentList.push(created && created.content ? created : { content: txt, user: { name: 'Moi' }, createdAt: new Date().toISOString() });
+        inp.value = '';
+        renderList(currentList);
+      }
+    };
+    inp.onkeydown = (e) => { if (e.key === 'Enter') send.click(); };
+    sheet.onclick = (e) => { if (e.target === sheet) sheet.remove(); };
+
+    form.append(inp, send);
+    box.append(hdr, listDiv, form);
+    sheet.appendChild(box);
+    document.body.appendChild(sheet);
+  };
   window.openReelsMode = async function() {
     let m = document.getElementById('reelsOverlay');
     if (m) m.remove();
@@ -50,12 +111,10 @@
             if (lr.ok) { const d = await lr.json(); likes = d.likesCount ?? (likes + 1); bLike.innerHTML = '👍<br><span style="font-size:11px;font-weight:800;">' + likes + '</span>'; bLike.style.background = '#1877f2'; }
           }
         });
+        let cCount = Array.isArray(v.comments) ? v.comments.length : 0;
         const bCom = el('button', 'background:rgba(15,23,42,0.8);color:#fff;border:none;width:50px;height:50px;border-radius:50%;font-size:18px;cursor:pointer;', {
-          innerHTML: '💬<br><span style="font-size:10px;font-weight:700;">Avis</span>',
-          onclick: async () => {
-            const t = prompt('Votre commentaire sur ce Reel :');
-            if (t && t.trim()) { await authFetch('/api/posts/' + v.id + '/comments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: t.trim() }) }); alert('✅ Commentaire publié !'); }
-          }
+          innerHTML: '💬<br><span style="font-size:11px;font-weight:800;">' + cCount + '</span>',
+          onclick: () => window.openFbCommentsSheet(v.id, v.comments || [], (n) => { cCount = n; bCom.innerHTML = '💬<br><span style="font-size:11px;font-weight:800;">' + cCount + '</span>'; })
         });
         const bShare = el('button', 'background:rgba(15,23,42,0.8);color:#fff;border:none;width:50px;height:50px;border-radius:50%;font-size:18px;cursor:pointer;', {
           innerHTML: '↗️<br><span style="font-size:10px;font-weight:700;">Partager</span>',
