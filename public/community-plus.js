@@ -116,7 +116,27 @@
     }));
 
     const head = el('div', 'background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.08);margin-bottom:14px;');
-    head.appendChild(el('div', 'height:150px;background:' + (g.coverImage ? 'url("' + g.coverImage + '") center/cover' : 'linear-gradient(135deg,#15803d,#0f172a)') + ';'));
+    const covBanner = el('div', 'position:relative;height:185px;background:' + (g.coverImage ? 'url("' + g.coverImage + '") center/cover' : 'linear-gradient(135deg,#15803d,#0f172a)') + ';');
+    if (isAdmin) {
+      const covLbl = el('label', 'position:absolute;bottom:10px;right:12px;background:#fff;color:#0f172a;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.35);', { textContent: '📷 Photo de couverture' });
+      const covInp = el('input', 'display:none;', { type: 'file', accept: 'image/*' });
+      covInp.onchange = async () => {
+        if (!covInp.files[0]) return;
+        covLbl.textContent = '⏳ Envoi...';
+        const fd = new FormData(); fd.append('media', covInp.files[0]); fd.append('content', 'Couverture groupe');
+        const up = await safeApi('/api/posts', { method: 'POST', body: fd });
+        if (up.ok) {
+          const p = await up.json();
+          let uList = Array.isArray(p.mediaUrls) ? p.mediaUrls : JSON.parse(p.mediaUrls || '[]');
+          if (uList[0]) {
+            await safeApi('/api/groups/' + g.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ coverImage: uList[0] }) });
+            window.openFbGroupDetail(g.id);
+          }
+        }
+      };
+      covLbl.appendChild(covInp); covBanner.appendChild(covLbl);
+    }
+    head.appendChild(covBanner);
     const info = el('div', 'padding:16px 20px;');
     info.append(
       el('div', 'font-size:20px;font-weight:900;color:#0f172a;', { textContent: g.name }),
@@ -138,25 +158,45 @@
       if (mode === 'feed') {
         bFeed.style.background = '#dcfce7'; bFeed.style.color = '#15803d';
         if (myM) {
+          let selBg = '';
           const box = el('div', 'background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;');
-          const txt = el('textarea', 'width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;min-height:60px;', { placeholder: 'Publier dans ' + g.name + '...' });
-          const fIn = el('input', 'margin-top:8px;font-size:12px;', { type: 'file', accept: 'image/*,video/*' });
-          const btn = el('button', 'background:#16a34a;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:800;cursor:pointer;margin-top:8px;float:right;', {
+          const txt = el('textarea', 'width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;min-height:65px;', { placeholder: 'Publier dans ' + g.name + '...' });
+          const bgBar = el('div', 'display:flex;align-items:center;gap:6px;margin:8px 0;flex-wrap:wrap;');
+          bgBar.appendChild(el('span', 'font-size:12px;font-weight:700;color:#475569;', { textContent: '🎨 Fond :' }));
+          ['', 'linear-gradient(135deg,#15803d,#064e3b)', 'linear-gradient(135deg,#1d4ed8,#1e3a8a)', 'linear-gradient(135deg,#dc2626,#eab308)', 'linear-gradient(135deg,#7c3aed,#db2777)', 'linear-gradient(135deg,#0f172a,#334155)'].forEach(bg => {
+            const sw = el('button', 'width:24px;height:24px;border-radius:6px;border:2px solid #cbd5e1;cursor:pointer;background:' + (bg || '#fff') + ';', { type: 'button' });
+            sw.onclick = () => {
+              selBg = bg;
+              if (bg) { txt.style.background = bg; txt.style.color = '#fff'; txt.style.minHeight = '115px'; txt.style.textAlign = 'center'; txt.style.fontSize = '18px'; txt.style.fontWeight = '800'; }
+              else { txt.style.background = ''; txt.style.color = ''; txt.style.minHeight = '65px'; txt.style.textAlign = ''; txt.style.fontSize = ''; txt.style.fontWeight = ''; }
+            };
+            bgBar.appendChild(sw);
+          });
+          const fIn = el('input', 'margin-top:6px;font-size:12px;', { type: 'file', accept: 'image/*,video/*' });
+          const btn = el('button', 'background:#16a34a;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:800;cursor:pointer;margin-top:6px;float:right;', {
             textContent: 'Publier',
             onclick: async () => {
               if (!txt.value.trim() && !fIn.files[0]) return;
               const fd = new FormData();
-              fd.append('content', txt.value.trim()); fd.append('groupId', String(g.id)); fd.append('country', g.country || 'AES');
+              const finalTxt = (selBg && !fIn.files[0]) ? ('[BG:' + selBg + ']' + txt.value.trim()) : txt.value.trim();
+              fd.append('content', finalTxt); fd.append('groupId', String(g.id)); fd.append('country', g.country || 'AES');
               if (fIn.files[0]) fd.append('media', fIn.files[0]);
               const res = await safeApi('/api/posts', { method: 'POST', body: fd });
               if (res.ok) window.openFbGroupDetail(g.id);
             }
           });
-          box.append(txt, fIn, btn, el('div', 'clear:both;')); body.appendChild(box);
+          box.append(txt, bgBar, fIn, btn, el('div', 'clear:both;')); body.appendChild(box);
         }
         (g.posts || []).forEach(p => {
           const pc = el('div', 'background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;');
-          pc.append(el('div', 'font-weight:800;font-size:14px;', { textContent: (p.author ? p.author.name : 'Membre') + ' • ' + new Date(p.createdAt).toLocaleDateString() }), el('div', 'margin:8px 0;white-space:pre-wrap;', { textContent: p.content || '' }));
+          pc.appendChild(el('div', 'font-weight:800;font-size:14px;', { textContent: (p.author ? p.author.name : 'Membre') + ' • ' + new Date(p.createdAt).toLocaleDateString() }));
+          const rawC = p.content || '';
+          const bgM = rawC.match(/^\[BG:([^\]]+)\]([\s\S]*)$/);
+          if (bgM) {
+            pc.appendChild(el('div', 'margin:10px 0;padding:28px 16px;border-radius:12px;background:' + bgM[1] + ';color:#fff;font-size:20px;font-weight:900;text-align:center;min-height:130px;display:flex;align-items:center;justify-content:center;white-space:pre-wrap;', { textContent: bgM[2] }));
+          } else {
+            pc.appendChild(el('div', 'margin:8px 0;white-space:pre-wrap;', { textContent: rawC }));
+          }
           let urls = []; try { urls = JSON.parse(p.mediaUrls || '[]'); } catch (e) {}
           urls.forEach(u => {
             if (u.includes('/video/') || /\.(mp4|webm|mov)$/i.test(u)) pc.appendChild(el('video', 'width:100%;max-height:360px;border-radius:8px;background:#000;', { controls: true, src: u }));
