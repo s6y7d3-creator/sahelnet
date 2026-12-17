@@ -889,18 +889,113 @@ async function loadPosts() {
       const res = await api('/api/vitrines');
       if (!res.ok) return;
       const list = await res.json();
-      const html = list.map(v => `<div class="card" style="padding:14px;display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <strong>🏪 ${v.name}</strong> <span style="font-size:12px;color:var(--primary);">(${v.category})</span>
-          <div style="font-size:12px;color:var(--muted);">📍 ${v.city} • ${v.country}</div>
+      window._vitrinesCache = list;
+      const html = list.map(v => `<div class="card" style="overflow:hidden;padding:0;margin-bottom:14px;">
+        <div onclick="openVitrinePage(${v.id})" style="height:145px;background:${v.coverImage ? `url('${v.coverImage}') center/cover` : 'linear-gradient(135deg,#d97706,#78350f)'};cursor:pointer;position:relative;">
+          <span style="position:absolute;top:10px;left:10px;background:rgba(15,23,42,0.75);color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;">🏪 ${v.category || 'Boutique SAHEL-PRO'}</span>
         </div>
-        ${v.whatsapp ? `<a href="https://wa.me/${v.whatsapp.replace(/\D/g,'')}" target="_blank" class="btn-action" style="background:#16a34a;color:#fff;text-decoration:none;font-size:13px;">WhatsApp</a>` : ''}
+        <div style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="cursor:pointer;flex:1;" onclick="openVitrinePage(${v.id})">
+            <strong style="font-size:17px;">${v.name}</strong>
+            <div style="font-size:13px;color:var(--muted);margin-top:3px;">📍 ${v.city} • ${v.country}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn-action" style="background:#1877f2;color:#fff;font-size:13px;border:none;cursor:pointer;" onclick="openVitrinePage(${v.id})">Ouvrir la vitrine</button>
+            ${v.whatsapp ? `<a href="https://wa.me/${v.whatsapp.replace(/\D/g,'')}" target="_blank" class="btn-action" style="background:#16a34a;color:#fff;text-decoration:none;font-size:13px;">WhatsApp</a>` : ''}
+          </div>
+        </div>
       </div>`).join('');
       document.getElementById('vitrinesContainer').innerHTML = html || 'Aucune vitrine créée pour le moment.';
-      document.getElementById('leftVitrinesList').innerHTML = list.slice(0, 4).map(v => `<div class="menu-item" onclick="switchTab('vitrines')"><div class="menu-icon" style="background:#ffedd5;">🏪</div>${v.name}</div>`).join('');
-      document.getElementById('rightVitrinesList').innerHTML = list.slice(0, 3).map(v => `<div style="padding:6px 0;font-size:13px;"><strong>🏪 ${v.name}</strong><div style="color:var(--muted);font-size:11px;">${v.city}</div></div>`).join('');
+      document.getElementById('leftVitrinesList').innerHTML = list.slice(0, 4).map(v => `<div class="menu-item" onclick="switchTab('vitrines');setTimeout(()=>openVitrinePage(${v.id}),200)"><div class="menu-icon" style="background:#ffedd5;">🏪</div>${v.name}</div>`).join('');
+      document.getElementById('rightVitrinesList').innerHTML = list.slice(0, 3).map(v => `<div style="padding:6px 0;font-size:13px;cursor:pointer;" onclick="switchTab('vitrines');setTimeout(()=>openVitrinePage(${v.id}),200)"><strong>🏪 ${v.name}</strong><div style="color:var(--muted);font-size:11px;">${v.city}</div></div>`).join('');
     }
 
+    async function openVitrinePage(vitrineId) {
+      const box = document.getElementById('vitrinesContainer');
+      if (!box) return;
+      const list = window._vitrinesCache || [];
+      const v = list.find(x => x.id === vitrineId);
+      if (!v) return;
+      const isOwner = currentUser && v.ownerId === currentUser.id;
+      const covBg = v.coverImage ? `url("${v.coverImage}") center/cover` : 'linear-gradient(135deg,#d97706,#78350f)';
+
+      box.innerHTML = `
+        <button onclick="loadVitrines()" style="background:#e2e8f0;color:#0f172a;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;margin-bottom:12px;">← Retour aux vitrines</button>
+        <div class="card" style="overflow:hidden;padding:0;margin-bottom:14px;">
+          <div style="position:relative;height:185px;background:${covBg};">
+            ${isOwner ? `<label style="position:absolute;bottom:10px;right:12px;background:#fff;color:#0f172a;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.35);">📷 Photo de couverture<input type="file" accept="image/*" style="display:none;" onchange="uploadVitrineCover(${v.id}, this.files[0])"></label>` : ''}
+          </div>
+          <div style="padding:16px 20px;">
+            <div style="font-size:21px;font-weight:900;">🏪 ${v.name}</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:4px;">${v.category} • 📍 ${v.city}, ${v.country}</div>
+          </div>
+        </div>
+        ${isOwner ? `
+        <div class="card" style="padding:14px;margin-bottom:14px;">
+          <textarea id="vitPostTxt" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:10px;min-height:65px;" placeholder="Publier une offre ou actualité sur ${v.name}..."></textarea>
+          <div style="display:flex;align-items:center;gap:6px;margin:8px 0;flex-wrap:wrap;">
+            <span style="font-size:12px;font-weight:700;color:#475569;">🎨 Fond :</span>
+            ${['', 'linear-gradient(135deg,#15803d,#064e3b)', 'linear-gradient(135deg,#1d4ed8,#1e3a8a)', 'linear-gradient(135deg,#dc2626,#eab308)', 'linear-gradient(135deg,#7c3aed,#db2777)', 'linear-gradient(135deg,#0f172a,#334155)'].map(bg => `<button type="button" onclick="setVitBg('${bg}')" style="width:24px;height:24px;border-radius:6px;border:2px solid #cbd5e1;cursor:pointer;background:${bg || '#fff'};"></button>`).join('')}
+          </div>
+          <input type="file" id="vitPostMedia" accept="image/*,video/*" style="font-size:12px;">
+          <button onclick="publishVitrinePost(${v.id})" style="background:#16a34a;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:800;cursor:pointer;float:right;">Publier</button>
+          <div style="clear:both;"></div>
+        </div>` : ''}
+        <div id="vitPostsList">Chargement des publications...</div>
+      `;
+      window._vitSelBg = '';
+      const pRes = await api('/api/posts');
+      const allP = pRes.ok ? await pRes.json() : [];
+      const vPosts = (Array.isArray(allP) ? allP : []).filter(p => p.vitrineId === v.id);
+      document.getElementById('vitPostsList').innerHTML = vPosts.length ? vPosts.map(p => {
+        const rawC = p.content || '';
+        const bgM = rawC.match(/^\[BG:([^\]]+)\]([\s\S]*)$/);
+        const bodyHtml = bgM
+          ? `<div style="margin:10px 0;padding:28px 16px;border-radius:12px;background:${bgM[1]};color:#fff;font-size:20px;font-weight:900;text-align:center;min-height:130px;display:flex;align-items:center;justify-content:center;white-space:pre-wrap;">${bgM[2]}</div>`
+          : `<div style="margin:8px 0;white-space:pre-wrap;">${rawC}</div>`;
+        const mediaHtml = (p.mediaUrls || []).map(u => (u.includes('/video/') || /\.(mp4|webm|mov)$/i.test(u))
+          ? `<video controls src="${u}" style="width:100%;max-height:360px;border-radius:8px;background:#000;"></video>`
+          : `<img src="${u}" style="width:100%;max-height:380px;object-fit:cover;border-radius:8px;">`).join('');
+        return `<div class="card" style="padding:14px;margin-bottom:10px;"><div style="font-weight:800;font-size:14px;">🏪 ${v.name} • ${new Date(p.createdAt).toLocaleDateString()}</div>${bodyHtml}${mediaHtml}</div>`;
+      }).join('') : '<div class="card" style="padding:16px;text-align:center;color:var(--muted);">Aucune publication sur cette vitrine pour le moment.</div>';
+    }
+
+    function setVitBg(bg) {
+      window._vitSelBg = bg;
+      const ta = document.getElementById('vitPostTxt');
+      if (!ta) return;
+      if (bg) { ta.style.background = bg; ta.style.color = '#fff'; ta.style.minHeight = '115px'; ta.style.textAlign = 'center'; ta.style.fontSize = '18px'; ta.style.fontWeight = '800'; }
+      else { ta.style.background = ''; ta.style.color = ''; ta.style.minHeight = '65px'; ta.style.textAlign = ''; ta.style.fontSize = ''; ta.style.fontWeight = ''; }
+    }
+
+    async function publishVitrinePost(vitrineId) {
+      const ta = document.getElementById('vitPostTxt');
+      const fi = document.getElementById('vitPostMedia');
+      if (!ta.value.trim() && !fi.files[0]) return;
+      const fd = new FormData();
+      const txt = (window._vitSelBg && !fi.files[0]) ? ('[BG:' + window._vitSelBg + ']' + ta.value.trim()) : ta.value.trim();
+      fd.append('content', txt);
+      fd.append('vitrineId', String(vitrineId));
+      if (fi.files[0]) fd.append('media', fi.files[0]);
+      const r = await api('/api/posts', { method: 'POST', body: fd });
+      if (r.ok) openVitrinePage(vitrineId);
+    }
+
+    async function uploadVitrineCover(vitrineId, file) {
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('media', file);
+      fd.append('content', 'Couverture vitrine');
+      const up = await api('/api/posts', { method: 'POST', body: fd });
+      if (!up.ok) return;
+      const p = await up.json();
+      const u = (p.mediaUrls || [])[0];
+      if (!u) return;
+      await api('/api/vitrines/' + vitrineId, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ coverImage: u }) });
+      if (p.id) await api('/api/posts/' + p.id, { method: 'DELETE' });
+      await loadVitrines();
+      openVitrinePage(vitrineId);
+    }
     async function createVitrine() {
       const fd = new FormData();
       fd.append('name', document.getElementById('vitName').value);
