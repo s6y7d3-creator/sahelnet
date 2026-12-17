@@ -186,84 +186,55 @@
     if (bSet) bSet.onclick = () => renderSub('settings');
     renderSub('feed');
   };
-  function enhanceGroupsList() {
+  function injectAllUi() {
+    unlockComposer();
+    // 1. Injecter Support & Parrainage juste sous "Mode Eco Data" dans le menu gauche
+    if (!document.getElementById('navSupportBtn')) {
+      const allItems = Array.from(document.querySelectorAll('div, a, button, li'));
+      const ecoItem = allItems.find(x => x.children.length <= 2 && x.textContent && x.textContent.includes('Mode Éco Data'));
+      if (ecoItem && ecoItem.parentElement) {
+        const menuParent = ecoItem.parentElement;
+        const supBtn = el('div', 'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;color:#0f172a;', {
+          id: 'navSupportBtn',
+          textContent: '🎧 Support & Réclamations',
+          onclick: () => window.openSupportModal()
+        });
+        const refBtn = el('div', 'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;color:#15803d;', {
+          id: 'navReferralBtn',
+          textContent: '🎁 Parrainage FCFA & Idées',
+          onclick: () => window.openReferralIdeasModal()
+        });
+        menuParent.insertBefore(supBtn, ecoItem.nextSibling);
+        menuParent.insertBefore(refBtn, supBtn.nextSibling);
+      }
+    }
+    // 2. Rendre chaque groupe ouvrable avec son bouton "Ouvrir le groupe"
     const view = document.getElementById('view-groups');
-    if (!view) return;
-    view.querySelectorAll('button').forEach(btn => {
-      if (btn.textContent.includes('Membre') || btn.textContent.includes('Rejoindre')) {
-        const card = btn.closest('div[style*="justify-content:space-between"], div[style*="border"]');
-        if (card && !card.dataset.fbBound) {
-          card.dataset.fbBound = '1';
-          btn.parentElement.appendChild(el('button', 'background:#1877f2;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-left:8px;', {
+    if (view) {
+      view.querySelectorAll('button').forEach(btn => {
+        const txt = (btn.textContent || '').trim();
+        if ((txt.includes('Membre') || txt.includes('Rejoindre')) && !btn.dataset.fbOpenAdded) {
+          btn.dataset.fbOpenAdded = '1';
+          const openB = el('button', 'background:#1877f2;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-left:8px;', {
             textContent: 'Ouvrir',
             onclick: async (e) => {
               e.stopPropagation();
+              const row = btn.closest('div[style*="flex"], div[style*="border"], .card > div') || btn.parentElement.parentElement;
               const list = await (await api('/api/groups')).json();
-              const found = list.find(x => card.textContent.includes(x.name));
+              const found = list.find(g => row && row.textContent.includes(g.name));
               if (found) window.openFbGroupDetail(found.id);
             }
-          }));
+          });
+          btn.parentElement.insertBefore(openB, btn);
         }
-      }
-    });
+      });
+    }
   }
 
-  window.openSupportModal = async function() {
-    let m = document.getElementById('sahelSupportModal'); if (m) m.remove();
-    m = el('div', 'position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px;', { id: 'sahelSupportModal' });
-    const box = el('div', 'background:#fff;border-radius:16px;max-width:500px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;');
-    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;font-size:17px;">🎧 Service Support & Réclamations</h3><button onclick="document.getElementById('sahelSupportModal').remove()" style="border:none;background:#f1f5f9;border-radius:50%;width:28px;height:28px;cursor:pointer;">✕</button></div>
-      <select id="supCat" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;"><option value="PAIEMENT_SPONSOR">💰 Paiement effectué mais publication non sponsorisée</option><option value="WALLET">🏦 Problème Portefeuille / Retrait FCFA</option><option value="BUG">🛠️ Bug technique ou sécurité</option></select>
-      <input id="supSmsRef" placeholder="ID de transaction SMS (ex: PP261216.1945.A12345)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;" />
-      <input id="supAmount" type="number" placeholder="Montant payé en FCFA (ex: 500)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:8px;" />
-      <textarea id="supMsg" placeholder="Décrivez votre problème..." style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;min-height:70px;margin-bottom:8px;"></textarea>
-      <button id="supSendBtn" style="width:100%;background:#16a34a;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:800;cursor:pointer;">Envoyer au Support SAHELNET</button>
-      <div id="supList" style="margin-top:12px;font-size:13px;"></div>`;
-    m.appendChild(box); document.body.appendChild(m);
-    document.getElementById('supSendBtn').onclick = async () => {
-      const res = await api('/api/support/tickets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ category: document.getElementById('supCat').value, subject: document.getElementById('supCat').selectedOptions[0].text, smsRef: document.getElementById('supSmsRef').value, amountFcfa: document.getElementById('supAmount').value, message: document.getElementById('supMsg').value }) });
-      const d = await res.json(); if (!res.ok) return alert(d.error || 'Erreur');
-      alert('✅ Réclamation (' + d.ticket.id + ') envoyée au Support !'); window.openSupportModal();
-    };
-    const tr = await api('/api/support/tickets');
-    if (tr.ok) {
-      const td = await tr.json();
-      document.getElementById('supList').innerHTML = td.tickets.map(t => `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-top:6px;"><b>${t.id}</b> (${t.status}) : ${t.message} ${td.isAdmin && t.status !== 'RESOLU' ? `<button onclick="api('/api/support/tickets/${t.id}/resolve',{method:'POST'}).then(()=>openSupportModal())" style="background:#16a34a;color:#fff;border:none;padding:3px 8px;border-radius:5px;font-size:11px;cursor:pointer;margin-left:6px;">Résoudre</button>` : ''}</div>`).join('');
-    }
-  };
-
-  window.openReferralIdeasModal = async function() {
-    let m = document.getElementById('sahelRefModal'); if (m) m.remove();
-    const r = await api('/api/referrals/me');
-    const data = r.ok ? await r.json() : { code: 'SAHEL-1', earningsFcfa: 0 };
-    const link = window.location.origin + '/?ref=' + data.code;
-    m = el('div', 'position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px;', { id: 'sahelRefModal' });
-    const box = el('div', 'background:#fff;border-radius:16px;max-width:500px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;');
-    box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;font-size:17px;">🎁 Parrainage FCFA & Idées SAHELNET</h3><button onclick="document.getElementById('sahelRefModal').remove()" style="border:none;background:#f1f5f9;border-radius:50%;width:28px;height:28px;cursor:pointer;">✕</button></div>
-      <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px;margin-bottom:12px;"><b style="color:#15803d;">💰 +250 FCFA par ami invité !</b><div style="font-size:12px;margin-top:4px;">Solde : <b>${data.earningsFcfa} FCFA</b> • Code : <b>${data.code}</b></div><input readonly value="${link}" style="width:100%;padding:7px;border:1px solid #bbf7d0;border-radius:6px;margin-top:6px;font-size:12px;" /><button onclick="navigator.clipboard&&navigator.clipboard.writeText('${link}');alert('✅ Lien copié !')" style="margin-top:6px;width:100%;background:#16a34a;color:#fff;border:none;padding:8px;border-radius:8px;font-weight:700;cursor:pointer;">📋 Copier mon lien d'invitation</button></div>
-      <div style="display:flex;gap:6px;margin-bottom:12px;"><input id="refCodeIn" placeholder="Entrer un code parrain (ex: SAHEL-1)" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:8px;" /><button id="refClaimBtn" style="background:#1877f2;color:#fff;border:none;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer;">Valider</button></div>
-      <textarea id="ideaDescIn" placeholder="💡 Proposer une idée pour améliorer SAHELNET..." style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;min-height:60px;margin-bottom:6px;"></textarea>
-      <button id="ideaSendBtn" style="width:100%;background:#0f172a;color:#fff;border:none;padding:9px;border-radius:8px;font-weight:700;cursor:pointer;">Envoyer ma recommandation</button>`;
-    m.appendChild(box); document.body.appendChild(m);
-    document.getElementById('refClaimBtn').onclick = async () => {
-      const res = await api('/api/referrals/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: document.getElementById('refCodeIn').value }) });
-      const d = await res.json(); alert(d.message || d.error); if (res.ok) window.openReferralIdeasModal();
-    };
-    document.getElementById('ideaSendBtn').onclick = async () => {
-      const res = await api('/api/ideas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ description: document.getElementById('ideaDescIn').value }) });
-      if (!res.ok) return alert('Erreur'); alert('🙏 Merci ! Suggestion envoyée à SAHELNET.'); document.getElementById('ideaDescIn').value = '';
-    };
-  };
-
+  setInterval(injectAllUi, 800);
   document.addEventListener('DOMContentLoaded', () => {
-    unlockComposer();
-    const leftSide = document.querySelector('.left-sidebar .card, .sidebar-left .card');
-    if (leftSide && !document.getElementById('navSupportBtn')) {
-      leftSide.appendChild(el('div', 'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;color:#0f172a;', { id: 'navSupportBtn', textContent: '🎧 Support & Réclamations', onclick: () => window.openSupportModal() }));
-      leftSide.appendChild(el('div', 'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;color:#15803d;', { id: 'navReferralBtn', textContent: '🎁 Parrainage FCFA & Idées', onclick: () => window.openReferralIdeasModal() }));
-    }
+    injectAllUi();
     refreshRealOnlineContacts();
     setInterval(refreshRealOnlineContacts, 30000);
-    setInterval(enhanceGroupsList, 1500);
   });
 })();
