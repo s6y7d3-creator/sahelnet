@@ -72,22 +72,26 @@
       const meId = (typeof currentUser !== 'undefined' && currentUser) ? currentUser.id : 0;
       list.forEach(g => {
         const isMember = g.creatorId === meId || (g.members && g.members.some(m => m.userId === meId));
-        const row = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #e2e8f0;gap:10px;flex-wrap:wrap;');
-        const left = el('div', 'cursor:pointer;flex:1;', { onclick: () => window.openFbGroupDetail(g.id) });
-        left.innerHTML = `<strong style="font-size:15px;color:#0f172a;">🏛️ ${g.name}</strong> <span style="font-size:11px;background:#e0e7ff;color:#3730a3;padding:2px 8px;border-radius:99px;">${g.country || 'AES'}</span> <span style="font-size:11px;background:#f1f5f9;color:#475569;padding:2px 8px;border-radius:99px;">${g.privacy === 'PRIVATE' ? '🔒 Privé' : '🌍 Public'}</span><div style="font-size:13px;color:#475569;margin-top:3px;">${g.description || 'Communauté SAHELNET'}</div><div style="font-size:12px;color:#16a34a;font-weight:700;margin-top:3px;">👥 ${(g._count && g._count.members) || (g.members && g.members.length) || 1} membre(s)</div>`;
-        const btns = el('div', 'display:flex;gap:6px;');
-        btns.appendChild(el('button', 'background:#1877f2;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;', {
+        const card = el('div', 'background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,0.06);');
+        const cov = el('div', 'height:145px;background:' + (g.coverImage ? 'url("' + g.coverImage + '") center/cover' : 'linear-gradient(135deg,#15803d,#0f172a)') + ';cursor:pointer;position:relative;', { onclick: () => window.openFbGroupDetail(g.id) });
+        cov.innerHTML = `<span style="position:absolute;top:10px;left:10px;background:rgba(15,23,42,0.75);color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;">${g.privacy === 'PRIVATE' ? '🔒 Groupe Privé' : '🌍 Groupe Public'} • ${g.country || 'AES'}</span>`;
+        const body = el('div', 'padding:12px 14px;');
+        const info = el('div', 'cursor:pointer;', { onclick: () => window.openFbGroupDetail(g.id) });
+        info.innerHTML = `<div style="font-size:17px;font-weight:900;color:#0f172a;">🏛️ ${g.name}</div><div style="font-size:13px;color:#475569;margin-top:4px;">${g.description || 'Communauté officielle SAHELNET'}</div><div style="font-size:12px;color:#16a34a;font-weight:800;margin-top:6px;">👥 ${(g._count && g._count.members) || (g.members && g.members.length) || 1} membre(s) • ${(g._count && g._count.posts) || (g.posts && g.posts.length) || 0} publication(s)</div>`;
+        const btns = el('div', 'display:flex;gap:8px;margin-top:10px;');
+        btns.appendChild(el('button', 'flex:1;background:#1877f2;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;', {
           textContent: 'Ouvrir le groupe',
           onclick: () => window.openFbGroupDetail(g.id)
         }));
         if (!isMember) {
-          btns.appendChild(el('button', 'background:#dcfce7;color:#15803d;border:none;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;', {
+          btns.appendChild(el('button', 'background:#dcfce7;color:#15803d;border:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;', {
             textContent: '+ Rejoindre',
             onclick: async () => { await safeApi('/api/groups/' + g.id + '/join', { method: 'POST' }); window.loadGroups(); }
           }));
         }
-        row.append(left, btns);
-        box.appendChild(row);
+        body.append(info, btns);
+        card.append(cov, body);
+        box.appendChild(card);
       });
     } catch (e) { box.innerHTML = '<div style="color:#b91c1c;">Erreur réseau.</div>'; }
   };
@@ -130,6 +134,7 @@
           let uList = Array.isArray(p.mediaUrls) ? p.mediaUrls : JSON.parse(p.mediaUrls || '[]');
           if (uList[0]) {
             await safeApi('/api/groups/' + g.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ coverImage: uList[0] }) });
+            if (p.id) await safeApi('/api/posts/' + p.id, { method: 'DELETE' });
             window.openFbGroupDetail(g.id);
           }
         }
