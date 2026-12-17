@@ -263,6 +263,40 @@
     };
   };
 
+  const origSwitchTab = window.switchTab;
+  window.switchTab = function(tab) {
+    document.querySelectorAll('[id^="view-"]').forEach(v => {
+      v.classList.add('hidden');
+      v.style.display = 'none';
+    });
+    if (typeof origSwitchTab === 'function') {
+      try { origSwitchTab(tab); } catch (e) {}
+    }
+    const target = document.getElementById('view-' + tab);
+    if (target) {
+      target.classList.remove('hidden');
+      target.style.display = 'block';
+    }
+    if (tab === 'groups' && typeof window.loadGroups === 'function') {
+      window.loadGroups();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  async function updateSupportBadge() {
+    if (!localStorage.getItem('sahelnet_token')) return;
+    try {
+      const r = await safeApi('/api/support/tickets');
+      if (!r.ok) return;
+      const d = await r.json();
+      const openCount = (d.tickets || []).filter(t => t.status !== 'RESOLU').length;
+      const btn = document.getElementById('navSupportBtn');
+      if (btn) {
+        btn.innerHTML = '🎧 Support & Réclamations' + (openCount > 0 ? ' <span style="background:#ef4444;color:#fff;font-size:11px;padding:1px 7px;border-radius:99px;margin-left:auto;">' + openCount + '</span>' : '');
+      }
+    } catch (e) {}
+  }
+
   function injectAllUi() {
     unlockComposer();
     if (!document.getElementById('navSupportBtn')) {
@@ -275,6 +309,7 @@
         ref.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); window.openReferralIdeasModal(); });
         p.insertBefore(sup, ecoItem.nextSibling);
         p.insertBefore(ref, sup.nextSibling);
+        updateSupportBadge();
       }
     }
     const gBox = document.getElementById('groupsContainer');
@@ -284,5 +319,5 @@
   injectAllUi();
   refreshRealOnlineContacts();
   setInterval(injectAllUi, 800);
-  setInterval(refreshRealOnlineContacts, 30000);
+  setInterval(() => { refreshRealOnlineContacts(); updateSupportBadge(); }, 25000);
 })();
