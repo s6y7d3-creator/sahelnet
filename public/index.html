@@ -680,7 +680,10 @@ async function loadPosts() {
         return true;
       });
 
-      document.getElementById('postsContainer').innerHTML = filtered.map(p => {
+            const bannerHtml = selectedCountry !== 'ALL'
+        ? `<div class="card" style="padding:10px 14px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-weight:800;color:#1e3a8a;font-size:13px;">📍 Actualités filtrées : ${selectedCountry} (${filtered.length})</span><button onclick="filterCountry('ALL', document.querySelectorAll('.flag-item')[0])" style="background:#1877f2;color:#fff;border:none;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">🌍 Tout afficher</button></div>`
+        : '';
+      document.getElementById('postsContainer').innerHTML = bannerHtml + (filtered.length ? filtered.map(p => {
         const av = p.author?.avatar || '/icon-512.png?v=6';
         const isMine = currentUser && p.authorId === currentUser.id;
         let mediaHtml = '';
@@ -723,7 +726,7 @@ async function loadPosts() {
               ${isMine ? `<button class="post-btn" style="color:#dc2626;" onclick="deletePost(${p.id})">🗑️ Supprimer</button>` : ''}
             </div>
           </div>`;
-      }).join('');
+      }).join('') : '<div class="card" style="padding:20px;text-align:center;color:var(--muted);">Aucune publication trouvée pour ce filtre.</div>');
     }
 
     
@@ -1257,7 +1260,7 @@ async function loadPosts() {
 <script src="/voice-chat.js?v1797407504420"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update()));}</script>
 <script src="/community-plus.js?v=16"></script>
-<script src="/fb-media-suite.js?v=5"></script>
+<script src="/fb-media-suite.js?v=6"></script>
   <script src="/fb-stories-bar.js?v=4"></script>
 </body>
 </html>

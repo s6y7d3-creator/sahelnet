@@ -164,7 +164,7 @@
     if (typeof origFilterCat === 'function') origFilterCat(cat, elBtn);
   };
 
-  async function syncRealStoriesRow() {
+  async function syncRealStoriesRow() { return;
     const addBtn = document.querySelector('[onclick="openStoryModal()"]');
     if (!addBtn || !addBtn.parentElement || !localStorage.getItem('sahelnet_token')) return;
     const row = addBtn.parentElement;
