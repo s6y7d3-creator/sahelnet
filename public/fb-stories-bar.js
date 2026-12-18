@@ -14,7 +14,7 @@
       const groups = [];
       const byUser = {};
       stories.forEach(st => {
-        const uid = st.userId || (st.user && st.user.id) || ('u_' + ((st.user && st.user.name) || '0'));
+        const uid = String(st.authorId || st.userId || (st.user && st.user.id) || (st.user && st.user.name) || 'user').toLowerCase().trim();
         if (!byUser[uid]) {
           byUser[uid] = { userId: uid, author: (st.user && st.user.name) ? st.user.name : 'Membre AES', items: [] };
           groups.push(byUser[uid]);
