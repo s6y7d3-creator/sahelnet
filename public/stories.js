@@ -1,4 +1,4 @@
-﻿(function() {
+(function() {
   let bg = 'linear-gradient(135deg,#16a34a,#15803d)', groups = [], gIdx = 0, iIdx = 0, timer = null;
   function el(t, c, p) { const n = document.createElement(t); if (c) n.style.cssText = c; if (p) Object.assign(n, p); return n; }
   function avUrl(u) { return u.avatar || '/favicon.ico'; }
@@ -87,7 +87,7 @@
     fetch('/api/stories/' + it.id + '/view', { method: 'POST', headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') } }).catch(() => {});
     timer = setTimeout(nextItem, it.mediaType === 'VIDEO' ? 15000 : 6000);
   }
-  window.loadStoriesBar = async function() {
+  window.loadStoriesBar = async function() { if (window.loadFacebookStories) return window.loadFacebookStories();
     initModals();
     try {
       const r = await fetch('/api/stories', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') } });
