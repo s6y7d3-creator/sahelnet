@@ -20,9 +20,7 @@
       const rest = t.slice(6).trim(), idx = rest.indexOf('|');
       const fname = idx > -1 ? rest.slice(0, idx) : 'Document';
       let url = idx > -1 ? rest.slice(idx + 1) : rest;
-      if (url.includes('/image/upload/') && /\.(pdf|zip|rar|doc|docx|xls|xlsx|ppt|pptx|apk|txt)$/i.test(fname)) {
-        url = url.replace('/image/upload/', '/raw/upload/');
-      }
+      if (url.includes('cloudinary.com')) { url = '/api/files/cloudinary-proxy?url=' + encodeURIComponent(url); }
       return '<a href="' + esc(url) + '" target="_blank" download="' + esc(fname) + '" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px;font-weight:800;padding:4px 2px;"><span style="font-size:20px;">📄</span><span style="text-decoration:underline;word-break:break-all;">' + esc(fname) + '</span></a>';
     }
     return esc(t);

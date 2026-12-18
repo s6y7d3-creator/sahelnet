@@ -195,4 +195,46 @@ module.exports = function(app, prisma, auth, upload, cloudinary) {
     writeStore(store);
     res.json({ ok: true });
   });
+
+  // UPLOAD DIRECT SERVEUR POUR DOCUMENTS (PDF, ZIP, WORD, EXCEL, APK) SANS BLOCAGE CLOUDINARY
+  const multer = require('multer');
+  const rawFilesDir = path.join(__dirname, '../public/uploads/files');
+  if (!fs.existsSync(rawFilesDir)) fs.mkdirSync(rawFilesDir, { recursive: true });
+  const diskStorage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, rawFilesDir),
+    filename: (req, file, cb) => {
+      const safeName = Date.now() + '_' + file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+      cb(null, safeName);
+    }
+  });
+  const docUpload = multer({ storage: diskStorage, limits: { fileSize: 250 * 1024 * 1024 } });
+
+  app.post('/api/files/direct-upload', auth, docUpload.single('file'), (req, res) => {
+    try {
+      if (!req.file) return res.status(400).json({ error: 'Fichier manquant' });
+      const fileUrl = '/uploads/files/' + req.file.filename;
+      res.json({
+        url: fileUrl,
+        name: req.file.originalname,
+        size: req.file.size
+      });
+    } catch (e) { res.status(500).json({ error: e.message }); }
+  });
+
+  // PROXY SIGNE POUR DEBLOQUER LES ANCIENS PDF CLOUDINARY (401 ACL)
+  app.get('/api/files/cloudinary-proxy', (req, res) => {
+    try {
+      const rawUrl = String(req.query.url || '');
+      const m = rawUrl.match(/\/upload\/(?:v\d+\/)?(.+)\.([a-zA-Z0-9]+)$/);
+      if (!m) return res.redirect(rawUrl);
+      const signedUrl = cloudinary.utils.private_download_url(m[1], m[2], {
+        resource_type: rawUrl.includes('/raw/') ? 'raw' : 'image',
+        type: 'upload',
+        expires_at: Math.floor(Date.now() / 1000) + 3600
+      });
+      res.redirect(signedUrl);
+    } catch (e) {
+      res.status(400).send('Lien invalide');
+    }
+  });
 };
