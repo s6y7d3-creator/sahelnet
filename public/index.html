@@ -673,7 +673,7 @@ async function loadPosts() {
     function renderPosts() {
       const q = document.getElementById('searchInput').value.toLowerCase();
       const filtered = allPosts.filter(p => {
-        if (selectedCountry !== 'ALL' && p.country !== selectedCountry) return false;
+        if (selectedCountry !== 'ALL' && (p.country || (p.author && p.author.country) || 'Burkina Faso') !== selectedCountry) return false;
         if (selectedCategory === 'MARKET' && !p.priceFcfa && p.category !== 'MARKET') return false;
         if (selectedCategory === 'VIDEO' && !(p.mediaType && p.mediaType.startsWith('video'))) return false;
         if (q && !(p.content || '').toLowerCase().includes(q) && !(p.author?.name || '').toLowerCase().includes(q)) return false;
@@ -1257,7 +1257,7 @@ async function loadPosts() {
 <script src="/voice-chat.js?v1797407504420"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update()));}</script>
 <script src="/community-plus.js?v=16"></script>
-<script src="/fb-media-suite.js?v=11"></script>
+<script src="/fb-media-suite.js?v=5"></script>
   <script src="/fb-stories-bar.js?v=2"></script>
 </body>
 </html>
