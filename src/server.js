@@ -22,8 +22,8 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-const storage = new CloudinaryStorage({ cloudinary, params: async (req, file) => ({ folder: 'sahelnet_uploads', resource_type: file.mimetype.startsWith('video/') ? 'video' : 'image' }) });
-const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
+const storage = new CloudinaryStorage({ cloudinary, params: async (req, file) => ({ folder: 'sahelnet_uploads', resource_type: 'auto' }) });
+const upload = multer({ storage, limits: { fileSize: 250 * 1024 * 1024 } });
 
 function auth(req, res, next) {
   const header = req.headers.authorization;
@@ -167,6 +167,7 @@ require('./admin')(app, prisma, auth);
 require('./voice')(app, prisma, auth, upload);
 require('./live')(app, prisma, auth, upload);
 require('./community-plus')(app, prisma, auth, upload);
+require('./academy-visio-files')(app, prisma, auth, upload, cloudinary);
 app.get('/api/posts', auth, async (req, res) => {
   try {
     const posts = await prisma.post.findMany({
