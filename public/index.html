@@ -221,6 +221,8 @@
         <div class="menu-item" onclick="switchTab('friends')"><div class="menu-icon" style="background:#dcfce7;color:#16a34a;">👥</div>Amis & Membres</div>
         <div class="menu-item" onclick="switchTab('vitrines')"><div class="menu-icon" style="background:#fef3c7;color:#d97706;">🏪</div>Vitrines SAHEL-PRO</div>
         <div class="menu-item" onclick="switchTab('groups')"><div class="menu-icon" style="background:#e0e7ff;color:#4338ca;">🏛️</div>Groupes & Communautés</div>
+        <div class="menu-item" onclick="window.openSahelAcademy()"><div class="menu-icon" style="background:#dcfce7;color:#15803d;">🎓</div>Formations en ligne</div>
+        <div class="menu-item" onclick="window.openSahelVisio()"><div class="menu-icon" style="background:#fee2e2;color:#b91c1c;">📹</div>Visio-Conférences (1000+)</div>
         <div class="menu-item" onclick="filterCategory('MARKET', this)"><div class="menu-icon" style="background:#dbeafe;color:#2563eb;">🛒</div>Marketplace (FCFA)</div>
         <div class="menu-item" onclick="openReelsModal()"><div class="menu-icon" style="background:#fee2e2;color:#dc2626;">🎬</div>Watch (Vidéos)</div>
         <div class="menu-item" onclick="toggleEcoData()"><div class="menu-icon" style="background:#f3e8ff;color:#7e22ce;">📶</div><span id="ecoDataLabel">Mode Éco Data : OFF</span></div>
@@ -562,7 +564,7 @@
       loadNotifications();
     }
 
-    function switchTab(tab) {
+    function switchTab(tab) { const sm = document.getElementById('view-sahel-mega'); if (sm) sm.classList.add('hidden');
       ['feed', 'vitrines', 'friends', 'messages', 'notifications', 'profile'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
       });
@@ -1262,6 +1264,6 @@ async function loadPosts() {
 <script src="/community-plus.js?v=16"></script>
 <script src="/fb-media-suite.js?v=6"></script>
   <script src="/fb-stories-bar.js?v=7"></script>
-  <script src="/academy-visio-files.js?v=1"></script>
+  <script src="/academy-visio-files.js?v=2"></script>
 </body>
 </html>

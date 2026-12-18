@@ -7,7 +7,7 @@
     const sigRes = await fetch('/api/upload/raw-signature', { headers: authH() });
     if (!sigRes.ok) throw new Error('Signature upload indisponible');
     const sig = await sigRes.json();
-    const url = 'https://cloudinary.com' + sig.cloudName + '/auto/upload';
+    const url = 'https://cloudinary.com' + sig.cloudName + '/' + ((file.type && file.type.startsWith('video/')) ? 'video' : ((file.type && file.type.startsWith('image/') && !/\.pdf$/i.test(file.name)) ? 'image' : 'raw')) + '/upload';
     const fd = new FormData();
     fd.append('file', file);
     fd.append('api_key', sig.apiKey);
