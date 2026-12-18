@@ -1,6 +1,6 @@
 (function() {
   function authH() { return { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') }; }
-  function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
   window.loadFacebookStories = async function() {
     const box = document.getElementById('dynamicUserStories');
