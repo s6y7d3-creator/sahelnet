@@ -295,7 +295,7 @@
 
     const navHtml = navItems.map(it => {
       const act = state.tab === it.id;
-      return '<div onclick="window.openFacebookSettings(null, false)" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;margin-bottom:4px;background:' + (act ? '#e7f3ff' : 'transparent') + ';color:' + (act ? '#1877f2' : 'inherit') + ';font-weight:' + (act ? '800' : '600') + ';"><span style="width:34px;height:34px;border-radius:50%;background:' + (act ? '#1877f2' : '#f1f5f9') + ';color:' + (act ? '#fff' : '#0f172a') + ';display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">' + it.icon + '</span><div><div style="font-size:13px;line-height:1.2;">' + esc(it.label) + '</div><div style="font-size:11px;opacity:.72;font-weight:500;">' + esc(it.desc) + '</div></div></div>';
+      return '<div onclick="window.openFacebookSettings(\'' + it.id + '\', true)" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;margin-bottom:4px;background:' + (act ? '#e7f3ff' : 'transparent') + ';color:' + (act ? '#1877f2' : 'inherit') + ';font-weight:' + (act ? '800' : '600') + ';"><span style="width:34px;height:34px;border-radius:50%;background:' + (act ? '#1877f2' : '#f1f5f9') + ';color:' + (act ? '#fff' : '#0f172a') + ';display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">' + it.icon + '</span><div><div style="font-size:13px;line-height:1.2;">' + esc(it.label) + '</div><div style="font-size:11px;opacity:.72;font-weight:500;">' + esc(it.desc) + '</div></div></div>';
     }).join('');
 
     let panel = '';
@@ -357,7 +357,7 @@
       '<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;">' +
         '<div class="card" style="padding:12px;flex:' + (window.innerWidth <= 768 ? '1 1 100%' : '0 0 245px') + ';min-width:220px;' + (window.innerWidth <= 768 && state.subPage ? 'display:none;' : '') + '"><input type="search" value="' + esc(state.q) + '" oninput="window._fbSearchSet(this.value)" placeholder="🔍 Rechercher un paramètre..." style="width:100%;padding:9px 12px;border-radius:99px;border:1px solid #cbd5e1;margin-bottom:10px;font-size:13px;" />' + navHtml + '</div>' +
         '<div class="card" style="padding:18px;flex:1 1 320px;min-width:0;' + (window.innerWidth <= 768 && !state.subPage ? 'display:none;' : '') + '">' +
-        (window.innerWidth <= 768 && state.subPage ? '<button type="button" onclick="window.openFacebookSettings(\'' + esc(state.tab) + '\', false)" style="background:#e2e8f0;color:#0f172a;border:none;padding:8px 14px;border-radius:10px;font-weight:800;margin-bottom:14px;cursor:pointer;">← Retour aux paramètres</button>' : '') +
+        (window.innerWidth <= 768 && state.subPage ? '<button type="button" onclick="window.openFacebookSettings(null, false)" style="background:#e2e8f0;color:#0f172a;border:none;padding:8px 14px;border-radius:10px;font-weight:800;margin-bottom:14px;cursor:pointer;">← Retour aux paramètres</button>' : '') +
         panel +
       '</div>' +
       '</div>';
