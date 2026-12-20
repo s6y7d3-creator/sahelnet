@@ -624,7 +624,7 @@
   return out;
 }
 async function createPost() {
-  const content = document.getElementById('postContent').value;
+  const waVal = (document.getElementById('postWhatsapp')?.value || '').trim(); const content = document.getElementById('postContent').value + (waVal ? ' [WA:' + waVal + ']' : '');
   const country = document.getElementById('postCountry').value;
   const category = (typeof selectedCategory !== 'undefined' && selectedCategory === 'MARKET') ? 'MARKET' : document.getElementById('postCategory').value;
   const pt = document.getElementById('postType');
@@ -1265,6 +1265,6 @@ async function loadPosts() {
 <script src="/fb-media-suite.js?v=6"></script>
   <script src="/fb-stories-bar.js?v=7"></script>
   <script src="/academy-visio-files.js?v=3"></script>
-  <script src="/marketplace-fb.js?v=1"></script>
+  <script src="/marketplace-fb.js?v=2"></script>
 </body>
 </html>
