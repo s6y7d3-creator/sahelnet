@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
   function setLeftMenuActive(el) {
@@ -158,38 +158,133 @@
     }
   });
 })();
-// Mise a jour automatique de la bande de section active
+
+// Mise a jour automatique de la bande de section active (Multilingue + Toutes sections)
 (function() {
-  const SECTION_MAP = {
-    feed: { label: "🏠 Fil d'actualité AES", bg: "linear-gradient(90deg,#0f172a,#1e3a8a)" },
-    MARKET: { label: "🛒 Marketplace SAHELNET (FCFA)", bg: "linear-gradient(90deg,#065f46,#15803d)" },
-    vitrines: { label: "🏪 Vitrines SAHEL-PRO", bg: "linear-gradient(90deg,#7c2d12,#c2410c)" },
-    groups: { label: "🏛️ Groupes & Communautés", bg: "linear-gradient(90deg,#1e3a8a,#2563eb)" },
-    friends: { label: "👥 Amis & Membres en ligne", bg: "linear-gradient(90deg,#0f766e,#0d9488)" },
-    messages: { label: "💬 Messagerie Privée", bg: "linear-gradient(90deg,#1d4ed8,#3b82f6)" },
-    notifications: { label: "🔔 Notifications", bg: "linear-gradient(90deg,#b45309,#d97706)" },
-    profile: { label: "👤 Mon Profil SAHELNET", bg: "linear-gradient(90deg,#334155,#0f172a)" }
+  const BANNER_I18N = {
+    fr: {
+      prefix: "📍 Vous êtes dans :", homeBtn: "🏠 Accueil",
+      feed: "🏠 Fil d'actualité AES", MARKET: "🛒 Marketplace SAHELNET (FCFA)",
+      vitrines: "🏪 Vitrines SAHEL-PRO", groups: "🏛️ Groupes & Communautés",
+      friends: "🟢 Amis & Membres en ligne", messages: "💬 Messagerie Privée",
+      notifications: "🔔 Notifications", profile: "👤 Mon Profil SAHELNET",
+      academy: "🎓 Cours en ligne (Académie)", visio: "📹 Visio-Conférence (1000+)",
+      videos: "🎬 Watch (Vidéos & Reels)", ecodata: "📶 Mode Éco Data activé",
+      support: "💬 Support & Réclamations", parrainage: "🎁 Parrainage FCFA & Idées",
+      admin: "🛡️ Administration SAHELNET", settings: "⚙️ Paramètres & Confidentialité"
+    },
+    en: {
+      prefix: "📍 You are in:", homeBtn: "🏠 Home",
+      feed: "🏠 AES News Feed", MARKET: "🛒 SAHELNET Marketplace (FCFA)",
+      vitrines: "🏪 SAHEL-PRO Storefronts", groups: "🏛️ Groups & Communities",
+      friends: "🟢 Friends & Online Members", messages: "💬 Private Messages",
+      notifications: "🔔 Notifications", profile: "👤 My SAHELNET Profile",
+      academy: "🎓 Online Courses (Academy)", visio: "📹 Video Meeting (1000+)",
+      videos: "🎬 Watch (Videos & Reels)", ecodata: "📶 Data Saver Mode",
+      support: "💬 Support & Help", parrainage: "🎁 FCFA Referrals & Ideas",
+      admin: "🛡️ SAHELNET Administration", settings: "⚙️ Settings & Privacy"
+    },
+    ar: {
+      prefix: "📍 أنت الآن في:", homeBtn: "🏠 الرئيسية",
+      feed: "🏠 آخر الأخبار AES", MARKET: "🛒 متجر SAHELNET (FCFA)",
+      vitrines: "🏪 متاجر الساحل برو", groups: "🏛️ المجموعات والمجتمعات",
+      friends: "🟢 الأصدقاء والمتصلون الآن", messages: "💬 الرسائل الخاصة",
+      notifications: "🔔 الإشعارات", profile: "👤 ملفي الشخصي",
+      academy: "🎓 دورات تدريبية أونلاين", visio: "📹 مؤتمر فيديو (+1000)",
+      videos: "🎬 Watch (فيديو)", ecodata: "📶 وضع توفير البيانات",
+      support: "💬 الدعم والشكاوى", parrainage: "🎁 الإحالات والأفكار",
+      admin: "🛡️ إدارة SAHELNET", settings: "⚙️ الإعدادات والخصوصية"
+    },
+    mos: {
+      prefix: "📍 Yãmb bee:", homeBtn: "🏠 Yiri",
+      feed: "🏠 Kibar-kãsems AES", MARKET: "🛒 Raagã SAHELNET (FCFA)",
+      vitrines: "🏪 Raagã SAHEL-PRO", groups: "🏛️ Tigimsã",
+      friends: "🟢 Zoodo rãmba", messages: "💬 Koɛɛs zĩiga",
+      notifications: "🔔 Kibar-paalga", profile: "👤 Mam Profil",
+      academy: "🎓 Zãmsgo (Cours)", visio: "📹 Video tigsgo (1000+)",
+      videos: "🎬 Video rãmba", ecodata: "📶 Éco Data",
+      support: "💬 Sõngre (Support)", parrainage: "🎁 Ligdi & Tagsgo",
+      admin: "🛡️ Admin SAHELNET", settings: "⚙️ Sõngre & Yãkre"
+    },
+    bm: {
+      prefix: "📍 I bɛ:", homeBtn: "🏠 So",
+      feed: "🏠 Kunafoniw AES", MARKET: "🛒 Suguba SAHELNET (FCFA)",
+      vitrines: "🏪 Jagokɛyɔrɔw SAHEL-PRO", groups: "🏛️ Jɛkuluw",
+      friends: "🟢 Teriw ni mɔgɔw", messages: "💬 Cikanw",
+      notifications: "🔔 Kunafoni kuraw", profile: "👤 N ka Profil",
+      academy: "🎓 Kalanw (Cours)", visio: "📹 Wideyo lajɛ (1000+)",
+      videos: "🎬 Wideyow", ecodata: "📶 Éco Data",
+      support: "💬 Dɛmɛni (Support)", parrainage: "🎁 Wari ni Hakilinaw",
+      admin: "🛡️ Admin SAHELNET", settings: "⚙️ Labɛnni ni Gundo"
+    },
+    ha: {
+      prefix: "📍 Kana cikin:", homeBtn: "🏠 Gida",
+      feed: "🏠 Labaran AES", MARKET: "🛒 Kasuwar SAHELNET (FCFA)",
+      vitrines: "🏪 Shagunan SAHEL-PRO", groups: "🏛️ Ƙungiyoyi",
+      friends: "🟢 Abokai a kan layi", messages: "💬 Saƙonni",
+      notifications: "🔔 Sanarwa", profile: "👤 Bayanaina",
+      academy: "🎓 Darussa (Courses)", visio: "📹 Taron Bidiyo (1000+)",
+      videos: "🎬 Bidiyo", ecodata: "📶 Éco Data",
+      support: "💬 Taimako (Support)", parrainage: "🎁 Kuɗi da Shawarwari",
+      admin: "🛡️ Gudanarwa (Admin)", settings: "⚙️ Saituna da Sirri"
+    }
+  };
+  const SECTION_BG = {
+    feed: "linear-gradient(90deg,#0f172a,#1e3a8a)", MARKET: "linear-gradient(90deg,#065f46,#15803d)",
+    vitrines: "linear-gradient(90deg,#7c2d12,#c2410c)", groups: "linear-gradient(90deg,#1e3a8a,#2563eb)",
+    friends: "linear-gradient(90deg,#0f766e,#0d9488)", messages: "linear-gradient(90deg,#1d4ed8,#3b82f6)",
+    notifications: "linear-gradient(90deg,#b45309,#d97706)", profile: "linear-gradient(90deg,#334155,#0f172a)",
+    academy: "linear-gradient(90deg,#4c1d95,#6d28d9)", visio: "linear-gradient(90deg,#831843,#be185d)",
+    videos: "linear-gradient(90deg,#991b1b,#dc2626)", ecodata: "linear-gradient(90deg,#14532d,#16a34a)",
+    support: "linear-gradient(90deg,#1e40af,#3b82f6)", parrainage: "linear-gradient(90deg,#78350f,#d97706)",
+    admin: "linear-gradient(90deg,#111827,#374151)", settings: "linear-gradient(90deg,#1e293b,#475569)"
   };
 
+  window._snCurrentSectionKey = 'feed';
   window.updateSnSectionBanner = function(key) {
+    if (key) window._snCurrentSectionKey = key;
+    const activeKey = window._snCurrentSectionKey || 'feed';
+    const lang = localStorage.getItem('sn_lang') || 'fr';
+    const dict = BANNER_I18N[lang] || BANNER_I18N.fr;
     const bar = document.getElementById('snActiveSectionBanner');
     const lbl = document.getElementById('snActiveSectionLabel');
     if (!bar || !lbl) return;
-    const info = SECTION_MAP[key] || { label: "📌 Section : " + key, bg: "linear-gradient(90deg,#0f172a,#1e3a8a)" };
-    lbl.textContent = "📍 Vous êtes dans : " + info.label;
-    bar.style.background = info.bg;
+    const homeBtn = bar.querySelector('button');
+    if (homeBtn) homeBtn.textContent = dict.homeBtn;
+    lbl.textContent = dict.prefix + " " + (dict[activeKey] || activeKey);
+    bar.style.background = SECTION_BG[activeKey] || SECTION_BG.feed;
   };
 
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, .menu-item');
+    if (!btn) return;
+    const oc = btn.getAttribute('onclick') || '';
+    const txt = btn.textContent || '';
+    if (oc.includes('openSahelAcademy')) window.updateSnSectionBanner('academy');
+    else if (oc.includes('openSahelVisio')) window.updateSnSectionBanner('visio');
+    else if (oc.includes('openReelsModal')) window.updateSnSectionBanner('videos');
+    else if (oc.includes('toggleEcoData')) window.updateSnSectionBanner('ecodata');
+    else if (oc.includes('openSupportModal') || /Support|Assistance/i.test(txt)) window.updateSnSectionBanner('support');
+    else if (/Parrainage/i.test(txt)) window.updateSnSectionBanner('parrainage');
+    else if (/Admin|administration/i.test(txt)) window.updateSnSectionBanner('admin');
+    else if (oc.includes('openFacebookSettings') || /Paramètres/i.test(txt)) window.updateSnSectionBanner('settings');
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
+    window.updateSnSectionBanner('feed');
+    setInterval(() => {
+      const curLang = localStorage.getItem('sn_lang') || 'fr';
+      if (window._snLastBannerLang !== curLang) {
+        window._snLastBannerLang = curLang;
+        window.updateSnSectionBanner();
+      }
+    }, 500);
+
     if (typeof window.switchTab === 'function') {
       const orig = window.switchTab;
       window.switchTab = function(tab) {
         orig(tab);
-        if (tab === 'feed' && typeof selectedCategory !== 'undefined' && selectedCategory === 'MARKET') {
-          window.updateSnSectionBanner('MARKET');
-        } else {
-          window.updateSnSectionBanner(tab);
-        }
+        window.updateSnSectionBanner((tab === 'feed' && typeof selectedCategory !== 'undefined' && selectedCategory === 'MARKET') ? 'MARKET' : tab);
       };
     }
     if (typeof window.filterCategory === 'function') {
