@@ -302,7 +302,7 @@
   const DEFAULT_LABELS = [
     "🏪 Vitrines", "🛒 Marché FCFA", "🏛️ Groupes", "🎓 Cours en ligne",
     "📹 Visio (1000+)", "🎬 Vidéos", "📶 Éco Data", "💬 Support",
-    "🟢 En ligne", "🎁 Parrainage FCFA", "🛡️ Admin", "⚙️ Paramètres"
+    "🟢 Amis en ligne", "🎁 Parrainage FCFA", "🛡️ Admin", "⚙️ Paramètres"
   ];
   setInterval(() => {
     const bar = document.getElementById('snMobileQuickMenu');
@@ -341,3 +341,4 @@
     setInterval(syncBottomMobileNav, 500);
   });
 })();
+

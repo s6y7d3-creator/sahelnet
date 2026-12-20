@@ -205,7 +205,7 @@
 
       <div class="nav-right">
         <button class="nav-icon-btn active" title="Accueil" onclick="switchTab('feed')">🏠</button>
-        <button class="nav-icon-btn" title="Amis" onclick="switchTab('friends')">👥</button>
+        <button class="nav-icon-btn" title="Amis" onclick="window.openOnlineFriendsOnly()">👥</button>
         <button class="nav-icon-btn" title="Messages" onclick="switchTab('messages')">💬</button>
         <button class="nav-icon-btn" title="Notifications" onclick="switchTab('notifications')">
           🔔<span id="notifBadge" class="badge hidden">0</span>
@@ -225,7 +225,7 @@
       <button type="button" onclick="typeof openReelsModal==='function' && openReelsModal()">🎬 Vidéos</button>
       <button type="button" onclick="typeof toggleEcoData==='function' && toggleEcoData()">📶 Éco Data</button>
             <button type="button" onclick="if(typeof openSupportModal==='function'){openSupportModal()}else{document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/Assistance|Support/i.test(el.textContent))el.click()})}">💬 Support</button>
-      <button type="button" onclick="switchTab('friends')">🟢 En ligne</button>
+      <button type="button" onclick="window.openOnlineFriendsOnly()">🟢 Amis en ligne</button>
       <button type="button" onclick="if(typeof window.openReferralIdeasModal==='function'){window.openReferralIdeasModal()}else{alert('Chargement du parrainage...')}">🎁 Parrainage FCFA</button>
       <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/administration/i.test(el.textContent))el.click()})">🛡️ Admin</button>
       <button type="button" onclick="if(typeof window.openFacebookSettings==='function'){window.scrollTo(0,0);window.openFacebookSettings('account')}else{switchTab('profile')}">⚙️ Paramètres</button>
@@ -239,7 +239,7 @@
       <!-- COLONNE GAUCHE -->
       <aside class="left-sidebar">
         <div class="menu-item active" onclick="switchTab('feed')"><div class="menu-icon" style="background:#e7f3ff;color:#1877f2;">🏠</div>Accueil</div>
-        <div class="menu-item" onclick="switchTab('friends')"><div class="menu-icon" style="background:#dcfce7;color:#16a34a;">👥</div>Amis & Membres</div>
+        <div class="menu-item" onclick="window.openOnlineFriendsOnly()"><div class="menu-icon" style="background:#dcfce7;color:#16a34a;">👥</div>Amis & Membres</div>
         <div class="menu-item" onclick="switchTab('vitrines')"><div class="menu-icon" style="background:#fef3c7;color:#d97706;">🏪</div>Vitrines SAHEL-PRO</div>
         <div class="menu-item" onclick="switchTab('groups')"><div class="menu-icon" style="background:#e0e7ff;color:#4338ca;">🏛️</div>Groupes & Communautés</div>
         <div class="menu-item" onclick="window.openSahelAcademy()"><div class="menu-icon" style="background:#dcfce7;color:#15803d;">🎓</div>Formations en ligne</div>
@@ -983,6 +983,35 @@ async function loadPosts() {
       alert('Demande d’ami envoyée !');
     }
 
+        window.openOnlineFriendsOnly = async function() {
+      switchTab('friends');
+      const box = document.getElementById('usersList');
+      if (!box) return;
+      box.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;">Recherche de vos amis en ligne...</div>';
+      const res = await api('/api/users');
+      const users = res.ok ? await res.json() : [];
+      const onlineFriends = users.filter(u => u.relation === 'FRIENDS' && u.isOnline);
+      const cardTitle = box.closest('.card')?.querySelector('h3');
+      if (cardTitle) cardTitle.textContent = '🟢 Amis en ligne (' + onlineFriends.length + ')';
+      if (!onlineFriends.length) {
+        box.innerHTML = '<div style="padding:24px;text-align:center;color:#64748b;"><div style="font-size:32px;margin-bottom:6px;">😴</div><b>Aucun ami connecté pour le moment</b><div style="font-size:12.5px;margin-top:4px;">Dès qu’un de vos amis se connectera sur SAHELNET, il apparaîtra ici avec un point vert.</div></div>';
+        return;
+      }
+      box.innerHTML = onlineFriends.map(u => `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:42px;height:42px;border-radius:50%;background:#16a34a;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;position:relative;">
+              ${(u.name || 'S').charAt(0).toUpperCase()}
+              <span style="position:absolute;bottom:0;right:0;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff;"></span>
+            </div>
+            <div>
+              <strong>${u.name}</strong>
+              <div style="font-size:12px;color:#16a34a;font-weight:700;">● En ligne maintenant</div>
+            </div>
+          </div>
+          <button class="btn-action btn-blue" style="padding:7px 14px;font-size:13px;" onclick="startChat(${u.id})">💬 Discuter</button>
+        </div>`).join('');
+    };
     async function startChat(userId) {
       activeChatUserId = userId;
       switchTab('messages');
@@ -1437,6 +1466,8 @@ async function loadPosts() {
   </script>
 </body>
 </html>
+
+
 
 
 
