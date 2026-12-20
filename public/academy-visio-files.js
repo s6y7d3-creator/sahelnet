@@ -268,7 +268,7 @@
 
     const getOrCreatePC = (remoteId, remoteName) => {
       if (pcs.has(remoteId)) return pcs.get(remoteId);
-      const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:https://google.com' }] });
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:https://google.com' }, { urls: 'stun:https://google.com' }, { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' }, { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }] });
       pcs.set(remoteId, pc);
       if (stream) stream.getTracks().forEach(t => pc.addTrack(t, stream));
       pc.onicecandidate = (ev) => {
