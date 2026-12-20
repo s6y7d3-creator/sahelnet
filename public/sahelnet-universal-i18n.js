@@ -38,6 +38,28 @@
     "Installer l'app SAHELNET": { en: "Install SAHELNET App", ar: "تثبيت تطبيق SAHELNET", mos: "Sũ SAHELNET appli", bm: "SAHELNET appli bila i ka masin kɔnɔ", ha: "Sanya manhajar SAHELNET" },
     "Accès rapide sur votre écran Android": { en: "Quick access on your Android screen", ar: "وصول سريع على شاشة أندرويد", mos: "Kẽ tao-tao Android zugu", bm: "A da yɛlɛ joona Android kan", ha: "Shiga cikin sauri a wayar Android" },
     "Installer": { en: "Install", ar: "تثبيت", mos: "Sũ", bm: "A bila", ha: "Sanya" },
+        "Sponsoriser": { en: "Boost Post", ar: "ترويج المنشور", mos: "Pʋɩ-n-wilgi", bm: "A jɛnsɛn", ha: "Tallata" },
+    "Adore": { en: "Love", ar: "أحببته", mos: "M nonga wʋsgo", bm: "A ka di n ye kosɛbɛ", ha: "Ƙauna" },
+    "Solidaire": { en: "Solidarity", ar: "تضامن", mos: "Sõng-taaba", bm: "Dɛmɛ-ɲɔgɔn-ma", ha: "Haɗin Kai" },
+    "Supprimer": { en: "Delete", ar: "حذف", mos: "Yiisi", bm: "A bɔ yen", ha: "Goge" },
+    "Informations personnelles": { en: "Personal Information", ar: "المعلومات الشخصية", mos: "Yãmb meng kibare", bm: "I yɛrɛ ka kunnafonw", ha: "Bayanai na Keɓaɓɓu" },
+    "Nom complet": { en: "Full Name", ar: "الاسم الكامل", mos: "Yʋ-peelem", bm: "Tɔgɔ bɛɛ", ha: "Cikakken Suna" },
+    "Adresse Email": { en: "Email Address", ar: "البريد الإلكتروني", mos: "Email adres", bm: "Email ladɛrɛsi", ha: "Adireshin Imel" },
+    "Pays AES": { en: "AES Country", ar: "دولة الساحل", mos: "AES tẽnga", bm: "AES jamana", ha: "Ƙasar AES" },
+    "Ville / Quartier": { en: "City / Neighborhood", ar: "المدينة / الحي", mos: "Tẽnga / Saka", bm: "Dugu / Kin", ha: "Birni / Unguwa" },
+    "Profession": { en: "Occupation", ar: "المهنة", mos: "Tʋʋmde", bm: "Baara", ha: "Sana'a" },
+    "Études / Université": { en: "Education / University", ar: "الدراسة / الجامعة", mos: "Lekoll / Inivɛrsite", bm: "Kalan / Iniwɛrisite", ha: "Karatu / Jami'a" },
+    "Bio": { en: "Bio", ar: "نبذة عني", mos: "Kibar koɛɛga", bm: "Kunnafoni surun", ha: "Tarihi" },
+    "Nom, email, ville, pays AES, bio": { en: "Name, email, city, AES country, bio", ar: "الاسم، البريد، المدينة، البلد", mos: "Yʋʋre, email, tẽnga, kibare", bm: "Tɔgɔ, email, dugu, jamana", ha: "Suna, imel, birni, ƙasa" },
+    "Mot de passe, alertes, sessions": { en: "Password, alerts, sessions", ar: "كلمة المرور، التنبيهات، الجلسات", mos: "Gũud-goam la koglgo", bm: "Daɲɛ dogolen ni lakana", ha: "Kalmar sirri da tsaro" },
+    "Français, English, العربية, Mooré, Bambara, Hausa": { en: "Choose interface language", ar: "اختر لغة الواجهة", mos: "Yãk buud-goamã", bm: "Kan sugandi", ha: "Zaɓi harshe" },
+    "Publications, messages, statut en ligne": { en: "Posts, messages, online status", ar: "المنشورات، الرسائل، الحالة", mos: "Koɛɛs la gundo", bm: "Bɔliw ni gundo", ha: "Rubutu, saƙonni, layi" },
+    "Gérer les personnes bloquées": { en: "Manage blocked people", ar: "إدارة المحظورين", mos: "Neb nins sẽn gɩdgã", bm: "Mɔgɔ balilenw", ha: "Sarrafa waɗanda aka toshe" },
+    "Mode Sombre, sons, alertes": { en: "Dark mode, sounds, alerts", ar: "الوضع الليلي، الأصوات، التنبيهات", mos: "Lik-yĩng la bʋʋre", bm: "Dibi cogoya ni mankanw", ha: "Yanayin duhu da sauti" },
+    "Télécharger vos données, suppression": { en: "Download your data, deletion", ar: "تنزيل بياناتك، الحذف", mos: "Rɩk yãmb kibayã", bm: "I ka kunnafonw ta", ha: "Sauke bayananka, gogewa" },
+    "Basculer de compte ou déconnexion": { en: "Switch account or log out", ar: "تبديل الحساب أو الخروج", mos: "Tek kɔnt bɩ yi", bm: "Kɔnti falen walima bɔ", ha: "Canja asusu ko fita" },
+    "Support & Réclamations": { en: "Support & Complaints", ar: "الدعم والشكاوى", mos: "Sõngre la Yẽesgo", bm: "Dɛmɛni ni Ɲinikali", ha: "Taimako da Ƙorafi" },
+    "Parrainage FCFA & Idées": { en: "FCFA Referrals & Ideas", ar: "الإحالات والأفكار", mos: "Ligdi la Tagsgo", bm: "Wari ni Hakilinaw", ha: "Kuɗi da Shawarwari" },
     "J'aime": { en: "Like", ar: "أعجبني", mos: "M nonga", bm: "A ka di n ye", ha: "So" },
     "Commenter": { en: "Comment", ar: "تعليق", mos: "Toogs goama", bm: "Kuma fara a kan", ha: "Sharhi" },
     "Partager": { en: "Share", ar: "مشاركة", mos: "Pʋɩ", bm: "A tila", ha: "Raba" }
@@ -101,9 +123,36 @@
     });
   }
 
-  window.translateSahelnetDOM = translateDOM;
+  
+  function beautifyMarketplaceTags() {
+    document.querySelectorAll('.post-content, .card p, .card div').forEach(el => {
+      if (el.children.length > 0) return;
+      const txt = el.textContent || '';
+      if (!txt.includes('[MKT:') && !txt.includes('[WA:')) return;
+      let clean = txt;
+      let priceHtml = '';
+      let waHtml = '';
+      const mkt = clean.match(/\[MKT:([^|\]]+)(?:\|([^\]]+))?\]/);
+      if (mkt) {
+        clean = clean.replace(mkt[0], '').trim();
+        priceHtml = '<span style="display:inline-block;background:#dcfce7;color:#15803d;font-weight:900;padding:3px 10px;border-radius:99px;font-size:12px;margin-right:6px;">🏷️ ' + mkt[1] + ' FCFA</span>';
+        if (mkt[2]) {
+          const num = mkt[2].replace(/\D/g, '');
+          waHtml = '<a href="https://wa.me' + (num.length <= 8 ? '226' + num : num) + '" target="_blank" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;font-weight:800;padding:4px 12px;border-radius:99px;font-size:12px;">💬 WhatsApp (' + mkt[2] + ')</a>';
+        }
+      }
+      const wa = clean.match(/\[WA:([^\]]+)\]/);
+      if (wa) {
+        clean = clean.replace(wa[0], '').trim();
+        const num = wa[1].replace(/\D/g, '');
+        waHtml = '<a href="https://wa.me' + (num.length <= 8 ? '226' + num : num) + '" target="_blank" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;font-weight:800;padding:4px 12px;border-radius:99px;font-size:12px;">💬 WhatsApp (' + wa[1] + ')</a>';
+      }
+      el.innerHTML = '<div>' + clean + '</div>' + (priceHtml || waHtml ? '<div style="margin-top:8px;">' + priceHtml + waHtml + '</div>' : '');
+    });
+  }
+  window.translateSahelnetDOM = function() { translateDOM(); beautifyMarketplaceTags(); beautifyMarketplaceTags(); };
   document.addEventListener('DOMContentLoaded', () => {
-    translateDOM();
+    translateDOM(); beautifyMarketplaceTags();
     let timer = null;
     const obs = new MutationObserver(() => {
       clearTimeout(timer);
