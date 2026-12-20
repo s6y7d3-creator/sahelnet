@@ -158,3 +158,46 @@
     }
   });
 })();
+// Mise a jour automatique de la bande de section active
+(function() {
+  const SECTION_MAP = {
+    feed: { label: "🏠 Fil d'actualité AES", bg: "linear-gradient(90deg,#0f172a,#1e3a8a)" },
+    MARKET: { label: "🛒 Marketplace SAHELNET (FCFA)", bg: "linear-gradient(90deg,#065f46,#15803d)" },
+    vitrines: { label: "🏪 Vitrines SAHEL-PRO", bg: "linear-gradient(90deg,#7c2d12,#c2410c)" },
+    groups: { label: "🏛️ Groupes & Communautés", bg: "linear-gradient(90deg,#1e3a8a,#2563eb)" },
+    friends: { label: "👥 Amis & Membres en ligne", bg: "linear-gradient(90deg,#0f766e,#0d9488)" },
+    messages: { label: "💬 Messagerie Privée", bg: "linear-gradient(90deg,#1d4ed8,#3b82f6)" },
+    notifications: { label: "🔔 Notifications", bg: "linear-gradient(90deg,#b45309,#d97706)" },
+    profile: { label: "👤 Mon Profil SAHELNET", bg: "linear-gradient(90deg,#334155,#0f172a)" }
+  };
+
+  window.updateSnSectionBanner = function(key) {
+    const bar = document.getElementById('snActiveSectionBanner');
+    const lbl = document.getElementById('snActiveSectionLabel');
+    if (!bar || !lbl) return;
+    const info = SECTION_MAP[key] || { label: "📌 Section : " + key, bg: "linear-gradient(90deg,#0f172a,#1e3a8a)" };
+    lbl.textContent = "📍 Vous êtes dans : " + info.label;
+    bar.style.background = info.bg;
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof window.switchTab === 'function') {
+      const orig = window.switchTab;
+      window.switchTab = function(tab) {
+        orig(tab);
+        if (tab === 'feed' && typeof selectedCategory !== 'undefined' && selectedCategory === 'MARKET') {
+          window.updateSnSectionBanner('MARKET');
+        } else {
+          window.updateSnSectionBanner(tab);
+        }
+      };
+    }
+    if (typeof window.filterCategory === 'function') {
+      const origF = window.filterCategory;
+      window.filterCategory = function(cat, el) {
+        origF(cat, el);
+        window.updateSnSectionBanner(cat === 'MARKET' ? 'MARKET' : 'feed');
+      };
+    }
+  });
+})();
