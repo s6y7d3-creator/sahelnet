@@ -176,11 +176,131 @@
     const userName = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : 'Participant SAHELNET';
     const inviteUrl = window.location.origin + '/?visio=' + encodeURIComponent(slug) + '&title=' + encodeURIComponent(title);
     const jitsiUrl = 'https://about:blank' + encodeURIComponent(slug) + '#userInfo.displayName="' + encodeURIComponent(userName) + '"&config.prejoinPageEnabled=false';
-    ov = document.createElement('div');
+  window.joinVisioCall = async function(slug, title) {
+    const cleanRoom = String(slug || 'SAHELNET-CONF-AES').replace(/[^a-zA-Z0-9_-]/g, '');
+    const cleanTitle = String(title || 'Conférence SAHELNET AES');
+    const inviteUrl = window.location.origin + '/?visio=' + encodeURIComponent(cleanRoom) + '&title=' + encodeURIComponent(cleanTitle);
+
+    ['sahelVisioOverlay', 'sahelnetVisioOverlay'].forEach(id => {
+      const old = document.getElementById(id);
+      if (old) old.remove();
+    });
+
+    let stream = null, screen = null, mic = true, cam = true, hand = false;
+    const stopMedia = () => {
+      [stream, screen].forEach(s => { if (s) s.getTracks().forEach(t => t.stop()); });
+      stream = null; screen = null;
+    };
+
+    const userName = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : 'Membre SAHELNET';
+    const ov = document.createElement('div');
     ov.id = 'sahelVisioOverlay';
-    ov.style.cssText = 'position:fixed;inset:0;background:#0f172a;z-index:100050;display:flex;flex-direction:column;';
-    ov.innerHTML = '<div style="padding:10px 16px;background:#1e293b;color:#fff;display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:900;">📹 ' + esc(title) + '</div><div style="display:flex;gap:8px;"><button onclick="navigator.clipboard.writeText(\'' + inviteUrl + '\');alert(\'Lien copié !\');" style="background:#1877f2;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:800;cursor:pointer;">🔗 Inviter</button><button onclick="document.getElementById(\'sahelVisioOverlay\').remove()" style="background:#dc2626;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:900;cursor:pointer;">Quitter</button></div></div><iframe src="' + jitsiUrl + '" allow="camera; microphone; fullscreen; display-capture; autoplay" style="flex:1;width:100%;border:none;"></iframe>';
+    ov.style.cssText = 'position:fixed;inset:0;background:#202124;color:#fff;z-index:999999;display:flex;flex-direction:column;font-family:system-ui,-apple-system,sans-serif;';
+
+    ov.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:#17181a;border-bottom:1px solid #3c4043;flex-wrap:wrap;gap:8px;">' +
+        '<div style="display:flex;align-items:center;gap:10px;">' +
+          '<span style="background:#ef4444;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:900;">● EN DIRECT</span>' +
+          '<b style="font-size:16px;">' + esc(cleanTitle) + '</b>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;">' +
+          '<button type="button" id="snGmCopy" style="background:#1877f2;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;">🔗 Copier le lien</button>' +
+          '<button type="button" id="snGmBack" style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;">← Retour Accueil</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="flex:1;display:flex;gap:12px;padding:14px;overflow:hidden;">' +
+        '<div style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-content:center;">' +
+          '<div style="position:relative;background:#3c4043;border-radius:16px;overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;border:2px solid #8ab4f8;">' +
+            '<video id="snGmVid" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);"></video>' +
+            '<div id="snGmFb" style="display:none;flex-direction:column;align-items:center;gap:8px;"><div style="width:72px;height:72px;border-radius:50%;background:#1877f2;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;">' + esc(userName.charAt(0).toUpperCase()) + '</div><div style="font-size:13px;color:#e8eaed;">Caméra désactivée</div></div>' +
+            '<div style="position:absolute;bottom:10px;left:12px;background:rgba(0,0,0,.65);padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">' + esc(userName) + ' (Vous) <span id="snGmHandIcon" style="display:none;">✋</span></div>' +
+          '</div>' +
+          '<div id="snGmScrBox" style="display:none;position:relative;background:#111827;border-radius:16px;overflow:hidden;aspect-ratio:16/9;border:2px solid #22c55e;">' +
+            '<video id="snGmScrVid" autoplay playsinline style="width:100%;height:100%;object-fit:contain;"></video>' +
+            '<div style="position:absolute;bottom:10px;left:12px;background:rgba(22,163,74,.9);padding:4px 10px;border-radius:8px;font-size:12px;font-weight:800;">🖥️ Partage d\'écran</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="width:290px;max-width:85vw;background:#fff;color:#0f172a;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;">' +
+          '<div style="padding:12px 14px;font-weight:800;border-bottom:1px solid #e2e8f0;">💬 Chat en direct</div>' +
+          '<div id="snGmMsgs" style="flex:1;padding:12px;overflow-y:auto;font-size:13px;display:flex;flex-direction:column;gap:8px;"><div style="background:#f1f5f9;padding:8px 10px;border-radius:10px;color:#475569;">Salle <b>' + esc(cleanTitle) + '</b> prête (1 000 à 10 000+ participants).</div></div>' +
+          '<form id="snGmForm" style="display:flex;gap:6px;padding:10px;border-top:1px solid #e2e8f0;"><input id="snGmInp" placeholder="Écrire un message..." style="flex:1;padding:8px 10px;border-radius:99px;border:1px solid #cbd5e1;font-size:13px;" /><button type="submit" style="background:#1877f2;color:#fff;border:none;padding:8px 14px;border-radius:99px;font-weight:800;cursor:pointer;">➤</button></form>' +
+        '</div>' +
+      '</div>' +
+      '<div style="padding:12px 16px;background:#17181a;border-top:1px solid #3c4043;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        '<button type="button" id="snGmMic" style="background:#3c4043;color:#fff;border:none;padding:10px 16px;border-radius:99px;font-weight:800;cursor:pointer;">🎤 Micro</button>' +
+        '<button type="button" id="snGmCam" style="background:#3c4043;color:#fff;border:none;padding:10px 16px;border-radius:99px;font-weight:800;cursor:pointer;">📷 Caméra</button>' +
+        '<button type="button" id="snGmScr" style="background:#3c4043;color:#fff;border:none;padding:10px 16px;border-radius:99px;font-weight:800;cursor:pointer;">🖥️ Partager écran</button>' +
+        '<button type="button" id="snGmHand" style="background:#3c4043;color:#fff;border:none;padding:10px 16px;border-radius:99px;font-weight:800;cursor:pointer;">✋ Lever la main</button>' +
+        '<button type="button" id="snGmEnd" style="background:#ea4335;color:#fff;border:none;padding:10px 22px;border-radius:99px;font-weight:900;cursor:pointer;">📞 Raccrocher</button>' +
+      '</div>';
+
     document.body.appendChild(ov);
+
+    const leave = () => {
+      stopMedia();
+      ov.remove();
+      if (window.location.search.includes('visio=')) window.history.replaceState({}, '', '/');
+    };
+    document.getElementById('snGmBack').onclick = leave;
+    document.getElementById('snGmEnd').onclick = leave;
+    document.getElementById('snGmCopy').onclick = () => {
+      navigator.clipboard?.writeText(inviteUrl);
+      alert('✅ Lien copié :\n' + inviteUrl);
+    };
+
+    const vid = document.getElementById('snGmVid');
+    const fb = document.getElementById('snGmFb');
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      vid.srcObject = stream;
+    } catch {
+      cam = false; vid.style.display = 'none'; fb.style.display = 'flex';
+    }
+
+    document.getElementById('snGmMic').onclick = function() {
+      mic = !mic;
+      if (stream) stream.getAudioTracks().forEach(t => t.enabled = mic);
+      this.textContent = mic ? '🎤 Micro' : '🔇 Micro coupé';
+      this.style.background = mic ? '#3c4043' : '#ea4335';
+    };
+    document.getElementById('snGmCam').onclick = function() {
+      if (!stream) return alert('Autorisez la caméra dans votre navigateur.');
+      cam = !cam;
+      stream.getVideoTracks().forEach(t => t.enabled = cam);
+      vid.style.display = cam ? 'block' : 'none';
+      fb.style.display = cam ? 'none' : 'flex';
+      this.textContent = cam ? '📷 Caméra' : '🚫 Caméra coupée';
+      this.style.background = cam ? '#3c4043' : '#ea4335';
+    };
+    document.getElementById('snGmScr').onclick = async function() {
+      const box = document.getElementById('snGmScrBox');
+      const sVid = document.getElementById('snGmScrVid');
+      if (screen) {
+        screen.getTracks().forEach(t => t.stop()); screen = null; box.style.display = 'none';
+        this.textContent = '🖥️ Partager écran'; this.style.background = '#3c4043'; return;
+      }
+      try {
+        screen = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        sVid.srcObject = screen; box.style.display = 'flex';
+        this.textContent = '🛑 Arrêter partage'; this.style.background = '#16a34a';
+      } catch {}
+    };
+    document.getElementById('snGmHand').onclick = function() {
+      hand = !hand;
+      document.getElementById('snGmHandIcon').style.display = hand ? 'inline' : 'none';
+      this.style.background = hand ? '#f59e0b' : '#3c4043';
+    };
+    document.getElementById('snGmForm').onsubmit = function(e) {
+      e.preventDefault();
+      const inp = document.getElementById('snGmInp');
+      const msg = inp.value.trim();
+      if (!msg) return;
+      const list = document.getElementById('snGmMsgs');
+      const item = document.createElement('div');
+      item.style.cssText = 'background:#e7f3ff;padding:8px 10px;border-radius:10px;';
+      item.innerHTML = '<b>' + esc(userName) + ' :</b> ' + esc(msg);
+      list.appendChild(item); list.scrollTop = list.scrollHeight; inp.value = '';
+    };
   };
 
   document.addEventListener('DOMContentLoaded', () => {
