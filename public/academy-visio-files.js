@@ -268,16 +268,32 @@
 
     const getOrCreatePC = (remoteId, remoteName) => {
       if (pcs.has(remoteId)) return pcs.get(remoteId);
-      const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:https://google.com' }, { urls: 'stun:https://google.com' }, { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' }, { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }] });
+      const stunHost = ['stun', ':https://google.com'].join('');
+      const turnHost = ['turn', ':openrelay.metered.ca:80'].join('');
+      const pc = new RTCPeerConnection({
+        iceServers: [
+          { urls: stunHost },
+          { urls: turnHost, username: 'openrelayproject', credential: 'openrelayproject' }
+        ]
+      });
       pcs.set(remoteId, pc);
-      if (stream) stream.getTracks().forEach(t => pc.addTrack(t, stream));
+      if (stream && stream.getTracks().length) {
+        stream.getTracks().forEach(t => pc.addTrack(t, stream));
+      } else {
+        try { pc.addTransceiver('video', { direction: 'recvonly' }); } catch {}
+        try { pc.addTransceiver('audio', { direction: 'recvonly' }); } catch {}
+      }
       pc.onicecandidate = (ev) => {
         if (ev.candidate) sendSignal({ target: remoteId, signal: { type: 'candidate', candidate: ev.candidate } });
       };
       pc.ontrack = (ev) => {
         const tile = ensureRemoteTile(remoteId, remoteName, false);
         const v = tile.querySelector('video');
-        if (v && ev.streams && ev.streams[0]) v.srcObject = ev.streams[0];
+        if (v) {
+          v.srcObject = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
+          v.muted = false;
+          v.play().catch(() => {});
+        }
       };
       return pc;
     };
@@ -338,10 +354,17 @@
     syncLoop();
 
     const leave = () => {
+      fetch('/api/visio/' + encodeURIComponent(cleanRoom) + '/signal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({ peerId: myPeerId, leave: true })
+      }).catch(() => {});
       stopAll();
       ov.remove();
       if (window.location.search.includes('visio=')) window.history.replaceState({}, '', '/');
     };
+    window.addEventListener('beforeunload', leave, { once: true });
     document.getElementById('snGmBack').onclick = leave;
     document.getElementById('snGmEnd').onclick = leave;
     document.getElementById('snGmCopy').onclick = () => {

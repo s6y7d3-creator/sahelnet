@@ -925,7 +925,11 @@ function getVisioRoomState(slug) {
 
 app.post('/api/visio/:slug/signal', (req, res) => {
   const rm = getVisioRoomState(req.params.slug);
-  const { peerId, name, hand, target, signal, chat } = req.body || {};
+  const { peerId, name, hand, target, signal, chat, leave } = req.body || {};
+  if (leave && peerId) {
+    rm.peers.delete(String(peerId));
+    return res.json({ ok: true, peers: Array.from(rm.peers.values()), signals: [], messages: rm.messages });
+  }
   if (peerId) {
     rm.peers.set(String(peerId), { peerId: String(peerId), name: String(name || 'Participant'), hand: !!hand, lastSeen: Date.now() });
   }
