@@ -381,6 +381,7 @@
             .sn-chat-user-row:hover, .sn-chat-user-row.active { background:#ecfdf5; }
             .sn-chat-av { width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#16a34a,#0284c7); color:#fff; font-weight:900; font-size:17px; display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; }
             .sn-chat-av::after { content:''; position:absolute; bottom:1px; right:1px; width:11px; height:11px; border-radius:50%; background:#22c55e; border:2px solid #fff; }
+            .sn-chat-av.offline::after { background:#94a3b8; }
             .sn-chat-main { flex:1; display:flex; flex-direction:column; background:#efeae2; position:relative; min-width:0; }
             .sn-chat-topbar { display:flex; align-items:center; gap:10px; padding:10px 14px; background:#075e54; color:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.12); z-index:2; }
             .sn-chat-back { display:none; background:rgba(255,255,255,0.18); color:#fff; border:none; width:36px; height:36px; border-radius:50%; font-size:18px; font-weight:900; cursor:pointer; align-items:center; justify-content:center; flex-shrink:0; }
@@ -948,11 +949,14 @@ async function loadPosts() {
       box.innerHTML = (list || []).map(u => {
         const ini = (u.name || 'S').trim().charAt(0).toUpperCase();
         const isAct = (typeof activeChatUserId !== 'undefined' && activeChatUserId === u.id) ? ' active' : '';
+        const on = Boolean(u.isOnline);
+        const statusTxt = on ? '● En ligne maintenant' : (u.lastSeen ? '○ Vu à ' + new Date(u.lastSeen).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '○ Hors ligne');
+        const statusCol = on ? '#16a34a' : '#64748b';
         return `<div class="sn-chat-user-row${isAct}" onclick="startChat(${u.id})">
-          <div class="sn-chat-av">${ini}</div>
+          <div class="sn-chat-av${on ? '' : ' offline'}">${ini}</div>
           <div style="flex:1;min-width:0;">
             <div style="font-weight:800;font-size:14.5px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.name}</div>
-            <div style="font-size:12px;color:#16a34a;font-weight:600;">● En ligne • Appuyer pour discuter</div>
+            <div style="font-size:12px;color:${statusCol};font-weight:600;">${statusTxt}</div>
           </div>
           <span style="color:#94a3b8;font-weight:900;font-size:16px;">›</span>
         </div>`;
@@ -991,7 +995,7 @@ async function loadPosts() {
         const st = document.getElementById('snActiveChatStatus');
         if (av) av.textContent = (targetUser.name || 'S').trim().charAt(0).toUpperCase();
         if (nm) nm.textContent = targetUser.name;
-        if (st) st.textContent = '● En ligne maintenant';
+        if (st) { st.textContent = targetUser.isOnline ? '● En ligne maintenant' : (targetUser.lastSeen ? '○ Vu à ' + new Date(targetUser.lastSeen).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '○ Hors ligne'); st.style.color = targetUser.isOnline ? '#a7f3d0' : '#cbd5e1'; } if (av) av.className = 'sn-chat-av' + (targetUser.isOnline ? '' : ' offline');
       }
       if (window._snChatUsersCache) window.renderSnChatUsersList(window._snChatUsersCache);
       const res = await api('/api/messages/' + userId);
@@ -1249,6 +1253,19 @@ async function loadPosts() {
     }
 
     if (token) initApp();
+    setInterval(() => {
+      if (typeof token !== 'undefined' && token && !document.hidden) {
+        api('/api/presence/ping', { method: 'POST' }).catch(() => {});
+        if (typeof loadUsers === 'function' && document.getElementById('view-messages') && !document.getElementById('view-messages').classList.contains('hidden')) {
+          loadUsers();
+        }
+      }
+    }, 20000);
+    window.addEventListener('beforeunload', () => {
+      if (typeof token !== 'undefined' && token) {
+        fetch('/api/presence/offline', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, keepalive: true }).catch(() => {});
+      }
+    });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
   
     async function requestWithdraw() {
@@ -1420,6 +1437,7 @@ async function loadPosts() {
   </script>
 </body>
 </html>
+
 
 
 

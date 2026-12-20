@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -276,6 +276,7 @@ app.get('/api/users', auth, async (req, res) => {
     const requests = await prisma.friendRequest.findMany({
       where: { OR: [{ senderId: req.user.id }, { receiverId: req.user.id }] }
     });
+    markUserOnline(req.user.id);
     const result = users.map(u => {
       const reqFound = requests.find(r =>
         (r.senderId === req.user.id && r.receiverId === u.id) ||
@@ -289,7 +290,7 @@ app.get('/api/users', auth, async (req, res) => {
         else if (reqFound.senderId === req.user.id) relation = 'SENT';
         else relation = 'RECEIVED';
       }
-      return { ...u, relation, requestId };
+      return { ...u, relation, requestId, isOnline: isUserReallyOnline(u.id), lastSeen: onlineUsersMap.get(Number(u.id)) || null };
     });
     res.json(result);
   } catch (e) {
@@ -470,6 +471,22 @@ app.get('/api/friends', auth, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+const onlineUsersMap = new Map();
+function markUserOnline(userId) {
+  if (userId) onlineUsersMap.set(Number(userId), Date.now());
+}
+function isUserReallyOnline(userId) {
+  const ts = onlineUsersMap.get(Number(userId));
+  return Boolean(ts && (Date.now() - ts) < 45000);
+}
+app.post('/api/presence/ping', auth, (req, res) => {
+  markUserOnline(req.user.id);
+  res.json({ ok: true });
+});
+app.post('/api/presence/offline', auth, (req, res) => {
+  onlineUsersMap.delete(Number(req.user.id));
+  res.json({ ok: true });
+});
 const activeLives = new Map();
 app.get('/api/lives', auth, (req, res) => {
   const now = Date.now();
@@ -947,3 +964,4 @@ app.post('/api/visio/:slug/signal', (req, res) => {
 app.listen(PORT, () => {
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
