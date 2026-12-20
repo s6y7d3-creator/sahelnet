@@ -226,7 +226,7 @@
       <button type="button" onclick="typeof toggleEcoData==='function' && toggleEcoData()">📶 Éco Data</button>
             <button type="button" onclick="if(typeof openSupportModal==='function'){openSupportModal()}else{document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/Assistance|Support/i.test(el.textContent))el.click()})}">💬 Support</button>
       <button type="button" onclick="switchTab('friends')">🟢 En ligne</button>
-      <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/Parrainage/i.test(el.textContent))el.click()})">🎁 Parrainage FCFA</button>
+      <button type="button" onclick="if(typeof window.openReferralIdeasModal==='function'){window.openReferralIdeasModal()}else{alert('Chargement du parrainage...')}">🎁 Parrainage FCFA</button>
       <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/administration/i.test(el.textContent))el.click()})">🛡️ Admin</button>
       <button type="button" onclick="if(typeof window.openFacebookSettings==='function'){window.scrollTo(0,0);window.openFacebookSettings('account')}else{switchTab('profile')}">⚙️ Paramètres</button>
         </div>
@@ -1302,6 +1302,7 @@ async function loadPosts() {
   </script>
 </body>
 </html>
+
 
 
 
