@@ -913,7 +913,7 @@ async function loadPosts() {
 
     async function loadUsers() {
       if (window._snFilterOnlineOnly) return;
-      const _ft = document.querySelector('#view-friends h3'); if (_ft) _ft.textContent = '👥 Membres SAHELNET & Demandes d''amis';
+      const _ft = document.querySelector('#view-friends h3'); if (_ft) _ft.textContent = '👥 Membres SAHELNET & Demandes d\'amis';
       if (window._snFilterOnlineOnly) return;
       const _ft = document.querySelector('#view-friends h3'); if (_ft) _ft.textContent = '👥 Membres SAHELNET & Demandes d\'amis';
       const res = await api('/api/users');
@@ -1472,6 +1472,7 @@ async function loadPosts() {
   </script>
 </body>
 </html>
+
 
 
 
