@@ -215,6 +215,20 @@
       </div>
     </header>
 
+    <!-- BARRE DE MENUS COMPLETE POUR ANDROID & IPHONE -->
+    <div id="snMobileQuickMenu">
+      <button type="button" onclick="switchTab('vitrines')">🏪 Vitrines</button>
+      <button type="button" onclick="filterCategory('MARKET', this)">🛒 Marché FCFA</button>
+      <button type="button" onclick="switchTab('groups')">🏛️ Groupes</button>
+      <button type="button" onclick="window.openSahelAcademy && window.openSahelAcademy()">🎓 Cours en ligne</button>
+      <button type="button" onclick="window.openSahelVisio && window.openSahelVisio()">📹 Visio (1000+)</button>
+      <button type="button" onclick="typeof openReelsModal==='function' && openReelsModal()">🎬 Vidéos</button>
+      <button type="button" onclick="typeof toggleEcoData==='function' && toggleEcoData()">📶 Éco Data</button>
+      <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/Assistance/i.test(el.textContent))el.click()})">🎧 Assistance</button>
+      <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/Parrainage/i.test(el.textContent))el.click()})">🎁 Parrainage FCFA</button>
+      <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/administration/i.test(el.textContent))el.click()})">🛡️ Admin</button>
+    </div>
+
     <div class="layout">
       <!-- COLONNE GAUCHE -->
       <aside class="left-sidebar">
@@ -1271,5 +1285,13 @@ async function loadPosts() {
   <script src="/sahelnet-universal-i18n.js?v=8"></script>
   <script src="/sahelnet-visio-fix.js?v=10"></script>
   <script src="/sahelnet-mobile-menu.js?v=3"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+    }
+    if ('caches' in window) {
+      caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
+    }
+  </script>
 </body>
 </html>
