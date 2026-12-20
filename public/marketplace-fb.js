@@ -1,15 +1,17 @@
 (function() {
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
+  function setLeftMenuActive(el) {
+    document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+    if (el && el.classList) el.classList.add('active');
+  }
+
   function ensureWhatsAppInput() {
     const priceInp = document.getElementById('postPrice');
     if (!priceInp || !priceInp.parentElement || document.getElementById('postWhatsapp')) return;
     const waInp = document.createElement('input');
-    waInp.type = 'tel';
-    waInp.id = 'postWhatsapp';
-    waInp.placeholder = 'WhatsApp vendeur (ex: +22670...)';
+    waInp.type = 'tel'; waInp.id = 'postWhatsapp'; waInp.placeholder = 'WhatsApp vendeur (ex: 70123456)';
     waInp.style.cssText = 'width:195px;display:none;border:2px solid #16a34a;background:#f0fdf4;';
-    if (typeof currentUser !== 'undefined' && currentUser && currentUser.phone) waInp.value = currentUser.phone;
     priceInp.parentElement.appendChild(waInp);
   }
 
@@ -22,7 +24,7 @@
     const waInp = document.getElementById('postWhatsapp');
     if (isMarket) {
       if (catSel && typeof selectedCategory !== 'undefined' && selectedCategory === 'MARKET') catSel.value = 'MARKET';
-      if (contentInp) contentInp.placeholder = 'Que vendez-vous ? (Titre de l’article, état, ville/quartier...)';
+      if (contentInp) contentInp.placeholder = 'Que vendez-vous ? (Titre, état, quartier/ville...)';
       if (priceInp) { priceInp.placeholder = 'Prix en FCFA (ex: 15000)'; priceInp.style.border = '2px solid #16a34a'; priceInp.style.background = '#f0fdf4'; }
       if (waInp) waInp.style.display = 'inline-block';
     } else {
@@ -36,16 +38,12 @@
     let d = String(num || '').replace(/[^\d]/g, '');
     if (!d) return '';
     if (d.startsWith('00')) d = d.slice(2);
-    if (d.length === 8) {
-      const cc = (country && country.includes('Mali')) ? '223' : ((country && country.includes('Niger')) ? '227' : '226');
-      d = cc + d;
-    }
+    if (d.length === 8) d = ((country && country.includes('Mali')) ? '223' : ((country && country.includes('Niger')) ? '227' : '226')) + d;
     return d;
   }
 
   function extractWhatsApp(p) {
-    const raw = (p && p.content) || '';
-    const m = raw.match(/\[WA:([+\d\s-]+)\]/);
+    const m = ((p && p.content) || '').match(/\[WA:([+\d\s-]+)\]/);
     if (m) return normalizeWaPhone(m[1], p && p.country);
     if (p && p.author && p.author.phone) return normalizeWaPhone(p.author.phone, p.country);
     return '';
@@ -59,15 +57,15 @@
     setTimeout(() => {
       if (typeof startChat === 'function') startChat(sellerId, sellerName);
       const inp = document.getElementById('chatInput');
-      if (inp && !inp.value) inp.value = 'Bonjour ' + (sellerName || '') + ', votre article "' + (itemTitle || 'Marketplace') + '" sur SAHELNET est-il toujours disponible ?';
+      if (inp && !inp.value) inp.value = 'Bonjour ' + (sellerName || '') + ', votre article "' + (itemTitle || 'Marketplace') + '" sur SAHELNET est-il disponible ?';
     }, 250);
   };
   function renderFacebookMarketplace(filtered) {
     const container = document.getElementById('postsContainer');
     if (!container) return;
-    const header = '<div class="card" style="padding:14px 16px;margin-bottom:12px;background:linear-gradient(135deg,#065f46,#16a34a);color:#fff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><div style="font-size:18px;font-weight:900;">🛒 Marketplace SAHELNET (FCFA)</div><div style="font-size:12px;opacity:0.92;">Burkina Faso • Mali • Niger • ' + filtered.length + ' annonce(s)</div></div><button type="button" onclick="document.getElementById(\'postContent\').focus()" style="background:#fff;color:#065f46;border:none;padding:8px 14px;border-radius:99px;font-weight:900;font-size:13px;cursor:pointer;">+ Vendre un article</button></div>';
+    const header = '<div class="card" style="padding:14px 16px;margin-bottom:12px;background:linear-gradient(135deg,#065f46,#16a34a);color:#fff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><div style="font-size:18px;font-weight:900;">🛒 Marketplace SAHELNET (FCFA)</div><div style="font-size:12px;opacity:0.92;">Burkina Faso • Mali • Niger • ' + filtered.length + ' annonce(s)</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" onclick="window.filterCategory(\'ALL\', document.querySelector(\'.menu-item\'))" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.45);padding:8px 12px;border-radius:99px;font-weight:800;font-size:12px;cursor:pointer;">← Retour Accueil</button><button type="button" onclick="document.getElementById(\'postContent\').focus()" style="background:#fff;color:#065f46;border:none;padding:8px 14px;border-radius:99px;font-weight:900;font-size:12px;cursor:pointer;">+ Vendre un article</button></div></div>';
     if (!filtered.length) {
-      container.innerHTML = header + '<div class="card" style="padding:28px;text-align:center;color:var(--muted);">Aucune annonce publiée pour le moment. Remplissez le formulaire ci-dessus (titre, prix en FCFA, WhatsApp et photo) puis cliquez sur <b>Publier</b> !</div>';
+      container.innerHTML = header + '<div class="card" style="padding:28px;text-align:center;color:var(--muted);">Aucune annonce publiée. Remplissez le formulaire ci-dessus (titre, prix FCFA, WhatsApp et photo) puis cliquez sur <b>Publier</b> !</div>';
       return;
     }
     const cards = filtered.map(p => {
@@ -80,20 +78,25 @@
       const shortTitle = textClean.slice(0, 70);
       const waPhone = extractWhatsApp(p);
       const waText = encodeURIComponent('Bonjour ' + sellerName + ', je suis intéressé par votre article sur SAHELNET Marketplace : ' + shortTitle + ' (' + priceLabel + ')');
-      const waBtn = waPhone ? '<a href="https://wa.me' + esc(waPhone) + '?text=' + waText + '" target="_blank" style="flex:1;text-align:center;background:#25D366;color:#fff;text-decoration:none;padding:8px 8px;border-radius:8px;font-weight:900;font-size:12px;">💬 WhatsApp</a>' : '';
+      const waHref = 'https://' + 'wa.me/' + esc(waPhone) + '?text=' + waText;
+      const waBtn = waPhone ? '<a href="' + waHref + '" target="_blank" style="flex:1;text-align:center;background:#25D366;color:#fff;text-decoration:none;padding:8px 8px;border-radius:8px;font-weight:900;font-size:12px;">💬 WhatsApp</a>' : '';
       const isMine = typeof currentUser !== 'undefined' && currentUser && p.authorId === currentUser.id;
-      return '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(15,23,42,0.05);display:flex;flex-direction:column;justify-content:space-between;"><div><div style="position:relative;">' + mediaBlock + '<span style="position:absolute;bottom:8px;left:8px;background:rgba(15,23,42,0.88);color:#4ade80;padding:4px 10px;border-radius:8px;font-weight:900;font-size:14px;">' + esc(priceLabel) + '</span></div><div style="padding:12px;"><div style="font-weight:800;font-size:14px;color:#0f172a;line-height:1.35;margin-bottom:6px;white-space:pre-line;">' + esc(textClean) + '</div><div style="font-size:12px;color:#64748b;">📍 ' + esc(p.country || 'AES') + ' • 👤 ' + esc(sellerName) + '</div></div></div><div style="padding:0 12px 12px 12px;display:flex;gap:6px;flex-wrap:wrap;">' + waBtn + (isMine ? '<span style="flex:1;text-align:center;background:#f1f5f9;color:#334155;padding:8px;border-radius:8px;font-size:12px;font-weight:800;">✅ Votre annonce</span>' : '<button type="button" onclick="window.openMarketSellerChat(' + p.authorId + ', \'' + esc(sellerName).replace(/'/g, '') + '\', \'' + esc(shortTitle).replace(/'/g, '') + '\')" style="flex:1;background:#1877f2;color:#fff;border:none;padding:8px 8px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">💬 Message</button>') + '</div></div>';
+      return '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(15,23,42,0.05);display:flex;flex-direction:column;justify-content:space-between;"><div><div style="position:relative;">' + mediaBlock + '<span style="position:absolute;bottom:8px;left:8px;background:rgba(15,23,42,0.9);color:#4ade80;padding:4px 10px;border-radius:8px;font-weight:900;font-size:14px;">' + esc(priceLabel) + '</span></div><div style="padding:12px;"><div style="font-weight:800;font-size:14px;color:#0f172a;line-height:1.35;margin-bottom:6px;white-space:pre-line;">' + esc(textClean) + '</div><div style="font-size:12px;color:#64748b;">📍 ' + esc(p.country || 'AES') + ' • 👤 ' + esc(sellerName) + '</div></div></div><div style="padding:0 12px 12px 12px;display:flex;gap:6px;flex-wrap:wrap;">' + waBtn + (isMine ? '<span style="flex:1;text-align:center;background:#f1f5f9;color:#334155;padding:8px;border-radius:8px;font-size:12px;font-weight:800;">✅ Votre annonce</span>' : '<button type="button" onclick="window.openMarketSellerChat(' + p.authorId + ', \'' + esc(sellerName).replace(/'/g, '') + '\', \'' + esc(shortTitle).replace(/'/g, '') + '\')" style="flex:1;background:#1877f2;color:#fff;border:none;padding:8px 8px;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer;">💬 Message</button>') + '</div></div>';
     }).join('');
     container.innerHTML = header + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">' + cards + '</div>';
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     ensureWhatsAppInput();
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.addEventListener('click', function() { setLeftMenuActive(this); });
+    });
     const catSel = document.getElementById('postCategory');
     if (catSel) catSel.addEventListener('change', syncComposerForMarket);
     if (typeof window.filterCategory === 'function') {
       const origFilter = window.filterCategory;
       window.filterCategory = function(cat, el) {
+        if (el) setLeftMenuActive(el);
         if (cat === 'MARKET') { if (typeof switchTab === 'function') switchTab('feed'); selectedCategory = 'MARKET'; syncComposerForMarket(); renderPosts(); return; }
         origFilter(cat, el); syncComposerForMarket();
       };
@@ -127,7 +130,7 @@
               card.innerHTML = card.innerHTML.replace(/\s*\[WA:[+\d\s-]+\]\s*/g, ' ');
               const bar = document.createElement('div');
               bar.style.cssText = 'padding:8px 16px 12px 16px;display:flex;gap:8px;';
-              bar.innerHTML = '<a href="https://wa.me' + cleanNum + '" target="_blank" style="background:#25D366;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:900;font-size:13px;">💬 Contacter sur WhatsApp</a>';
+              bar.innerHTML = '<a href="https://' + 'wa.me/' + cleanNum + '" target="_blank" style="background:#25D366;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:900;font-size:13px;">💬 Contacter sur WhatsApp</a>';
               card.appendChild(bar);
             }
           });
