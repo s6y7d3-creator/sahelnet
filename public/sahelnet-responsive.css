@@ -94,3 +94,10 @@ img, video, iframe, canvas, svg {
     grid-template-columns: 1fr !important;
   }
 }
+@media (max-width: 768px) {
+  #snMobileQuickMenu + div,
+  #snMobileQuickMenu ~ .mobile-tabs,
+  #snMobileQuickMenu ~ [class*="mobile-nav" i] {
+    display: none !important;
+  }
+}

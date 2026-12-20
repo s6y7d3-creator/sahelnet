@@ -224,7 +224,8 @@
       <button type="button" onclick="window.openSahelVisio && window.openSahelVisio()">📹 Visio (1000+)</button>
       <button type="button" onclick="typeof openReelsModal==='function' && openReelsModal()">🎬 Vidéos</button>
       <button type="button" onclick="typeof toggleEcoData==='function' && toggleEcoData()">📶 Éco Data</button>
-      <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/Assistance/i.test(el.textContent))el.click()})">🎧 Assistance</button>
+            <button type="button" onclick="if(typeof openSupportModal==='function'){openSupportModal()}else{document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/Assistance|Support/i.test(el.textContent))el.click()})}">💬 Support</button>
+      <button type="button" onclick="switchTab('friends')">🟢 En ligne</button>
       <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/Parrainage/i.test(el.textContent))el.click()})">🎁 Parrainage FCFA</button>
       <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/administration/i.test(el.textContent))el.click()})">🛡️ Admin</button>
       <button type="button" onclick="switchTab('profile')">⚙️ Paramètres</button>
