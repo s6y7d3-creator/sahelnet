@@ -1,32 +1,43 @@
 (function() {
-  function syncMobileMenu() {
-    if (document.getElementById('snMobileQuickMenu')) return;
-    const header = document.querySelector('header, .topbar, .navbar');
-    if (!header) return;
-    const bar = document.createElement('div');
-    bar.id = 'snMobileQuickMenu';
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.update()));
+  }
 
-    const seen = new Set();
-    const sideItems = document.querySelectorAll('aside button, aside a, .sidebar button, .sidebar a, [class*="left" i] button, [class*="menu" i] button');
-    sideItems.forEach(el => {
-      const label = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!label || label.length > 36 || seen.has(label)) return;
-      if (/^(Home|Accueil|Déconnexion|Quitter|Create)$/i.test(label)) return;
-      seen.add(label);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = label;
-      btn.onclick = () => el.click();
-      bar.appendChild(btn);
+  function injectIntoExistingMobileBar() {
+    const allBtns = Array.from(document.querySelectorAll('button, a'));
+    const vitrinesBtn = allBtns.find(el => /Vitrines/i.test(el.textContent) && el.offsetParent !== null);
+    if (!vitrinesBtn || !vitrinesBtn.parentElement) return;
+    const mobileBar = vitrinesBtn.parentElement;
+    if (mobileBar.dataset.snEnhanced === '1') return;
+    mobileBar.dataset.snEnhanced = '1';
+    mobileBar.style.overflowX = 'auto';
+    mobileBar.style.webkitOverflowScrolling = 'touch';
+
+    const targets = [
+      { match: /Cours en ligne/i, label: '🎓 Cours' },
+      { match: /Réunions vidéo|Visio/i, label: '🎥 Visio' },
+      { match: /Regarder/i, label: '🎬 Vidéos' },
+      { match: /économie de données/i, label: '📉 Éco Data' },
+      { match: /Assistance/i, label: '🎧 Assistance' },
+      { match: /Parrainage/i, label: '🎁 Parrainage' },
+      { match: /administration/i, label: '🛡️ Admin' }
+    ];
+
+    targets.forEach(t => {
+      const desktopBtn = allBtns.find(el => el !== vitrinesBtn && !mobileBar.contains(el) && t.match.test(el.textContent || ''));
+      if (!desktopBtn) return;
+      const clone = vitrinesBtn.cloneNode(true);
+      clone.textContent = t.label;
+      clone.onclick = (e) => {
+        e.preventDefault();
+        desktopBtn.click();
+      };
+      mobileBar.appendChild(clone);
     });
-
-    if (bar.children.length > 0) {
-      header.insertAdjacentElement('afterend', bar);
-    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    setTimeout(syncMobileMenu, 600);
-    setTimeout(syncMobileMenu, 1800);
+    setTimeout(injectIntoExistingMobileBar, 400);
+    setTimeout(injectIntoExistingMobileBar, 1500);
   });
 })();
