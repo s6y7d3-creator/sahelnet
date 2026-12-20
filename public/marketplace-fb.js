@@ -312,3 +312,35 @@
     });
   }, 400);
 })();
+
+// Synchronisation multilingue de la barre de navigation fixe en bas (Mobile)
+(function() {
+  const BOTTOM_NAV_I18N = {
+    fr: { home: "Accueil", reels: "Reels", friends: "Amis", messages: "Messages", profile: "Profil" },
+    en: { home: "Home", reels: "Reels", friends: "Friends", messages: "Messages", profile: "Profile" },
+    ar: { home: "الرئيسية", reels: "ريلز", friends: "الأصدقاء", messages: "الرسائل", profile: "الملف" },
+    mos: { home: "Yiri", reels: "Video", friends: "Zoodo", messages: "Koɛɛsa", profile: "Profil" },
+    bm: { home: "So", reels: "Wideyo", friends: "Teriw", messages: "Cikanw", profile: "Profil" },
+    ha: { home: "Gida", reels: "Bidiyo", friends: "Abokai", messages: "Saƙonni", profile: "Bayani" }
+  };
+
+  function syncBottomMobileNav() {
+    const lang = localStorage.getItem('sn_lang') || 'fr';
+    const d = BOTTOM_NAV_I18N[lang] || BOTTOM_NAV_I18N.fr;
+    document.querySelectorAll('nav button, .mobile-bottom-nav button, .bottom-nav button, [id*="bottom"] button, [class*="bottom"] button').forEach(btn => {
+      const oc = btn.getAttribute('onclick') || '';
+      const spans = btn.querySelectorAll('span, div');
+      const target = spans.length ? spans[spans.length - 1] : btn;
+      if (oc.includes("'feed'")) target.textContent = d.home;
+      else if (oc.includes('openReelsModal') || oc.includes("'reels'")) target.textContent = d.reels;
+      else if (oc.includes("'friends'")) target.textContent = d.friends;
+      else if (oc.includes("'messages'")) target.textContent = d.messages;
+      else if (oc.includes("'profile'")) target.textContent = d.profile;
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    syncBottomMobileNav();
+    setInterval(syncBottomMobileNav, 600);
+  });
+})();
