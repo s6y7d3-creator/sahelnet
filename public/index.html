@@ -565,12 +565,12 @@
     }
 
     function switchTab(tab) { const sm = document.getElementById('view-sahel-mega'); if (sm) sm.classList.add('hidden');
-      ['feed', 'vitrines', 'friends', 'messages', 'notifications', 'profile'].forEach(t => {
+      ['feed', 'vitrines', 'friends', 'messages', 'notifications', 'profile', 'groups'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
       });
       document.getElementById('view-' + tab).classList.remove('hidden');
       document.getElementById('profileHeaderCard').classList.toggle('hidden', tab !== 'profile');
-      if (tab === 'notifications') markNotifsRead();
+      if (tab === 'notifications') markNotifsRead(); if (tab === 'feed' && !window._keepMarketCat) { selectedCategory = 'ALL'; if (typeof renderPosts === 'function') renderPosts(); }
     }
 
     function filterCountry(country, el) {
@@ -624,7 +624,7 @@
   return out;
 }
 async function createPost() {
-  const waVal = (document.getElementById('postWhatsapp')?.value || '').trim(); const content = document.getElementById('postContent').value + (waVal ? ' [WA:' + waVal + ']' : '');
+  const _pVal = (document.getElementById('postPrice')?.value || '').trim(); const _wVal = (document.getElementById('postWhatsapp')?.value || '').trim(); const _isM = (typeof selectedCategory !== 'undefined' && selectedCategory === 'MARKET') || document.getElementById('postCategory')?.value === 'MARKET' || Boolean(_pVal) || Boolean(_wVal); const content = document.getElementById('postContent').value + (_isM ? ' [MKT:' + _pVal + '|' + _wVal + ']' : '');
   const country = document.getElementById('postCountry').value;
   const category = ((typeof selectedCategory !== 'undefined' && selectedCategory === 'MARKET') || document.getElementById('postCategory').value === 'MARKET' || document.getElementById('postPrice').value || (document.getElementById('postWhatsapp')?.value || '').trim()) ? 'MARKET' : document.getElementById('postCategory').value;
   const pt = document.getElementById('postType');
@@ -1265,6 +1265,6 @@ async function loadPosts() {
 <script src="/fb-media-suite.js?v=6"></script>
   <script src="/fb-stories-bar.js?v=7"></script>
   <script src="/academy-visio-files.js?v=3"></script>
-  <script src="/marketplace-fb.js?v=4"></script>
+  <script src="/marketplace-fb.js?v=5"></script>
 </body>
 </html>
