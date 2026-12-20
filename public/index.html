@@ -228,7 +228,7 @@
       <button type="button" onclick="switchTab('friends')">🟢 En ligne</button>
       <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/Parrainage/i.test(el.textContent))el.click()})">🎁 Parrainage FCFA</button>
       <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/administration/i.test(el.textContent))el.click()})">🛡️ Admin</button>
-      <button type="button" onclick="switchTab('profile')">⚙️ Paramètres</button>
+      <button type="button" onclick="if(typeof window.openFacebookSettings==='function'){window.openFacebookSettings('account')}else{switchTab('profile')}">⚙️ Paramètres</button>
     </div>
 
     <div class="layout">
