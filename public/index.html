@@ -369,22 +369,72 @@
         </div>
 
         <!-- VUE MESSAGES -->
+        <!-- VUE MESSAGES MODERNE (WHATSAPP+ MOBILE & PC) -->
         <div id="view-messages" class="hidden">
-          <div class="card" style="padding:20px;">
-            <h3 style="margin-bottom:14px;">💬 Messagerie Privée AES</h3>
-            <div style="display:flex;gap:16px;min-height:320px;">
-              <div id="chatUsersList" style="width:180px;border-right:1px solid var(--border);padding-right:10px;"></div>
-              <div style="flex:1;display:flex;flex-direction:column;">
-                <div id="chatBox" style="flex:1;overflow-y:auto;padding:10px;background:#f8fafc;border-radius:8px;margin-bottom:10px;">Sélectionnez un membre pour discuter</div>
-                <div style="display:flex;gap:8px;">
-                  <input type="text" id="chatInput" placeholder="Écrire un message..." style="flex:1;padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />
-                  <button class="btn-action btn-blue" onclick="sendMessage()">Envoyer</button>
+          <style>
+            .sn-chat-shell { background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 4px 20px rgba(15,23,42,0.08); border:1px solid #e2e8f0; display:flex; height:calc(100vh - 175px); min-height:460px; max-height:740px; }
+            .sn-chat-sidebar { width:310px; border-right:1px solid #e2e8f0; display:flex; flex-direction:column; background:#ffffff; }
+            .sn-chat-side-head { padding:14px 16px; background:linear-gradient(135deg,#065f46,#0f766e); color:#fff; }
+            .sn-chat-search { width:100%; margin-top:10px; padding:9px 14px; border-radius:99px; border:none; outline:none; font-size:13px; background:rgba(255,255,255,0.95); color:#0f172a; }
+            .sn-chat-list { flex:1; overflow-y:auto; padding:6px; }
+            .sn-chat-user-row { display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:12px; cursor:pointer; transition:background .15s; border-bottom:1px solid #f1f5f9; }
+            .sn-chat-user-row:hover, .sn-chat-user-row.active { background:#ecfdf5; }
+            .sn-chat-av { width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#16a34a,#0284c7); color:#fff; font-weight:900; font-size:17px; display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; }
+            .sn-chat-av::after { content:''; position:absolute; bottom:1px; right:1px; width:11px; height:11px; border-radius:50%; background:#22c55e; border:2px solid #fff; }
+            .sn-chat-main { flex:1; display:flex; flex-direction:column; background:#efeae2; position:relative; min-width:0; }
+            .sn-chat-topbar { display:flex; align-items:center; gap:10px; padding:10px 14px; background:#075e54; color:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.12); z-index:2; }
+            .sn-chat-back { display:none; background:rgba(255,255,255,0.18); color:#fff; border:none; width:36px; height:36px; border-radius:50%; font-size:18px; font-weight:900; cursor:pointer; align-items:center; justify-content:center; flex-shrink:0; }
+            #chatBox { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:8px; background:radial-gradient(circle at 20% 20%, rgba(255,255,255,0.45), transparent 60%), #efeae2; }
+            .sn-bubble { max-width:80%; padding:10px 14px; border-radius:16px; font-size:14.5px; line-height:1.42; box-shadow:0 1px 2px rgba(0,0,0,0.12); word-wrap:break-word; position:relative; }
+            .sn-bubble-me { align-self:flex-end; background:#d9fdd3; color:#111b21; border-bottom-right-radius:4px; }
+            .sn-bubble-them { align-self:flex-start; background:#ffffff; color:#111b21; border-bottom-left-radius:4px; }
+            .sn-bubble-meta { display:block; text-align:right; font-size:10.5px; color:#667781; margin-top:4px; }
+            .sn-chat-composer { display:flex; align-items:center; gap:8px; padding:10px 12px; background:#f0f2f5; border-top:1px solid #d1d7db; }
+            #chatInput { flex:1; padding:11px 16px; border:none; border-radius:99px; font-size:14px; outline:none; background:#fff; color:#111b21; min-width:0; }
+            .sn-chat-send-btn { width:44px; height:44px; border-radius:50%; border:none; background:#00a884; color:#fff; font-size:18px; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 2px 6px rgba(0,168,132,0.35); }
+            @media (max-width: 820px) {
+              .sn-chat-shell { height:calc(100vh - 155px); border-radius:12px; }
+              .sn-chat-sidebar { width:100%; border-right:none; }
+              .sn-chat-main { display:none; width:100%; }
+              .sn-chat-shell.in-conversation .sn-chat-sidebar { display:none; }
+              .sn-chat-shell.in-conversation .sn-chat-main { display:flex; }
+              .sn-chat-back { display:inline-flex; }
+            }
+          </style>
+          <div id="snChatShell" class="sn-chat-shell">
+            <div class="sn-chat-sidebar">
+              <div class="sn-chat-side-head">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:17px;">💬 Discussions AES</strong>
+                  <span style="font-size:11px;background:rgba(255,255,255,0.2);padding:3px 9px;border-radius:99px;">Chiffré & Rapide</span>
                 </div>
+                <input type="text" id="snChatFilterInput" oninput="window.filterSnChatUsers(this.value)" class="sn-chat-search" placeholder="🔍 Rechercher un membre..." />
+              </div>
+              <div id="chatUsersList" class="sn-chat-list"></div>
+            </div>
+            <div class="sn-chat-main">
+              <div class="sn-chat-topbar">
+                <button type="button" class="sn-chat-back" onclick="window.closeMobileChatRoom()" title="Retour aux discussions">←</button>
+                <div id="snActiveChatAv" class="sn-chat-av" style="width:38px;height:38px;font-size:15px;">💬</div>
+                <div style="flex:1;min-width:0;">
+                  <div id="snActiveChatName" style="font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Messagerie Privée AES</div>
+                  <div id="snActiveChatStatus" style="font-size:11.5px;color:#a7f3d0;">Sélectionnez un contact pour discuter</div>
+                </div>
+              </div>
+              <div id="chatBox">
+                <div style="margin:auto;text-align:center;background:rgba(255,255,255,0.88);padding:20px;border-radius:16px;max-width:280px;color:#334155;">
+                  <div style="font-size:34px;margin-bottom:6px;">💬</div>
+                  <div style="font-weight:800;margin-bottom:4px;">Messagerie SAHELNET</div>
+                  <div style="font-size:12.5px;">Choisissez un membre pour démarrer une conversation instantanée.</div>
+                </div>
+              </div>
+              <div class="sn-chat-composer">
+                <input type="text" id="chatInput" onkeypress="if(event.key==='Enter')sendMessage()" placeholder="Écrire un message..." />
+                <button type="button" class="sn-chat-send-btn" onclick="sendMessage()" title="Envoyer">➤</button>
               </div>
             </div>
           </div>
         </div>
-
         <!-- VUE NOTIFICATIONS -->
         <div id="view-notifications" class="hidden">
           <div class="card" style="padding:20px;">
@@ -888,9 +938,37 @@ async function loadPosts() {
       : `<button class="btn-action btn-blue" style="padding:6px 12px;font-size:13px;" onclick="addFriend(${u.id})">+ Ajouter</button>`}
         </div>`).join('');
 
-      document.getElementById('chatUsersList').innerHTML = users.map(u => `
-        <div class="contact-item" onclick="startChat(${u.id})"><strong>${u.name}</strong></div>`).join('');
+      window._snChatUsersCache = users;
+      window.renderSnChatUsersList(users);
     }
+
+    window.renderSnChatUsersList = function(list) {
+      const box = document.getElementById('chatUsersList');
+      if (!box) return;
+      box.innerHTML = (list || []).map(u => {
+        const ini = (u.name || 'S').trim().charAt(0).toUpperCase();
+        const isAct = (typeof activeChatUserId !== 'undefined' && activeChatUserId === u.id) ? ' active' : '';
+        return `<div class="sn-chat-user-row${isAct}" onclick="startChat(${u.id})">
+          <div class="sn-chat-av">${ini}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:800;font-size:14.5px;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.name}</div>
+            <div style="font-size:12px;color:#16a34a;font-weight:600;">● En ligne • Appuyer pour discuter</div>
+          </div>
+          <span style="color:#94a3b8;font-weight:900;font-size:16px;">›</span>
+        </div>`;
+      }).join('') || '<div style="padding:20px;text-align:center;color:#64748b;">Aucun membre trouvé.</div>';
+    };
+
+    window.filterSnChatUsers = function(q) {
+      const term = (q || '').toLowerCase().trim();
+      const all = window._snChatUsersCache || [];
+      window.renderSnChatUsersList(term ? all.filter(u => (u.name || '').toLowerCase().includes(term)) : all);
+    };
+
+    window.closeMobileChatRoom = function() {
+      const sh = document.getElementById('snChatShell');
+      if (sh) sh.classList.remove('in-conversation');
+    };
 
     async function respondFriend(requestId, action) {
       const r = await api('/api/friends/respond', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ requestId, action }) });
@@ -904,15 +982,31 @@ async function loadPosts() {
     async function startChat(userId) {
       activeChatUserId = userId;
       switchTab('messages');
+      const sh = document.getElementById('snChatShell');
+      if (sh) sh.classList.add('in-conversation');
+      const targetUser = (window._snChatUsersCache || []).find(x => x.id === userId);
+      if (targetUser) {
+        const av = document.getElementById('snActiveChatAv');
+        const nm = document.getElementById('snActiveChatName');
+        const st = document.getElementById('snActiveChatStatus');
+        if (av) av.textContent = (targetUser.name || 'S').trim().charAt(0).toUpperCase();
+        if (nm) nm.textContent = targetUser.name;
+        if (st) st.textContent = '● En ligne maintenant';
+      }
+      if (window._snChatUsersCache) window.renderSnChatUsersList(window._snChatUsersCache);
       const res = await api('/api/messages/' + userId);
       if (res.ok) {
         const msgs = await res.json();
-        document.getElementById('chatBox').innerHTML = msgs.map(m => `
-          <div style="margin-bottom:8px;text-align:${m.senderId === currentUser.id ? 'right' : 'left'};">
-            <span style="display:inline-block;padding:8px 12px;border-radius:12px;background:${m.senderId === currentUser.id ? '#1877f2' : '#e4e6eb'};color:${m.senderId === currentUser.id ? '#fff' : '#000'};">
-              ${m.content}
-            </span>
-          </div>`).join('') || 'Aucun message pour le moment.';
+        const box = document.getElementById('chatBox');
+        box.innerHTML = msgs.map(m => {
+          const isMe = m.senderId === currentUser.id;
+          const timeStr = m.createdAt ? new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          return `<div class="sn-bubble ${isMe ? 'sn-bubble-me' : 'sn-bubble-them'}">
+            <div>${m.content}</div>
+            <span class="sn-bubble-meta">${timeStr} ${isMe ? '✓✓' : ''}</span>
+          </div>`;
+        }).join('') || '<div style="margin:auto;background:rgba(255,255,255,0.85);padding:10px 16px;border-radius:12px;font-size:13px;color:#475569;">👋 Dites bonjour pour lancer la discussion !</div>';
+        box.scrollTop = box.scrollHeight;
       }
     }
 
@@ -1326,6 +1420,7 @@ async function loadPosts() {
   </script>
 </body>
 </html>
+
 
 
 
