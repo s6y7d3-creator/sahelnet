@@ -905,6 +905,41 @@ app.post('/api/profile/details', auth, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
+
+// === RELAIS TEMPS REEL VISIOCONFERENCE (WEBRTC + CHAT + PARTICIPANTS) ===
+const visioLiveRooms = new Map();
+function getVisioRoomState(slug) {
+  const key = String(slug || 'SAHELNET-CONF-AES').replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!visioLiveRooms.has(key)) {
+    visioLiveRooms.set(key, { peers: new Map(), signals: [], messages: [] });
+  }
+  const rm = visioLiveRooms.get(key);
+  const now = Date.now();
+  for (const [pid, info] of rm.peers.entries()) {
+    if (now - info.lastSeen > 15000) rm.peers.delete(pid);
+  }
+  rm.signals = rm.signals.filter(s => now - s.ts < 20000);
+  if (rm.messages.length > 100) rm.messages = rm.messages.slice(-100);
+  return rm;
+}
+
+app.post('/api/visio/:slug/signal', (req, res) => {
+  const rm = getVisioRoomState(req.params.slug);
+  const { peerId, name, hand, target, signal, chat } = req.body || {};
+  if (peerId) {
+    rm.peers.set(String(peerId), { peerId: String(peerId), name: String(name || 'Participant'), hand: !!hand, lastSeen: Date.now() });
+  }
+  if (signal && peerId) {
+    rm.signals.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), from: String(peerId), fromName: String(name || 'Participant'), target: target ? String(target) : null, signal, ts: Date.now() });
+  }
+  if (chat && String(chat).trim()) {
+    rm.messages.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), author: String(name || 'Participant'), text: String(chat).trim().slice(0, 500), ts: Date.now() });
+  }
+  const peers = Array.from(rm.peers.values());
+  const signals = peerId ? rm.signals.filter(s => s.from !== String(peerId) && (!s.target || s.target === String(peerId))) : [];
+  res.json({ ok: true, peers, signals, messages: rm.messages });
+});
+
 app.listen(PORT, () => {
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
