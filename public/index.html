@@ -912,6 +912,8 @@ async function loadPosts() {
     }
 
     async function loadUsers() {
+      if (window._snFilterOnlineOnly) return;
+      const _ft = document.querySelector('#view-friends h3'); if (_ft) _ft.textContent = '👥 Membres SAHELNET & Demandes d\'amis';
       const res = await api('/api/users');
       if (!res.ok) return;
       const users = await res.json();
@@ -984,17 +986,19 @@ async function loadPosts() {
     }
 
         window.openOnlineFriendsOnly = async function() {
+      window._snFilterOnlineOnly = true;
       switchTab('friends');
       const box = document.getElementById('usersList');
       if (!box) return;
       box.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;">Recherche de vos amis en ligne...</div>';
       const res = await api('/api/users');
       const users = res.ok ? await res.json() : [];
+      window._snFilterOnlineOnly = false;
       const onlineFriends = users.filter(u => u.relation === 'FRIENDS' && u.isOnline);
       const cardTitle = box.closest('.card')?.querySelector('h3');
       if (cardTitle) cardTitle.textContent = '🟢 Amis en ligne (' + onlineFriends.length + ')';
       if (!onlineFriends.length) {
-        box.innerHTML = '<div style="padding:24px;text-align:center;color:#64748b;"><div style="font-size:32px;margin-bottom:6px;">😴</div><b>Aucun ami connecté pour le moment</b><div style="font-size:12.5px;margin-top:4px;">Dès qu’un de vos amis se connectera sur SAHELNET, il apparaîtra ici avec un point vert.</div></div>';
+        box.innerHTML = '<div style="padding:24px;text-align:center;color:#64748b;"><div style="font-size:32px;margin-bottom:6px;">😴</div><b>Aucun ami connecté pour le moment</b><div style="font-size:12.5px;margin-top:4px;">Dès qu’un de vos amis se connectera sur SAHELNET, il apparaîtra ici avec un point vert.</div><button class="btn-action btn-gray" style="margin-top:12px;" onclick="loadUsers()">Voir tous les membres</button></div>';
         return;
       }
       box.innerHTML = onlineFriends.map(u => `
@@ -1466,6 +1470,7 @@ async function loadPosts() {
   </script>
 </body>
 </html>
+
 
 
 
