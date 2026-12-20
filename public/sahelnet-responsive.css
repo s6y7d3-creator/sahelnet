@@ -95,9 +95,10 @@ img, video, iframe, canvas, svg {
   }
 }
 @media (max-width: 768px) {
-  #snMobileQuickMenu + div,
-  #snMobileQuickMenu ~ .mobile-tabs,
-  #snMobileQuickMenu ~ [class*="mobile-nav" i] {
+  .layout .mobile-tabs,
+  .layout [class*="mobile-tabs" i],
+  .layout [class*="mobile-quick" i],
+  .layout [class*="mobile-strip" i] {
     display: none !important;
   }
 }
