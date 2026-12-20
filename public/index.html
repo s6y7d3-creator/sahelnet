@@ -626,7 +626,7 @@
 async function createPost() {
   const content = document.getElementById('postContent').value;
   const country = document.getElementById('postCountry').value;
-  const category = document.getElementById('postCategory').value;
+  const category = (typeof selectedCategory !== 'undefined' && selectedCategory === 'MARKET') ? 'MARKET' : document.getElementById('postCategory').value;
   const pt = document.getElementById('postType');
   const postType = pt ? pt.value : 'STANDARD';
   const priceFcfa = document.getElementById('postPrice').value;
@@ -1265,5 +1265,6 @@ async function loadPosts() {
 <script src="/fb-media-suite.js?v=6"></script>
   <script src="/fb-stories-bar.js?v=7"></script>
   <script src="/academy-visio-files.js?v=3"></script>
+  <script src="/marketplace-fb.js?v=1"></script>
 </body>
 </html>
