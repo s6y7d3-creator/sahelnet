@@ -61,7 +61,7 @@
     "Sujet de la conférence...": { en: "Meeting topic...", ar: "موضوع المؤتمر...", mos: "Tigsgo yelle...", bm: "Lajɛ barokun...", ha: "Batun taro..." }
   };
 
-  function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+  function norm(s) { return String(s || '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); }
   const REV = {};
   Object.keys(MAP).forEach(fr => {
     REV[norm(fr)] = fr;
@@ -73,46 +73,31 @@
     Object.values(PH_MAP[fr]).forEach(tr => { PH_REV[norm(tr)] = fr; });
   });
 
-  function beautifyMarketplaceCards() {
-    document.querySelectorAll('.card p, .card div, .post-content').forEach(el => {
-      if (el.children.length > 0 || el.dataset.snMktFixed) return;
-      const raw = el.textContent || '';
-      const hasTag = /\[(MKT|WA):[^\]]+\]/i.test(raw);
-      const isMarketPost = hasTag || /\b\d[\d\s]{2,}\s*(FCFA|F\b)/i.test(raw) || /poulet local 5000|farine de ble/i.test(raw);
-      if (!isMarketPost || raw.length > 350) return;
-
-      el.dataset.snMktFixed = '1';
-      let clean = raw;
-      let price = '';
-      let phone = '';
-
-      const mkt = clean.match(/\[MKT:([^|\]]+)(?:\|([^\]]+))?\]/i);
-      if (mkt) {
-        clean = clean.replace(mkt[0], '').trim();
-        price = mkt[1].trim();
-        if (mkt[2]) phone = mkt[2].trim();
-      }
-      const wa = clean.match(/\[WA:([^\]]+)\]/i);
-      if (wa) {
-        clean = clean.replace(wa[0], '').trim();
-        if (!phone) phone = wa[1].trim();
-      }
-      if (!price) {
-        const pm = clean.match(/\b(\d{3,})\b/);
-        if (pm) price = pm[1];
-      }
-
-      let badges = '';
-      if (price) {
-        badges += '<span style="display:inline-block;background:#dcfce7;color:#15803d;font-weight:900;padding:4px 12px;border-radius:99px;font-size:12px;margin:6px 6px 0 0;">🏷️ ' + price + ' FCFA</span>';
-      }
-      if (phone) {
-        const digits = phone.replace(/\D/g, '');
-        const waNum = digits.length <= 8 ? ('226' + digits) : digits;
-        badges += '<a href="https://wa.me' + waNum + '" target="_blank" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;font-weight:800;padding:5px 14px;border-radius:99px;font-size:12px;margin-top:6px;">💬 Commander sur WhatsApp (' + phone + ')</a>';
-      }
-      if (badges) {
-        el.innerHTML = '<div style="font-weight:600;">' + clean + '</div><div>' + badges + '</div>';
+    function beautifyMarketplaceCards() {
+    document.querySelectorAll('.card').forEach(card => {
+      if (card.dataset.snMktCardDone) return;
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, null);
+      let n;
+      while ((n = walker.nextNode())) {
+        const raw = n.nodeValue || '';
+        if (!/\[(MKT|WA):[^\]]+\]/i.test(raw)) continue;
+        card.dataset.snMktCardDone = '1';
+        let clean = raw, price = '', phone = '';
+        const mkt = clean.match(/\[MKT:([^|\]]+)(?:\|([^\]]+))?\]/i);
+        if (mkt) { clean = clean.replace(mkt[0], '').trim(); price = mkt[1].trim(); if (mkt[2]) phone = mkt[2].trim(); }
+        const wa = clean.match(/\[WA:([^\]]+)\]/i);
+        if (wa) { clean = clean.replace(wa[0], '').trim(); if (!phone) phone = wa[1].trim(); }
+        const wrap = document.createElement('div');
+        let badges = '';
+        if (price) badges += '<span style="display:inline-block;background:#dcfce7;color:#15803d;font-weight:900;padding:4px 12px;border-radius:99px;font-size:12px;margin:6px 6px 0 0;">🏷️ ' + price + ' FCFA</span>';
+        if (phone) {
+          const d = phone.replace(/\D/g, '');
+          const waNum = d.length <= 8 ? ('226' + d) : d;
+          badges += '<a href="https://wa.me' + waNum + '" target="_blank" rel="noopener" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;font-weight:800;padding:5px 14px;border-radius:99px;font-size:12px;margin-top:6px;">💬 WhatsApp (' + phone + ')</a>';
+        }
+        wrap.innerHTML = '<div style="font-weight:600;">' + clean + '</div>' + (badges ? '<div>' + badges + '</div>' : '');
+        n.parentNode.replaceChild(wrap, n);
+        break;
       }
     });
   }
