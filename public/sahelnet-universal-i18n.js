@@ -34,6 +34,14 @@
     "Publication": { en: "Post", ar: "منشور", mos: "Koɛɛga", bm: "Bɔli", ha: "Rubutu" },
     "Actualité / Discussion": { en: "News / Discussion", ar: "أخبار / نقاش", mos: "Kibare / Sõsgre", bm: "Kunnafoni / Baro", ha: "Labarai / Tattaunawa" },
     "Photo / Vidéo": { en: "Photo / Video", ar: "صورة / فيديو", mos: "Foto / Video", bm: "Ja / Wideyo", ha: "Hoto / Bidiyo" },
+        "Visioconférences SAHELNET (1 000 à 10 000+ participants)": { en: "SAHELNET Video Meetings (1,000 to 10,000+ participants)", ar: "مؤتمرات فيديو SAHELNET (1000 إلى +10000 مشارك)", mos: "SAHELNET Video tigsgo (neb 1 000 hali 10 000+)", bm: "SAHELNET Wideyo lajɛ (mɔgɔ 1 000 fo 10 000+)", ha: "Taron Bidiyo na SAHELNET (mutane 1,000 zuwa 10,000+)" },
+    "Créez une salle haute capacité et partagez le lien d'invitation à des milliers de personnes.": { en: "Create a high-capacity room and share the invite link with thousands of people.", ar: "أنشئ غرفة عالية السعة وشارك رابط الدعوة مع الآلاف.", mos: "Naan-y tigs-zĩig n pʋɩ bool-sɛbrã ne neb tusa.", bm: "Lajɛyɔrɔ ba dabɔ ka weleli sira tila mɔgɔ waaw ma.", ha: "Ƙirƙiri babban ɗaki kuma raba hanyar gayyata ga dubban mutane." },
+    "Créer & Générer le lien": { en: "Create & Generate Link", ar: "إنشاء وتوليد الرابط", mos: "Naan-y la yɩɩs lɛɛn", bm: "A dabɔ ka sira bɔ", ha: "Ƙirƙira & Samar da Hanyar Haɗi" },
+    "Copier lien": { en: "Copy Link", ar: "نسخ الرابط", mos: "Rɩk lɛɛnã", bm: "Sira ta", ha: "Kwafi hanyar haɗi" },
+    "Rejoindre": { en: "Join", ar: "انضمام", mos: "Kẽ tigsgo", bm: "Don lajɛ la", ha: "Shiga" },
+    "5 000 participants": { en: "5,000 participants", ar: "5000 مشارك", mos: "Neb 5 000", bm: "Mɔgɔ 5 000", ha: "Mutane 5,000" },
+    "1 000 participants": { en: "1,000 participants", ar: "1000 مشارك", mos: "Neb 1 000", bm: "Mɔgɔ 1 000", ha: "Mutane 1,000" },
+    "10 000+ participants": { en: "10,000+ participants", ar: "+10000 مشارك", mos: "Neb 10 000+", bm: "Mɔgɔ 10 000+", ha: "Mutane 10,000+" },
     "Publier": { en: "Post", ar: "نشر", mos: "Yiis koɛɛga", bm: "A bɔ kɛnɛ kan", ha: "Wallafa" },
     "Contacts en ligne": { en: "Online Contacts", ar: "جهات الاتصال المتصلة", mos: "Zoodo rãmb sẽn be", bm: "Teri minw bɛ yen", ha: "Abokan da ke kan layi" },
     "Aucun autre membre connecté en ce moment.": { en: "No other member online right now.", ar: "لا يوجد أعضاء آخرون متصلون حالياً.", mos: "Ned a to ka be masã ye.", bm: "Mɔgɔ wɛrɛ tɛ yen sisan.", ha: "Babu wani memba a kan layi yanzu." },
@@ -73,6 +81,7 @@
         "Que vendez-vous ? (Titre, état, quartier/ville...)": { en: "What are you selling? (Title, condition, city...)", ar: "ماذا تبيع؟ (العنوان، الحالة، المدينة...)", mos: "Bõe la y koosd-a? (Yʋʋre, tẽnga...)", bm: "I bɛ mun feere? (Tɔgɔ, dugu...)", ha: "Me kake sayarwa? (Suna, birni...)" },
     "Prix en FCFA (ex: 15000)": { en: "Price in FCFA (e.g. 15000)", ar: "السعر بالفرنك (مثال: 15000)", mos: "Ligdi FCFA (makre: 15000)", bm: "Sɔngɔ FCFA la (misali: 15000)", ha: "Farashi a FCFA (misali: 15000)" },
     "WhatsApp vendeur (ex: 70123456)": { en: "Seller WhatsApp (e.g. 70123456)", ar: "واتساب البائع (مثال: 70123456)", mos: "Koosd WhatsApp (makre: 70123456)", bm: "Feerekɛla WhatsApp (70123456)", ha: "WhatsApp na mai sayarwa (70123456)" },
+    "Sujet de la conférence...": { en: "Meeting topic...", ar: "موضوع المؤتمر...", mos: "Tigsgo yelle...", bm: "Lajɛ barokun...", ha: "Batun taro..." },
     "Prix en FCFA (option)": { en: "Price in FCFA (optional)", ar: "السعر بالفرنك (اختياري)", mos: "Ligdi FCFA (sã n datame)", bm: "Sɔngɔ FCFA la (n'i b'a fɛ)", ha: "Farashi a FCFA (zaɓi)" },
     "Rechercher un paramètre...": { en: "Search a setting...", ar: "البحث في الإعدادات...", mos: "Bao sõngre...", bm: "Labɛnni ɲini...", ha: "Bincika saiti..." }
   };
