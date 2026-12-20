@@ -166,21 +166,11 @@
     const rooms = r.ok ? await r.json() : [];
     box.innerHTML = rooms.length ? rooms.map(rm => {
       const inviteUrl = window.location.origin + '/?visio=' + encodeURIComponent(rm.slug) + '&title=' + encodeURIComponent(rm.title);
-      return '<div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:10px;background:#fff;"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div><div style="font-weight:900;font-size:16px;">🔴 ' + esc(rm.title) + '</div><div style="font-size:12px;color:var(--muted);">Hôte : <b>' + esc(rm.hostName) + '</b> • Capacité : <b>' + Number(rm.maxParticipants).toLocaleString() + ' personnes</b></div></div><div style="display:flex;gap:8px;"><button onclick="navigator.clipboard.writeText(\'' + inviteUrl + '\');alert(\'Lien copié !\');" style="background:#f1f5f9;border:1px solid #cbd5e1;padding:8px 12px;border-radius:8px;font-weight:800;cursor:pointer;">🔗 Copier lien</button><button onclick="window.joinVisioCall(\'' + esc(rm.slug) + '\',\'' + esc(rm.title) + '\')" style="background:#dc2626;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:900;cursor:pointer;">📹 Rejoindre</button></div></div><div style="margin-top:6px;font-size:11px;color:#334155;word-break:break-all;">Lien : <b>' + inviteUrl + '</b></div></div>';
-    }).join('') : 'Aucune visioconférence ouverte.';
-  };
-
-  window.joinVisioCall = function(slug, title) {
-    let ov = document.getElementById('sahelVisioOverlay');
-    if (ov) ov.remove();
-    const userName = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : 'Participant SAHELNET';
-    const inviteUrl = window.location.origin + '/?visio=' + encodeURIComponent(slug) + '&title=' + encodeURIComponent(title);
-    const jitsiUrl = 'https://about:blank' + encodeURIComponent(slug) + '#userInfo.displayName="' + encodeURIComponent(userName) + '"&config.prejoinPageEnabled=false';
-    ov = document.createElement('div');
-    ov.id = 'sahelVisioOverlay';
-    ov.style.cssText = 'position:fixed;inset:0;background:#0f172a;z-index:100050;display:flex;flex-direction:column;';
-    ov.innerHTML = '<div style="padding:10px 16px;background:#1e293b;color:#fff;display:flex;justify-content:space-between;align-items:center;"><div style="font-weight:900;">📹 ' + esc(title) + '</div><div style="display:flex;gap:8px;"><button onclick="navigator.clipboard.writeText(\'' + inviteUrl + '\');alert(\'Lien copié !\');" style="background:#1877f2;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:800;cursor:pointer;">🔗 Inviter</button><button onclick="document.getElementById(\'sahelVisioOverlay\').remove()" style="background:#dc2626;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:900;cursor:pointer;">Quitter</button></div></div><iframe src="' + jitsiUrl + '" allow="camera; microphone; fullscreen; display-capture; autoplay" style="flex:1;width:100%;border:none;"></iframe>';
-    document.body.appendChild(ov);
+      return '<div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:10px;background:#fff;"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div><div style="font-weight:900;font-size:16px;">🔴 ' + esc(rm.title) + '</div><div style="font-size:12px;color:var(--muted);">Hôte : <b>' + esc(rm.hostName) + '</b> • Capacité : <b>' + Number(rm.maxParticipants).toLocaleString() + ' personnes</b></div></div><div style="display:flex;gap:8px;"><button onclick="navigator.clipboard.writeText(\'' + inviteUrl + '\');alert(\'Lien copié !\');" style="background:#f1f5f9;border:1px solid #cbd5e1;padding:8px 12px;border-radius:8px;font-weight:800;cursor:pointer;">🔗 Copier lien</button><button onclick="window.joinVisioCall = function(slug, title) {
+    if (typeof window.openSahelnetGoogleMeet === 'function') {
+      return window.openSahelnetGoogleMeet(slug, title);
+    }
+    alert('Chargement de la salle Google Meet SAHELNET...');
   };
 
   document.addEventListener('DOMContentLoaded', () => {
