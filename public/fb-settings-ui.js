@@ -277,7 +277,9 @@
     await loadSettingsData();
     renderSettingsView();
   };
-  window.renderSettingsView = function() {
+  window.backToSettingsMain = function() { state.subPage = false; renderSettingsView(); };
+  window.backToSettingsMain = function() { state.subPage = false; renderSettingsView(); };
+  function renderSettingsView() {
     syncUserFromGlobal();
     const v = getViewContainer();
     const u = state.user || {};
@@ -357,7 +359,7 @@
       '<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;">' +
         '<div class="card" style="padding:12px;flex:' + (window.innerWidth <= 768 ? '1 1 100%' : '0 0 245px') + ';min-width:220px;' + (window.innerWidth <= 768 && state.subPage ? 'display:none;' : '') + '"><input type="search" value="' + esc(state.q) + '" oninput="window._fbSearchSet(this.value)" placeholder="🔍 Rechercher un paramètre..." style="width:100%;padding:9px 12px;border-radius:99px;border:1px solid #cbd5e1;margin-bottom:10px;font-size:13px;" />' + navHtml + '</div>' +
         '<div class="card" style="padding:18px;flex:1 1 320px;min-width:0;' + (window.innerWidth <= 768 && !state.subPage ? 'display:none;' : '') + '">' +
-        (state.subPage ? '<button type="button" onclick="state.subPage = false; window.renderSettingsView();" style="background:#e2e8f0;color:#0f172a;border:none;padding:8px 14px;border-radius:10px;font-weight:800;margin-bottom:14px;cursor:pointer;">← Retour aux paramètres</button>' : '') +
+        (state.subPage ? '<button type="button" onclick="window.backToSettingsMain()" style="background:#e2e8f0;color:#0f172a;border:none;padding:8px 14px;border-radius:10px;font-weight:800;margin-bottom:14px;cursor:pointer;">← Retour aux paramètres</button>' : '') +
         panel +
       '</div>' +
       '</div>';
@@ -384,4 +386,6 @@
     setTimeout(() => { syncUserFromGlobal(); applyLanguageAndTheme(state.prefs); loadSettingsData(); }, 600);
   });
 })();
+
+
 
