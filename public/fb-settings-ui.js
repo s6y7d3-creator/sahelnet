@@ -295,7 +295,7 @@
 
     const navHtml = navItems.map(it => {
       const act = state.tab === it.id;
-      return '<div onclick="window.openFacebookSettings(\'' + it.id + '\')" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;margin-bottom:4px;background:' + (act ? '#e7f3ff' : 'transparent') + ';color:' + (act ? '#1877f2' : 'inherit') + ';font-weight:' + (act ? '800' : '600') + ';"><span style="width:34px;height:34px;border-radius:50%;background:' + (act ? '#1877f2' : '#f1f5f9') + ';color:' + (act ? '#fff' : '#0f172a') + ';display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">' + it.icon + '</span><div><div style="font-size:13px;line-height:1.2;">' + esc(it.label) + '</div><div style="font-size:11px;opacity:.72;font-weight:500;">' + esc(it.desc) + '</div></div></div>';
+      return '<div onclick="window.openFacebookSettings(\'' + it.id + '\', true)" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;margin-bottom:4px;background:' + (act ? '#e7f3ff' : 'transparent') + ';color:' + (act ? '#1877f2' : 'inherit') + ';font-weight:' + (act ? '800' : '600') + ';"><span style="width:34px;height:34px;border-radius:50%;background:' + (act ? '#1877f2' : '#f1f5f9') + ';color:' + (act ? '#fff' : '#0f172a') + ';display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">' + it.icon + '</span><div><div style="font-size:13px;line-height:1.2;">' + esc(it.label) + '</div><div style="font-size:11px;opacity:.72;font-weight:500;">' + esc(it.desc) + '</div></div></div>';
     }).join('');
 
     let panel = '';
