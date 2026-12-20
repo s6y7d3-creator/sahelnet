@@ -227,6 +227,7 @@
       <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/Assistance/i.test(el.textContent))el.click()})">🎧 Assistance</button>
       <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/Parrainage/i.test(el.textContent))el.click()})">🎁 Parrainage FCFA</button>
       <button type="button" onclick="document.querySelectorAll('.left-sidebar .menu-item').forEach(el=>{if(/administration/i.test(el.textContent))el.click()})">🛡️ Admin</button>
+      <button type="button" onclick="switchTab('profile')">⚙️ Paramètres</button>
     </div>
 
     <div class="layout">
@@ -241,6 +242,7 @@
         <div class="menu-item" onclick="filterCategory('MARKET', this)"><div class="menu-icon" style="background:#dbeafe;color:#2563eb;">🛒</div>Marketplace (FCFA)</div>
         <div class="menu-item" onclick="openReelsModal()"><div class="menu-icon" style="background:#fee2e2;color:#dc2626;">🎬</div>Watch (Vidéos)</div>
         <div class="menu-item" onclick="toggleEcoData()"><div class="menu-icon" style="background:#f3e8ff;color:#7e22ce;">📶</div><span id="ecoDataLabel">Mode Éco Data : OFF</span></div>
+        <div class="menu-item" onclick="switchTab('profile')"><div class="menu-icon" style="background:#e2e8f0;color:#334155;">⚙️</div>Paramètres</div>
 
         <div class="sidebar-divider"></div>
         <div class="sidebar-title"><span>Vitrines & Groupes AES</span><a href="#" onclick="switchTab('vitrines')" style="color:var(--primary);text-decoration:none;font-size:12px;">+ Créer</a></div>
