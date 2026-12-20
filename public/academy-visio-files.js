@@ -307,4 +307,3 @@
     const params = new URLSearchParams(window.location.search);
     if (params.get('visio')) setTimeout(() => window.joinVisioCall(params.get('visio'), params.get('title') || 'Conférence SAHELNET AES'), 1000);
   });
-})();
