@@ -32,11 +32,22 @@
     }
   }
 
+  function normalizeWaPhone(num, country) {
+    let d = String(num || '').replace(/[^\d]/g, '');
+    if (!d) return '';
+    if (d.startsWith('00')) d = d.slice(2);
+    if (d.length === 8) {
+      const cc = (country && country.includes('Mali')) ? '223' : ((country && country.includes('Niger')) ? '227' : '226');
+      d = cc + d;
+    }
+    return d;
+  }
+
   function extractWhatsApp(p) {
     const raw = (p && p.content) || '';
     const m = raw.match(/\[WA:([+\d\s-]+)\]/);
-    if (m) return m[1].replace(/[^\d]/g, '');
-    if (p && p.author && p.author.phone) return String(p.author.phone).replace(/[^\d]/g, '');
+    if (m) return normalizeWaPhone(m[1], p && p.country);
+    if (p && p.author && p.author.phone) return normalizeWaPhone(p.author.phone, p.country);
     return '';
   }
 
@@ -112,7 +123,7 @@
             const m = (card.textContent || '').match(/\[WA:([+\d\s-]+)\]/);
             if (m && !card.dataset.waAdded) {
               card.dataset.waAdded = '1';
-              const cleanNum = m[1].replace(/[^\d]/g, '');
+              const cleanNum = normalizeWaPhone(m[1], 'Burkina Faso');
               card.innerHTML = card.innerHTML.replace(/\s*\[WA:[+\d\s-]+\]\s*/g, ' ');
               const bar = document.createElement('div');
               bar.style.cssText = 'padding:8px 16px 12px 16px;display:flex;gap:8px;';
