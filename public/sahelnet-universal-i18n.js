@@ -28,6 +28,9 @@
     "Actualités Mali": { en: "Mali News", ar: "أخبار مالي", mos: "Mali kibayã", bm: "Mali kunnafonw", ha: "Labaran Mali" },
     "Actualités Niger": { en: "Niger News", ar: "أخبار النيجر", mos: "Niger kibayã", bm: "Nijɛri kunnafonw", ha: "Labaran Nijar" },
     "Fond :": { en: "Background:", ar: "الخلفية:", mos: "Pʋgẽ:", bm: "Kɔfɛ:", ha: "Bango:" },
+        "Offre / Produit à vendre": { en: "Offer / Item for sale", ar: "عرض / منتج للبيع", mos: "Teed sẽn koosd", bm: "Fɛn feereta", ha: "Kayan sayarwa" },
+    "Demande / Recherche": { en: "Request / Looking for", ar: "طلب / بحث عن", mos: "Baoodo", bm: "Ɲinini", ha: "Nema" },
+    "Service / Prestation": { en: "Service", ar: "خدمة", mos: "Tʋʋm sõngre", bm: "Baara", ha: "Aiki" },
     "Publication": { en: "Post", ar: "منشور", mos: "Koɛɛga", bm: "Bɔli", ha: "Rubutu" },
     "Actualité / Discussion": { en: "News / Discussion", ar: "أخبار / نقاش", mos: "Kibare / Sõsgre", bm: "Kunnafoni / Baro", ha: "Labarai / Tattaunawa" },
     "Photo / Vidéo": { en: "Photo / Video", ar: "صورة / فيديو", mos: "Foto / Video", bm: "Ja / Wideyo", ha: "Hoto / Bidiyo" },
@@ -67,6 +70,9 @@
   const PH_MAP = {
     "Rechercher sur SAHELNET...": { en: "Search SAHELNET...", ar: "البحث في SAHELNET...", mos: "Bao SAHELNET pʋgẽ...", bm: "Ɲini SAHELNET kɔnɔ...", ha: "Bincika a SAHELNET..." },
     "Quoi de neuf sur SAHELNET ?": { en: "What's on your mind on SAHELNET?", ar: "بم تفكر على SAHELNET؟", mos: "Bõe n be yãmb yamẽ SAHELNET?", bm: "Mun bɛ i hakili la SAHELNET kan?", ha: "Me ke zuciyarka a SAHELNET?" },
+        "Que vendez-vous ? (Titre, état, quartier/ville...)": { en: "What are you selling? (Title, condition, city...)", ar: "ماذا تبيع؟ (العنوان، الحالة، المدينة...)", mos: "Bõe la y koosd-a? (Yʋʋre, tẽnga...)", bm: "I bɛ mun feere? (Tɔgɔ, dugu...)", ha: "Me kake sayarwa? (Suna, birni...)" },
+    "Prix en FCFA (ex: 15000)": { en: "Price in FCFA (e.g. 15000)", ar: "السعر بالفرنك (مثال: 15000)", mos: "Ligdi FCFA (makre: 15000)", bm: "Sɔngɔ FCFA la (misali: 15000)", ha: "Farashi a FCFA (misali: 15000)" },
+    "WhatsApp vendeur (ex: 70123456)": { en: "Seller WhatsApp (e.g. 70123456)", ar: "واتساب البائع (مثال: 70123456)", mos: "Koosd WhatsApp (makre: 70123456)", bm: "Feerekɛla WhatsApp (70123456)", ha: "WhatsApp na mai sayarwa (70123456)" },
     "Prix en FCFA (option)": { en: "Price in FCFA (optional)", ar: "السعر بالفرنك (اختياري)", mos: "Ligdi FCFA (sã n datame)", bm: "Sɔngɔ FCFA la (n'i b'a fɛ)", ha: "Farashi a FCFA (zaɓi)" },
     "Rechercher un paramètre...": { en: "Search a setting...", ar: "البحث في الإعدادات...", mos: "Bao sõngre...", bm: "Labɛnni ɲini...", ha: "Bincika saiti..." }
   };
@@ -97,7 +103,7 @@
     let node;
     while ((node = walker.nextNode())) {
       const raw = node.nodeValue;
-      const trimmed = raw && raw.trim();
+      const trimmed = raw && raw.replace(/\s+/g, " ").trim();
       if (!trimmed) continue;
       if (REV[trimmed]) {
         const frKey = REV[trimmed];
@@ -126,7 +132,7 @@
   
   function beautifyMarketplaceTags() {
     document.querySelectorAll('.post-content, .card p, .card div').forEach(el => {
-      if (el.children.length > 0) return;
+      if (el.children.length > 0 || el.dataset.mktDone) return;
       const txt = el.textContent || '';
       if (!txt.includes('[MKT:') && !txt.includes('[WA:')) return;
       let clean = txt;
@@ -147,7 +153,7 @@
         const num = wa[1].replace(/\D/g, '');
         waHtml = '<a href="https://wa.me' + (num.length <= 8 ? '226' + num : num) + '" target="_blank" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;font-weight:800;padding:4px 12px;border-radius:99px;font-size:12px;">💬 WhatsApp (' + wa[1] + ')</a>';
       }
-      el.innerHTML = '<div>' + clean + '</div>' + (priceHtml || waHtml ? '<div style="margin-top:8px;">' + priceHtml + waHtml + '</div>' : '');
+      el.dataset.mktDone = '1'; el.innerHTML = '<div>' + clean + '</div>' + (priceHtml || waHtml ? '<div style="margin-top:8px;">' + priceHtml + waHtml + '</div>' : '');
     });
   }
   window.translateSahelnetDOM = function() { translateDOM(); beautifyMarketplaceTags(); beautifyMarketplaceTags(); };
