@@ -170,12 +170,6 @@
     }).join('') : 'Aucune visioconférence ouverte.';
   };
 
-  window.joinVisioCall = function(slug, title) {
-    let ov = document.getElementById('sahelVisioOverlay');
-    if (ov) ov.remove();
-    const userName = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : 'Participant SAHELNET';
-    const inviteUrl = window.location.origin + '/?visio=' + encodeURIComponent(slug) + '&title=' + encodeURIComponent(title);
-    const jitsiUrl = 'https://about:blank' + encodeURIComponent(slug) + '#userInfo.displayName="' + encodeURIComponent(userName) + '"&config.prejoinPageEnabled=false';
   window.joinVisioCall = async function(slug, title) {
     const cleanRoom = String(slug || 'SAHELNET-CONF-AES').replace(/[^a-zA-Z0-9_-]/g, '');
     const cleanTitle = String(title || 'Conférence SAHELNET AES');
@@ -307,3 +301,4 @@
     const params = new URLSearchParams(window.location.search);
     if (params.get('visio')) setTimeout(() => window.joinVisioCall(params.get('visio'), params.get('title') || 'Conférence SAHELNET AES'), 1000);
   });
+})();
