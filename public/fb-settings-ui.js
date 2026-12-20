@@ -357,7 +357,7 @@
       '<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;">' +
         '<div class="card" style="padding:12px;flex:' + (window.innerWidth <= 768 ? '1 1 100%' : '0 0 245px') + ';min-width:220px;' + (window.innerWidth <= 768 && state.subPage ? 'display:none;' : '') + '"><input type="search" value="' + esc(state.q) + '" oninput="window._fbSearchSet(this.value)" placeholder="🔍 Rechercher un paramètre..." style="width:100%;padding:9px 12px;border-radius:99px;border:1px solid #cbd5e1;margin-bottom:10px;font-size:13px;" />' + navHtml + '</div>' +
         '<div class="card" style="padding:18px;flex:1 1 320px;min-width:0;' + (window.innerWidth <= 768 && !state.subPage ? 'display:none;' : '') + '">' +
-        (window.innerWidth <= 768 && state.subPage ? '<button type="button" onclick="window.openFacebookSettings(state.tab, false)" style="background:#e2e8f0;color:#0f172a;border:none;padding:8px 14px;border-radius:10px;font-weight:800;margin-bottom:14px;cursor:pointer;">← Retour aux paramètres</button>' : '') +
+        (window.innerWidth <= 768 && state.subPage ? '<button type="button" onclick="window.openFacebookSettings(\'' + esc(state.tab) + '\', false)" style="background:#e2e8f0;color:#0f172a;border:none;padding:8px 14px;border-radius:10px;font-weight:800;margin-bottom:14px;cursor:pointer;">← Retour aux paramètres</button>' : '') +
         panel +
       '</div>' +
       '</div>';
