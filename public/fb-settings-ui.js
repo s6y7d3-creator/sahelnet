@@ -50,7 +50,7 @@
     }
   };
 
-  let state = { user: null, prefs: {}, tab: 'account', q: '' };
+  let state = { user: null, prefs: {}, tab: 'account', q: '', subPage: false };
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function t(key) {
     const lang = (state.prefs && state.prefs.language) || localStorage.getItem('sn_lang') || 'fr';
@@ -255,7 +255,7 @@
     return v;
   }
 
-  window.openFacebookSettings = async function(initialTab) {
+  window.openFacebookSettings = async function(initialTab, openSub) { state.subPage = !!openSub;
     document.querySelectorAll('main > div, [id^="view-"]').forEach(el => {
       if (el.id !== 'view-fb-settings') el.classList.add('hidden');
     });
@@ -356,7 +356,10 @@
     v.innerHTML = '<div class="card" style="padding:14px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><div style="font-size:19px;font-weight:900;">⚙️ ' + esc(t('secTitle')) + '</div><div style="font-size:12px;color:#64748b;">Espace Comptes SAHELNET • ' + esc(u.name || '') + ' (' + esc(u.email || '') + ')</div></div><button type="button" onclick="window.switchTab(\'feed\')" style="background:#1877f2;color:#fff;border:none;padding:9px 16px;border-radius:99px;font-weight:800;font-size:13px;cursor:pointer;">' + esc(t('backHome')) + '</button></div>' +
       '<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;">' +
         '<div class="card" style="padding:12px;flex:0 0 245px;min-width:220px;"><input type="search" value="' + esc(state.q) + '" oninput="window._fbSearchSet(this.value)" placeholder="🔍 Rechercher un paramètre..." style="width:100%;padding:9px 12px;border-radius:99px;border:1px solid #cbd5e1;margin-bottom:10px;font-size:13px;" />' + navHtml + '</div>' +
-        '<div class="card" style="padding:18px;flex:1 1 320px;min-width:0;">' + panel + '</div>' +
+        '<div class="card" style="padding:18px;flex:1 1 320px;min-width:0;' + (window.innerWidth <= 768 && !state.subPage ? 'display:none;' : '') + '">' +
+        (window.innerWidth <= 768 && state.subPage ? '<button type="button" onclick="window.openFacebookSettings(state.tab, false)" style="background:#e2e8f0;color:#0f172a;border:none;padding:8px 14px;border-radius:10px;font-weight:800;margin-bottom:14px;cursor:pointer;">← Retour aux paramètres</button>' : '') +
+        panel +
+      '</div>' +
       '</div>';
 
     const dm = document.getElementById('theme_dark');
