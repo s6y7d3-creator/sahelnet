@@ -218,7 +218,7 @@
     <!-- BARRE DE MENUS COMPLETE POUR ANDROID & IPHONE -->
     <div id="snMobileQuickMenu">
       <button type="button" onclick="switchTab('vitrines')">🏪 Vitrines</button>
-      <button type="button" onclick="filterCategory('MARKET', this)">🛒 Marché FCFA</button>
+      <button type="button" onclick="if(typeof switchTab==='function'){switchTab('market')}else{filterCategory('MARKET',this)}">🛒 Marché FCFA</button>
       <button type="button" onclick="switchTab('groups')">🏛️ Groupes</button>
       <button type="button" onclick="window.openSahelAcademy && window.openSahelAcademy()">🎓 Cours en ligne</button>
       <button type="button" onclick="window.openSahelVisio && window.openSahelVisio()">📹 Visio (1000+)</button>

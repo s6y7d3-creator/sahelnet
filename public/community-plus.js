@@ -464,7 +464,7 @@
         items.forEach(it => {
           const b = el('button', 'white-space:nowrap;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:800;cursor:pointer;', { textContent: it.label });
           b.onclick = it.fn;
-          ribbon.appendChild(b);
+//           ribbon.appendChild(b);
         });
         mainTarget.parentElement.insertBefore(ribbon, mainTarget);
       }
