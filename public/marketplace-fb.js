@@ -296,3 +296,19 @@
     }
   });
 })();
+
+// Verrouiller les libelles des boutons de la barre mobile pour qu'ils ne deviennent jamais vides
+(function() {
+  const DEFAULT_LABELS = [
+    "🏪 Vitrines", "🛒 Marché FCFA", "🏛️ Groupes", "🎓 Cours en ligne",
+    "📹 Visio (1000+)", "🎬 Vidéos", "📶 Éco Data", "💬 Support",
+    "🟢 En ligne", "🎁 Parrainage FCFA", "🛡️ Admin", "⚙️ Paramètres"
+  ];
+  setInterval(() => {
+    const bar = document.getElementById('snMobileQuickMenu');
+    if (!bar) return;
+    bar.querySelectorAll('button').forEach((b, i) => {
+      if (!b.textContent.trim() && DEFAULT_LABELS[i]) b.textContent = DEFAULT_LABELS[i];
+    });
+  }, 400);
+})();

@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
   function authH() { return { 'Authorization': 'Bearer ' + localStorage.getItem('sahelnet_token') }; }
   function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function fmtSize(b) { if (!b) return ''; return b < 1048576 ? (b / 1024).toFixed(1) + ' Ko' : (b / 1048576).toFixed(1) + ' Mo'; }
@@ -69,6 +69,23 @@
     host.classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return host;
+  }
+    // Protection : masquer view-sahel-mega quand on quitte vers un autre onglet et garder le libelle des boutons mobiles
+  if (typeof window.switchTab === 'function') {
+    const _origSwitchMega = window.switchTab;
+    window.switchTab = function(tab) {
+      const mega = document.getElementById('view-sahel-mega');
+      if (mega) mega.classList.add('hidden');
+      _origSwitchMega(tab);
+    };
+  }
+  if (typeof window.filterCategory === 'function') {
+    const _origFilterMega = window.filterCategory;
+    window.filterCategory = function(cat, el) {
+      const mega = document.getElementById('view-sahel-mega');
+      if (mega) mega.classList.add('hidden');
+      _origFilterMega(cat, el);
+    };
   }
   window.openSahelAcademy = async function() {
     const host = getMainHost();
