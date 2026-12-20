@@ -175,7 +175,7 @@
     if (ov) ov.remove();
     const userName = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : 'Participant SAHELNET';
     const inviteUrl = window.location.origin + '/?visio=' + encodeURIComponent(slug) + '&title=' + encodeURIComponent(title);
-    const jitsiUrl = 'https://jit.si' + encodeURIComponent(slug) + '#userInfo.displayName="' + encodeURIComponent(userName) + '"&config.prejoinPageEnabled=false';
+    const jitsiUrl = 'https://about:blank' + encodeURIComponent(slug) + '#userInfo.displayName="' + encodeURIComponent(userName) + '"&config.prejoinPageEnabled=false';
     ov = document.createElement('div');
     ov.id = 'sahelVisioOverlay';
     ov.style.cssText = 'position:fixed;inset:0;background:#0f172a;z-index:100050;display:flex;flex-direction:column;';
