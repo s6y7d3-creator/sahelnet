@@ -256,12 +256,22 @@
   }
 
   window.openFacebookSettings = async function(initialTab) {
+    document.querySelectorAll('main > div, [id^="view-"]').forEach(el => {
+      if (el.id !== 'view-fb-settings') el.classList.add('hidden');
+    });
     if (initialTab) state.tab = initialTab;
     ['feed', 'vitrines', 'friends', 'messages', 'notifications', 'profile', 'groups', 'sahel-mega'].forEach(t => {
       const el = document.getElementById('view-' + t); if (el) el.classList.add('hidden');
     });
     const ph = document.getElementById('profileHeaderCard'); if (ph) ph.classList.add('hidden');
-    getViewContainer().classList.remove('hidden');
+    const vc = getViewContainer();
+    vc.classList.remove('hidden');
+    if (window.innerWidth <= 768) {
+      vc.style.cssText = 'position:fixed;inset:56px 0 64px 0;z-index:850;background:#f0f2f5;overflow-y:auto;padding:12px;';
+    } else {
+      vc.style.cssText = '';
+    }
+    window.scrollTo(0, 0);
     syncUserFromGlobal();
     renderSettingsView();
     await loadSettingsData();
@@ -366,7 +376,7 @@
     }
     if (typeof window.switchTab === 'function') {
       const origSwitch = window.switchTab;
-      window.switchTab = function(tab) { const sv = document.getElementById('view-fb-settings'); if (sv) sv.classList.add('hidden'); origSwitch(tab); };
+      window.switchTab = function(tab) { const sv = document.getElementById('view-fb-settings'); if (sv) { sv.classList.add('hidden'); sv.style.cssText = ''; } origSwitch(tab); };
     }
     setTimeout(() => { syncUserFromGlobal(); applyLanguageAndTheme(state.prefs); loadSettingsData(); }, 600);
   });
