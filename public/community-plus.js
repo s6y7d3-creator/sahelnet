@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
   function el(tag, css, props) {
     const e = document.createElement(tag);
     if (css) e.style.cssText = css;
@@ -450,7 +450,7 @@
         const ribbon = el('div', 'display:flex;gap:8px;overflow-x:auto;padding:8px 10px;background:#fff;border-bottom:1px solid #e2e8f0;margin-bottom:10px;position:sticky;top:54px;z-index:40;', { id: 'sahelMobileRibbon' });
         const items = [
           { label: '🏪 Vitrines', fn: () => window.switchTab('pages') },
-          { label: '🛒 Marché FCFA', fn: () => window.switchTab('market') },
+          { label: '🛒 Marché FCFA', fn: () => window.filterCategory('MARKET') },
           { label: '🏛️ Groupes', fn: () => window.switchTab('groups') },
           { label: '🟢 En ligne', fn: async () => {
             const r = await safeApi('/api/presence/online');
@@ -553,3 +553,4 @@
   }
   setInterval(setupFbColoredBackgrounds, 700);
 })();
+
