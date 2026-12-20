@@ -127,6 +127,20 @@
       if (ph !== target) el.setAttribute('placeholder', target);
     });
 
+        const PARTIALS = [
+      { keys: ["Support & Réclamations", "Support & Complaints", "الدعم والشكاوى", "Sõngre la Yẽesgo", "Dɛmɛni ni Ɲinikali", "Taimako da Ƙorafi"], tr: { fr: "Support & Réclamations", en: "Support & Complaints", ar: "الدعم والشكاوى", mos: "Sõngre la Yẽesgo", bm: "Dɛmɛni ni Ɲinikali", ha: "Taimako da Ƙorafi" } },
+      { keys: ["Parrainage FCFA & Idées", "FCFA Referrals & Ideas", "الإحالات والأفكار", "Ligdi & Tagsgo", "Wari ni Hakilinaw", "Kuɗi da Shawarwari"], tr: { fr: "Parrainage FCFA & Idées", en: "FCFA Referrals & Ideas", ar: "الإحالات والأفكار", mos: "Ligdi & Tagsgo", bm: "Wari ni Hakilinaw", ha: "Kuɗi da Shawarwari" } }
+    ];
+    document.querySelectorAll('.left-sidebar .menu-item, .left-sidebar div, .left-sidebar span').forEach(el => {
+      if (el.children.length > 1) return;
+      const txt = norm(el.textContent);
+      for (const p of PARTIALS) {
+        const matched = p.keys.find(k => txt.includes(k));
+        if (matched && matched !== p.tr[lang]) {
+          el.innerHTML = el.innerHTML.replace(matched, p.tr[lang]);
+        }
+      }
+    });
     beautifyMarketplaceCards();
   }
 
