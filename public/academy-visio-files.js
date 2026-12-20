@@ -216,7 +216,7 @@
       '<div style="flex:1;display:flex;gap:12px;padding:14px;overflow:hidden;">' +
         '<div id="snGmGrid" style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-content:center;overflow-y:auto;">' +
           '<div style="position:relative;background:#3c4043;border-radius:16px;overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;border:2px solid #8ab4f8;">' +
-            '<video id="snGmVid" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);"></video>' +
+            '<video id="snGmVid" autoplay playsinline webkit-playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);"></video>' +
             '<div id="snGmFb" style="display:none;flex-direction:column;align-items:center;gap:8px;"><div style="width:72px;height:72px;border-radius:50%;background:#1877f2;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;">' + esc(userName.charAt(0).toUpperCase()) + '</div><div style="font-size:13px;color:#e8eaed;">Caméra désactivée</div></div>' +
             '<div style="position:absolute;bottom:10px;left:12px;background:rgba(0,0,0,.65);padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">' + esc(userName) + ' (Vous) <span id="snGmHandIcon" style="display:none;">✋</span></div>' +
           '</div>' +
@@ -258,7 +258,7 @@
         tile.id = 'sn-tile-' + remoteId;
         tile.style.cssText = 'position:relative;background:#3c4043;border-radius:16px;overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;border:1px solid #5f6368;';
         tile.innerHTML =
-          '<video autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>' +
+          '<video autoplay playsinline webkit-playsinline style="width:100%;height:100%;object-fit:cover;"></video>' +
           '<div class="sn-rem-badge" style="position:absolute;bottom:10px;left:12px;background:rgba(0,0,0,.65);padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;"></div>';
         document.getElementById('snGmGrid').appendChild(tile);
       }
