@@ -102,3 +102,18 @@ img, video, iframe, canvas, svg {
     display: none !important;
   }
 }
+@media (max-width: 768px) {
+  #view-fb-settings:not(.hidden) {
+    display: block !important;
+    position: fixed !important;
+    top: 56px !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 64px !important;
+    z-index: 950 !important;
+    background: #f0f2f5 !important;
+    overflow-y: auto !important;
+    padding: 12px !important;
+    margin: 0 !important;
+  }
+}
