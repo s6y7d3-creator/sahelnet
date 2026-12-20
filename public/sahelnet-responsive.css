@@ -13,68 +13,84 @@ img, video, iframe, canvas, svg {
   max-width: 100%;
 }
 
-/* Adaptation mobile Android & iPhone (ecrans <= 768px) */
+/* Barre de raccourcis mobile complete (Android & iPhone) */
+#snMobileQuickMenu {
+  display: none;
+}
+
 @media (max-width: 768px) {
   body {
-    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  /* Salle Visioconference : Video en grand en haut, Chat propre en bas */
-  #sahelVisioOverlay > div:nth-child(2) {
+  #snMobileQuickMenu {
+    display: flex !important;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 10px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    position: sticky;
+    top: 56px;
+    z-index: 900;
+  }
+  #snMobileQuickMenu::-webkit-scrollbar {
+    display: none;
+  }
+  #snMobileQuickMenu button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px !important;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Visioconference sur Android & iPhone : Video en grand en haut, Chat en bas */
+  .sn-gm-body {
     flex-direction: column !important;
     padding: 8px !important;
     gap: 8px !important;
   }
-
-  #snGmGrid {
+  .sn-gm-grid {
     width: 100% !important;
-    min-height: 46vh !important;
+    flex: 1 1 auto !important;
+    min-height: 44vh !important;
     grid-template-columns: 1fr !important;
     gap: 8px !important;
   }
-
-  #sahelVisioOverlay > div:nth-child(2) > div:nth-child(2) {
+  .sn-gm-chat {
     width: 100% !important;
     max-width: 100% !important;
     height: 30vh !important;
-    min-height: 170px !important;
+    min-height: 165px !important;
+    flex: 0 0 auto !important;
   }
-
-  #sahelVisioOverlay > div:nth-child(3) {
-    padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px !important;
+  .sn-gm-controls {
+    padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px)) 8px !important;
     gap: 6px !important;
   }
-
-  #sahelVisioOverlay > div:nth-child(3) button {
+  .sn-gm-controls button {
     padding: 8px 11px !important;
     font-size: 12px !important;
   }
 
-  /* Cartes, formulaires, groupes, messagerie, vitrines, marche FCFA */
-  input, select, textarea, button {
+  /* Evite le zoom automatique sur iPhone Safari */
+  input, select, textarea {
+    font-size: 16px !important;
     max-width: 100%;
   }
 
-  input, select, textarea {
-    font-size: 16px !important; /* Evite le zoom automatique sur iPhone Safari */
-  }
-
-  /* Messagerie privee & Groupes sur mobile */
+  /* Messagerie & Groupes sur mobile */
   [style*="grid-template-columns: 280px"],
   [style*="grid-template-columns: 260px"],
   [style*="grid-template-columns: 300px"] {
     grid-template-columns: 1fr !important;
-  }
-
-  /* Barre de navigation inferieure iPhone Safe Area */
-  nav, [class*="bottom-nav" i], [id*="bottomNav" i] {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-}
-
-/* Adaptation tablette & ordinateur (>= 769px) */
-@media (min-width: 769px) {
-  #snGmGrid {
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)) !important;
   }
 }

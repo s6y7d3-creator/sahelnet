@@ -213,21 +213,21 @@
           '<button type="button" id="snGmBack" style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:800;cursor:pointer;">← Retour Accueil</button>' +
         '</div>' +
       '</div>' +
-      '<div style="flex:1;display:flex;gap:12px;padding:14px;overflow:hidden;">' +
-        '<div id="snGmGrid" style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-content:center;overflow-y:auto;">' +
+      '<div class="sn-gm-body" style="flex:1;display:flex;gap:12px;padding:14px;overflow:hidden;">' +
+        '<div id="snGmGrid" class="sn-gm-grid" style="flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-content:center;overflow-y:auto;">' +
           '<div style="position:relative;background:#3c4043;border-radius:16px;overflow:hidden;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;border:2px solid #8ab4f8;">' +
             '<video id="snGmVid" autoplay playsinline webkit-playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1);"></video>' +
             '<div id="snGmFb" style="display:none;flex-direction:column;align-items:center;gap:8px;"><div style="width:72px;height:72px;border-radius:50%;background:#1877f2;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;">' + esc(userName.charAt(0).toUpperCase()) + '</div><div style="font-size:13px;color:#e8eaed;">Caméra désactivée</div></div>' +
             '<div style="position:absolute;bottom:10px;left:12px;background:rgba(0,0,0,.65);padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">' + esc(userName) + ' (Vous) <span id="snGmHandIcon" style="display:none;">✋</span></div>' +
           '</div>' +
         '</div>' +
-        '<div style="width:290px;max-width:85vw;background:#fff;color:#0f172a;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;">' +
+        '<div class="sn-gm-chat" style="width:290px;max-width:85vw;background:#fff;color:#0f172a;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;">' +
           '<div style="padding:12px 14px;font-weight:800;border-bottom:1px solid #e2e8f0;">💬 Chat en direct</div>' +
           '<div id="snGmMsgs" style="flex:1;padding:12px;overflow-y:auto;font-size:13px;display:flex;flex-direction:column;gap:8px;"><div style="background:#f1f5f9;padding:8px 10px;border-radius:10px;color:#475569;">Salle <b>' + esc(cleanTitle) + '</b> prête.</div></div>' +
           '<form id="snGmForm" style="display:flex;gap:6px;padding:10px;border-top:1px solid #e2e8f0;"><input id="snGmInp" placeholder="Écrire un message..." style="flex:1;padding:8px 10px;border-radius:99px;border:1px solid #cbd5e1;font-size:13px;" /><button type="submit" style="background:#1877f2;color:#fff;border:none;padding:8px 14px;border-radius:99px;font-weight:800;cursor:pointer;">➤</button></form>' +
         '</div>' +
       '</div>' +
-      '<div style="padding:12px 16px;background:#17181a;border-top:1px solid #3c4043;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;">' +
+      '<div class="sn-gm-controls" style="padding:12px 16px;background:#17181a;border-top:1px solid #3c4043;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;">' +
         '<button type="button" id="snGmMic" style="background:#3c4043;color:#fff;border:none;padding:10px 16px;border-radius:99px;font-weight:800;cursor:pointer;">🎤 Micro</button>' +
         '<button type="button" id="snGmCam" style="background:#3c4043;color:#fff;border:none;padding:10px 16px;border-radius:99px;font-weight:800;cursor:pointer;">📷 Caméra</button>' +
         '<button type="button" id="snGmScr" style="background:#3c4043;color:#fff;border:none;padding:10px 16px;border-radius:99px;font-weight:800;cursor:pointer;">🖥️ Partager écran</button>' +
