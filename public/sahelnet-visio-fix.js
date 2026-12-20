@@ -60,7 +60,39 @@
       }, true);
     });
   }
+    const origWinOpen = window.open;
+  window.open = function(url, target, features) {
+    const u = String(url || '');
+    if (/jit\.si|visio=|SAHELNET-CONF/i.test(u)) {
+      const m = u.match(/visio=([^&]+)/);
+      window.openSahelnetGoogleMeet(m ? decodeURIComponent(m[1]) : 'SAHELNET-CONF-AES', 'Réunion SAHELNET AES');
+      return null;
+    }
+    return origWinOpen ? origWinOpen.apply(this, arguments) : null;
+  };
+
+  function interceptBrokenVisio() {
+    document.querySelectorAll('iframe').forEach(fr => {
+      const s = fr.src || '';
+      if (/jit\.si|sahelnet-conf/i.test(s)) {
+        const box = fr.closest('[style*="fixed"]') || fr.parentElement;
+        if (box) box.remove();
+        window.openSahelnetGoogleMeet('SAHELNET-CONF-AES', 'Réunion SAHELNET AES');
+      }
+    });
+    document.querySelectorAll('a[href*="jit.si"], a[href*="visio="]').forEach(a => {
+      if (a.dataset.snHooked) return;
+      a.dataset.snHooked = '1';
+      a.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.openSahelnetGoogleMeet('SAHELNET-CONF-AES', 'Réunion SAHELNET AES');
+      }, true);
+    });
+  }
   document.addEventListener('DOMContentLoaded', () => {
+    interceptBrokenVisio();
+    new MutationObserver(interceptBrokenVisio).observe(document.body, { childList: true, subtree: true });
     interceptBrokenVisio();
     new MutationObserver(interceptBrokenVisio).observe(document.body, { childList: true, subtree: true });
     fixVisioOverlay();
