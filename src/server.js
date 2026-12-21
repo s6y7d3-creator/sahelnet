@@ -118,15 +118,26 @@ app.put('/api/profile', auth, upload.single('avatar'), async (req, res) => {
 
 app.get('/api/users/:id', auth, async (req, res) => {
   try {
-    const targetId = parseInt(req.params.id);
+    const targetId = parseInt(req.params.id, 10);
+    if (!targetId) return res.status(400).json({ error: 'ID invalide' });
     const user = await prisma.user.findUnique({
       where: { id: targetId },
       select: {
-        id: true, name: true, bio: true, avatar: true, coverImage: true, city: true, work: true, education: true, country: true, location: true, createdAt: true,
+        id: true,
+        name: true,
+        bio: true,
+        avatar: true,
+        coverImage: true,
+        city: true,
+        work: true,
+        education: true,
+        location: true,
+        createdAt: true,
         posts: {
           orderBy: [{ isSponsored: 'desc' }, { createdAt: 'desc' }],
           include: {
-            author: { select: { id: true, name: true, avatar: true } }, vitrine: true,
+            author: { select: { id: true, name: true, avatar: true } },
+            vitrine: true,
             likes: true,
             comments: {
               include: { user: { select: { id: true, name: true, avatar: true } } },
@@ -137,22 +148,14 @@ app.get('/api/users/:id', auth, async (req, res) => {
       }
     });
     if (!user) return res.status(404).json({ error: 'Utilisateur introuvable' });
-
-    const friendsCount = await prisma.friendRequest.count({
-      where: {
-        status: 'ACCEPTED',
-        OR: [{ senderId: targetId }, { receiverId: targetId }]
-      }
+    res.json({
+      ...user,
+      isOnline: typeof isUserReallyOnline === 'function' ? isUserReallyOnline(user.id) : false,
+      lastSeen: (typeof onlineUsersMap !== 'undefined' && onlineUsersMap.get(Number(user.id))) || null
     });
-
-    const formattedPosts = user.posts.map(p => ({
-      ...p,
-      mediaUrls: JSON.parse(p.mediaUrls || '[]')
-    }));
-
-    res.json({ ...user, posts: formattedPosts, friendsCount });
   } catch (e) {
-    res.status(500).json({ error: 'Erreur chargement profil' });
+    console.error('Erreur profil public:', e);
+    res.status(500).json({ error: 'Erreur profil utilisateur' });
   }
 });
 
@@ -913,7 +916,7 @@ app.post('/api/profile/details', auth, async (req, res) => {
       where: { id: req.user.id },
       data: { bio, city, work, education },
     });
-    res.json(user ? { ...user, isOnline: isUserReallyOnline(user.id), lastSeen: onlineUsersMap.get(Number(user.id)) || null } : null);
+    res.json(user);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -979,6 +982,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
