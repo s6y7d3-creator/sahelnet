@@ -155,9 +155,9 @@
               <label>Téléphone AES (Burkina, Mali ou Niger uniquement)</label>
               <div style="display:flex;gap:8px;">
                 <select id="regCountry" style="width:130px;font-weight:700;">
-                  <option value="+226"><svg width="24" height="16" viewBox="0 0 3 2" style="border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,0.2);"><rect width="3" height="1" fill="#EF2B2D"/><rect y="1" width="3" height="1" fill="#009E49"/><polygon points="1.5,0.55 1.62,0.9 1.98,0.9 1.69,1.12 1.8,1.46 1.5,1.25 1.2,1.46 1.31,1.12 1.02,0.9 1.38,0.9" fill="#FCD116"/></svg> +226 (BF)</option>
-                  <option value="+223"><svg width="24" height="16" viewBox="0 0 3 2" style="border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,0.2);"><rect width="1" height="2" fill="#14B53A"/><rect x="1" width="1" height="2" fill="#FCD116"/><rect x="2" width="1" height="2" fill="#CE1126"/></svg> +223 (ML)</option>
-                  <option value="+227"><svg width="24" height="16" viewBox="0 0 3 2" style="border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,0.2);"><rect width="3" height="0.67" fill="#E05206"/><rect y="0.67" width="3" height="0.67" fill="#FFFFFF"/><rect y="1.33" width="3" height="0.67" fill="#0DB02B"/><circle cx="1.5" cy="1" r="0.25" fill="#E05206"/></svg> +227 (NE)</option>
+                  <option value="+226">🇧🇫 +226 (BF)</option>
+                  <option value="+223">🇲🇱 +223 (ML)</option>
+                  <option value="+227">🇳🇪 +227 (NE)</option>
                 </select>
                 <input type="tel" id="regPhone" placeholder="8 chiffres" maxlength="8" />
               </div>
@@ -588,23 +588,44 @@
       toggleAuthLink.textContent = isRegisterMode ? 'Déjà inscrit ? Se connecter' : 'Pas encore de compte ? Créer un compte AES';
     };
 
-    authForm.onsubmit = async (e) => {
-      const fb = document.getElementById('authFeedbackMsg'); if (fb) { fb.style.color = '#0f766e'; fb.textContent = '⏳ Connexion en cours...'; }
-      e.preventDefault();
+        async function submitSahelAuth(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const fb = document.getElementById('authFeedbackMsg');
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
-      const url = isRegisterMode ? '/api/auth/register' : '/api/auth/login';
-      const body = isRegisterMode
-        ? { name: document.getElementById('regName').value.trim(), email, phone: document.getElementById('regCountry').value + document.getElementById('regPhone').value.replace(/\D/g, '').slice(-8), password }
-        : { email, password };
-
-      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const data = await res.json();
-      if (!res.ok) { const fb = document.getElementById("authFeedbackMsg"); if (fb) fb.textContent = "❌ " + (data.error || "Erreur de connexion"); return alert(data.error || "Erreur de connexion"); }
-      localStorage.setItem('sahelnet_token', data.token);
-      token = data.token;
-      initApp();
-    };
+      if (!email || !password) {
+        if (fb) { fb.style.color = '#dc2626'; fb.textContent = '⚠️ Veuillez saisir votre email et votre mot de passe.'; }
+        return;
+      }
+      if (fb) { fb.style.color = '#0f766e'; fb.textContent = '⏳ Connexion en cours...'; }
+      try {
+        const url = isRegisterMode ? '/api/auth/register' : '/api/auth/login';
+        const body = isRegisterMode
+          ? {
+              name: document.getElementById('regName').value.trim(),
+              email,
+              phone: document.getElementById('regCountry').value + document.getElementById('regPhone').value.replace(/\D/g, '').slice(-8),
+              password
+            }
+          : { email, password };
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const rawTxt = await res.text();
+        let data = {};
+        try { data = JSON.parse(rawTxt); } catch (_) { data = { error: 'Réponse serveur invalide (' + res.status + ')' }; }
+        if (!res.ok) {
+          if (fb) { fb.style.color = '#dc2626'; fb.textContent = '❌ ' + (data.error || 'Erreur de connexion'); }
+          return;
+        }
+        if (fb) { fb.style.color = '#16a34a'; fb.textContent = '✅ Connecté ! Chargement de SAHELNET...'; }
+        localStorage.setItem('sahelnet_token', data.token);
+        token = data.token;
+        await initApp();
+      } catch (err) {
+        if (fb) { fb.style.color = '#dc2626'; fb.textContent = '❌ Erreur réseau : ' + (err.message || err); }
+      }
+    }
+    authForm.onsubmit = submitSahelAuth;
+    document.getElementById('authSubmitBtn').onclick = submitSahelAuth;
 
     function logout() {
       localStorage.removeItem('sahelnet_token');
@@ -1474,6 +1495,7 @@ async function loadPosts() {
   </script>
 </body>
 </html>
+
 
 
 

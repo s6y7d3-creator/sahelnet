@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
   function fixVisioOverlay() {
     const ov = document.getElementById('sahelnetVisioOverlay') || document.querySelector('[id*="visio" i][style*="fixed"]');
     if (!ov || ov.dataset.fixed) return;
@@ -30,7 +30,7 @@
     }
   }
 
-    const origWinOpen = window.open;
+    const origWinOpen2 = window.open;
   window.open = function(url, target, features) {
     const u = String(url || '');
     if (/jit\.si|visio=|SAHELNET-CONF/i.test(u)) {
@@ -60,7 +60,7 @@
       }, true);
     });
   }
-    const origWinOpen = window.open;
+    const origWinOpen2 = window.open;
   window.open = function(url, target, features) {
     const u = String(url || '');
     if (/jit\.si|visio=|SAHELNET-CONF/i.test(u)) {
