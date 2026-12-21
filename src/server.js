@@ -931,31 +931,33 @@ function getVisioRoomState(slug) {
   const rm = visioLiveRooms.get(key);
   const now = Date.now();
   for (const [pid, info] of rm.peers.entries()) {
-    if (now - info.lastSeen > 60000) rm.peers.delete(pid);
+    if (now - info.lastSeen > 90000) rm.peers.delete(pid);
   }
-  rm.signals = rm.signals.filter(s => now - s.ts < 20000);
+  rm.signals = rm.signals.filter(s => now - s.ts < 30000);
   if (rm.messages.length > 100) rm.messages = rm.messages.slice(-100);
   return rm;
 }
 
 app.post('/api/visio/:slug/signal', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   const rm = getVisioRoomState(req.params.slug);
   const { peerId, name, hand, target, signal, chat, leave } = req.body || {};
-  if (leave && peerId) {
-    rm.peers.delete(String(peerId));
+  const pid = peerId ? String(peerId) : '';
+  if (leave && pid) {
+    rm.peers.delete(pid);
     return res.json({ ok: true, peers: Array.from(rm.peers.values()), signals: [], messages: rm.messages });
   }
-  if (peerId) {
-    rm.peers.set(String(peerId), { peerId: String(peerId), name: String(name || 'Participant'), hand: !!hand, lastSeen: Date.now() });
+  if (pid) {
+    rm.peers.set(pid, { peerId: pid, name: String(name || 'Participant'), hand: !!hand, lastSeen: Date.now() });
   }
-  if (signal && peerId) {
-    rm.signals.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), from: String(peerId), fromName: String(name || 'Participant'), target: target ? String(target) : null, signal, ts: Date.now() });
+  if (signal && pid) {
+    rm.signals.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), from: pid, fromName: String(name || 'Participant'), target: target ? String(target) : null, signal, ts: Date.now() });
   }
   if (chat && String(chat).trim()) {
     rm.messages.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 6), author: String(name || 'Participant'), text: String(chat).trim().slice(0, 500), ts: Date.now() });
   }
   const peers = Array.from(rm.peers.values());
-  const signals = peerId ? rm.signals.filter(s => s.from !== String(peerId) && (!s.target || s.target === String(peerId))) : [];
+  const signals = rm.signals.filter(s => s.from !== pid && (!s.target || s.target === pid));
   res.json({ ok: true, peers, signals, messages: rm.messages });
 });
 
@@ -982,6 +984,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 

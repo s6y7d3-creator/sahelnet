@@ -97,10 +97,7 @@
     const getOrCreatePC = (remoteId, remoteName) => {
       if (pcs.has(remoteId)) return pcs.get(remoteId);
       const pc = new RTCPeerConnection({
-        iceServers: [
-          { urls: 'stun:https://google.com' },
-          { urls: 'stun:https://google.com' },
-          { urls: ['turn', ':global.relay.metered.ca:80'].join(''), username: 'e8dd65b92f62d3e365b93657', credential: 'uWdWNmkhvyqTEAcO' },
+        iceServers: [{ urls: 'stun:https://google.com' }, { urls: 'stun:https://google.com' }, { urls: 'turn:global.relay.metered.ca:80', username: 'e8dd65b92f62d3e365b93657', credential: 'uWdWNmkhvyqTEAcO' }, { urls: 'turn:global.relay.metered.ca:443', username: 'e8dd65b92f62d3e365b93657', credential: 'uWdWNmkhvyqTEAcO' }].join(''), username: 'e8dd65b92f62d3e365b93657', credential: 'uWdWNmkhvyqTEAcO' },
           { urls: ['turn', ':global.relay.metered.ca:443'].join(''), username: 'e8dd65b92f62d3e365b93657', credential: 'uWdWNmkhvyqTEAcO' }
         ],
         iceCandidatePoolSize: 10
@@ -187,7 +184,7 @@
       document.querySelectorAll('#snvGrid video').forEach(v => { if (v.id !== 'snvMyVid') { v.muted = false; v.volume = 1; v.play().catch(()=>{}); } });
       this.textContent = '🔊 Son activé'; this.style.background = '#16a34a'; this.style.color = '#fff';
     };
-    document.getElementById('snvShareWa').onclick = () => window.open('https://wa.me' + encodeURIComponent('📹 Rejoins notre visioconférence en direct sur SAHELNET (' + cleanTitle + ') :\n' + inviteUrl), '_blank');
+    document.getElementById('snvShareWa').onclick = () => window.open('https://whatsapp.com' + encodeURIComponent('📹 Rejoins notre visioconférence en direct sur SAHELNET (' + cleanTitle + ') :\n' + inviteUrl), '_blank');
     document.getElementById('snvCopy').onclick = async () => { try { await navigator.clipboard?.writeText(inviteUrl); } catch {} alert('✅ Lien copié :\n' + inviteUrl); };
     document.getElementById('snvMic').onclick = function() { mic = !mic; if (stream) stream.getAudioTracks().forEach(t => t.enabled = mic); this.textContent = mic ? '🎤 Micro' : '🔇 Micro coupé'; this.classList.toggle('off', !mic); };
     document.getElementById('snvCam').onclick = function() { if (!stream) return; cam = !cam; stream.getVideoTracks().forEach(t => t.enabled = cam); vid.style.display = cam ? 'block' : 'none'; fb.style.display = cam ? 'none' : 'flex'; this.textContent = cam ? '📷 Caméra' : '🚫 Caméra coupée'; this.classList.toggle('off', !cam); };
@@ -214,3 +211,5 @@
   window.addEventListener('load', () => setTimeout(checkPendingInvite, 500));
   setTimeout(checkPendingInvite, 1100);
 })();
+
+
