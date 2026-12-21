@@ -931,7 +931,7 @@ function getVisioRoomState(slug) {
   const rm = visioLiveRooms.get(key);
   const now = Date.now();
   for (const [pid, info] of rm.peers.entries()) {
-    if (now - info.lastSeen > 45000) rm.peers.delete(pid);
+    if (now - info.lastSeen > 60000) rm.peers.delete(pid);
   }
   rm.signals = rm.signals.filter(s => now - s.ts < 20000);
   if (rm.messages.length > 100) rm.messages = rm.messages.slice(-100);
@@ -982,6 +982,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
