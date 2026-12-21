@@ -1,8 +1,9 @@
-(function() {
+﻿(function() {
   // 1. Styles responsives mobile (< 768px) + Barre du bas
   const st = document.createElement('style');
   st.textContent = `
-    #mobileBottomNav { display: none; }
+    body:has(#authScreen:not(.hidden)) #mobileBottomNav { display: none !important; }
+      #mobileBottomNav { display: none; }
     #pwaInstallBanner { display: none; }
     @media (max-width: 768px) {
       body { padding-bottom: 66px !important; }
@@ -13,6 +14,7 @@
       .nav-search { max-width: 150px !important; }
       .nav-right .nav-icon-btn { display: none !important; }
       .nav-right #navNotifBtn, .nav-right [title="Notifications"] { display: inline-flex !important; }
+      body:has(#authScreen:not(.hidden)) #mobileBottomNav { display: none !important; }
       #mobileBottomNav {
         display: flex !important;
         position: fixed;
@@ -169,3 +171,4 @@
     toast._t = setTimeout(() => { toast.style.display = 'none'; }, 1900);
   });
 })();
+

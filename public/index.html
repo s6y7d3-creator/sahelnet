@@ -172,6 +172,7 @@
             <input type="password" id="authPassword" placeholder="••••••••" required />
           </div>
           <button type="submit" class="btn-primary" id="authSubmitBtn">Se connecter</button>
+          <div id="authFeedbackMsg" style="margin-top:10px;font-size:13px;font-weight:700;color:#dc2626;text-align:center;"></div>
         </form>
         <div style="text-align:center;margin-top:16px;">
           <a href="#" id="toggleAuthLink" style="color:var(--primary);font-weight:600;font-size:14px;text-decoration:none;">Pas encore de compte ? Créer un compte AES</a>
@@ -598,7 +599,7 @@
 
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json();
-      if (!res.ok) return alert(data.error || 'Erreur de connexion');
+      if (!res.ok) { const fb = document.getElementById("authFeedbackMsg"); if (fb) fb.textContent = "❌ " + (data.error || "Erreur de connexion"); return alert(data.error || "Erreur de connexion"); }
       localStorage.setItem('sahelnet_token', data.token);
       token = data.token;
       initApp();
@@ -1472,6 +1473,7 @@ async function loadPosts() {
   </script>
 </body>
 </html>
+
 
 
 
