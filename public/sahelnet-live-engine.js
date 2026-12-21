@@ -101,7 +101,7 @@
       '</div>' +
       '<div class="snm-dock">' +
         '<button type="button" id="snmMic" class="snm-ubtn">🎤 Micro</button>' +
-        '<button type="button" id="snmCam" class="snm-ubtn">📷 Caméra</button>' +
+        '<button type="button" id="snmCam" class="snm-ubtn">📷 Caméra</button><button type="button" id="snmScreen" class="snm-ubtn">🖥️ Écran</button>' +
         '<button type="button" id="snmChatBtn" class="snm-ubtn">💬 Chat</button>' +
         '<button type="button" id="snmHand" class="snm-ubtn">✋ Main</button>' +
         '<button type="button" id="snmEmo1" class="snm-ubtn">❤️</button>' +
@@ -168,15 +168,26 @@
     document.getElementById('snmHangup').onclick = closeInstant;
     document.getElementById('snmMic').onclick = function() {
       micOn = !micOn;
-      postToFrame({ mute: !micOn });
+      postToFrame({ mic: micOn, mute: !micOn });
       this.textContent = micOn ? '🎤 Micro' : '🔇 Micro coupé';
       this.classList.toggle('off', !micOn);
     };
     document.getElementById('snmCam').onclick = function() {
       camOn = !camOn;
-      postToFrame({ video: camOn });
+      postToFrame({ camera: camOn });
       this.textContent = camOn ? '📷 Caméra' : '🚫 Caméra coupée';
       this.classList.toggle('off', !camOn);
+    };
+        let screenOn = false;
+    document.getElementById('snmScreen').onclick = function() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        alert('ℹ️ Le partage d’écran est disponible depuis un ordinateur (PC / Mac).');
+        return;
+      }
+      screenOn = !screenOn;
+      postToFrame({ screenshare: screenOn });
+      this.textContent = screenOn ? '🛑 Arrêter écran' : '🖥️ Écran';
+      this.classList.toggle('gold', screenOn);
     };
     document.getElementById('snmChatBtn').onclick = () => document.getElementById('snmChatBox').classList.toggle('open');
     document.getElementById('snmChatClose').onclick = () => document.getElementById('snmChatBox').classList.remove('open');
@@ -208,3 +219,4 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
