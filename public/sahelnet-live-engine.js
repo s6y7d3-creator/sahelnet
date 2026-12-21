@@ -72,7 +72,7 @@
     const frameUrl = 'https://' + sfuHost + '/?room=' + encodeURIComponent(cleanRoom.slice(0, 24)) +
       '&push=' + encodeURIComponent(peerUid) +
       '&label=' + encodeURIComponent(userName) +
-      '&autostart&webcam&audiodevice=1&videodevice=1&cleanoutput&noheader&quality=2&maxbitrate=350';
+      '&api&autostart&webcam&audiodevice=1&videodevice=1&cleanoutput&noheader&quality=2&maxbitrate=350';
 
     let micOn = true, camOn = true, handOn = false, closed = false;
     const seenSignals = new Set(), seenMsgs = new Set();
@@ -175,6 +175,11 @@
     document.getElementById('snmCam').onclick = function() {
       camOn = !camOn;
       postToFrame({ camera: camOn });
+      if (frame) {
+        frame.src = camOn
+          ? frameUrl
+          : frameUrl.replace('&webcam&audiodevice=1&videodevice=1', '&videodevice=0&audiodevice=1');
+      }
       this.textContent = camOn ? '📷 Caméra' : '🚫 Caméra coupée';
       this.classList.toggle('off', !camOn);
     };
@@ -185,9 +190,13 @@
         return;
       }
       screenOn = !screenOn;
-      postToFrame({ screenshare: screenOn });
       this.textContent = screenOn ? '🛑 Arrêter écran' : '🖥️ Écran';
       this.classList.toggle('gold', screenOn);
+      if (frame) {
+        frame.src = screenOn
+          ? frameUrl.replace('&webcam&audiodevice=1&videodevice=1', '&screenshare&audiodevice=1')
+          : frameUrl;
+      }
     };
     document.getElementById('snmChatBtn').onclick = () => document.getElementById('snmChatBox').classList.toggle('open');
     document.getElementById('snmChatClose').onclick = () => document.getElementById('snmChatBox').classList.remove('open');
@@ -219,4 +228,5 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
