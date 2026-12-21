@@ -72,7 +72,7 @@
     const frameUrl = 'https://' + sfuHost + '/?room=' + encodeURIComponent(cleanRoom.slice(0, 24)) +
       '&push=' + encodeURIComponent(peerUid) +
       '&label=' + encodeURIComponent(userName) +
-      '&api&autostart&webcam&audiodevice=1&videodevice=1&noheader&layout=1&ssoptimize&quality=2&maxbitrate=350';
+      '&autostart&webcam&audiodevice=1&videodevice=1&cleanoutput=0&noheader&ssoptimize&quality=2&maxbitrate=350';
 
     let micOn = true, camOn = true, handOn = false, closed = false;
     const seenSignals = new Set(), seenMsgs = new Set();
@@ -168,13 +168,13 @@
     document.getElementById('snmHangup').onclick = closeInstant;
     document.getElementById('snmMic').onclick = function() {
       micOn = !micOn;
-      postToFrame({ mic: micOn, mute: !micOn });
+      postToFrame({ mute: !micOn }); postToFrame({ target: 'mic', action: micOn ? 'unmute' : 'mute' });
       this.textContent = micOn ? '🎤 Micro' : '🔇 Micro coupé';
       this.classList.toggle('off', !micOn);
     };
     document.getElementById('snmCam').onclick = function() {
       camOn = !camOn;
-      postToFrame({ camera: camOn });
+      postToFrame({ camera: camOn }); postToFrame({ target: 'camera', action: camOn ? 'start' : 'stop' });
       this.textContent = camOn ? '📷 Caméra' : '🚫 Caméra coupée';
       this.classList.toggle('off', !camOn);
     };
@@ -187,7 +187,7 @@
       screenOn = !screenOn;
       this.textContent = screenOn ? '🛑 Arrêter écran' : '🖥️ Écran';
       this.classList.toggle('gold', screenOn);
-      postToFrame({ screenshare: screenOn }); postToFrame({ action: screenOn ? 'screenshare' : 'webcam' });
+      postToFrame({ screenshare: screenOn }); postToFrame({ target: 'screenshare', action: screenOn ? 'start' : 'stop' });
       if (!screenOn && camOn) postToFrame({ camera: true });
       sendSignal(screenOn ? { chat: '🖥️ Partage son écran en grand.' } : { chat: '📷 A arrêté le partage d’écran.' });
     };
@@ -221,6 +221,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
