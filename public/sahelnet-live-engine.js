@@ -104,8 +104,8 @@
       if (pcs.has(remoteId)) return pcs.get(remoteId);
       const pc = new RTCPeerConnection({
         iceServers: [
-          { urls: 'stun:' + 'https://google.com' },
-          { urls: 'stun:' + 'https://google.com' },
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun.l.google.com:19302' },
           { urls: ['turn', ':global.relay.metered.ca:80'].join(''), username: 'e8dd65b92f62d3e365b93657', credential: 'uWdWNmkhvyqTEAcO' },
           { urls: ['turn', ':global.relay.metered.ca:443'].join(''), username: 'e8dd65b92f62d3e365b93657', credential: 'uWdWNmkhvyqTEAcO' }
         ]
@@ -204,7 +204,7 @@
       document.querySelectorAll('#snmGrid video').forEach(v => { if (v.id !== 'snmMyVid') { v.muted = false; v.volume = 1; v.play().catch(()=>{}); } });
       this.textContent = '🔊 Son activé'; this.style.background = '#16a34a'; this.style.color = '#fff';
     };
-    document.getElementById('snmWa').onclick = () => window.open('https://whatsapp.com' + '/send?text=' + encodeURIComponent('📹 Rejoins notre visioconférence SAHELNET (' + cleanTitle + ') :\n' + inviteUrl), '_blank');
+    document.getElementById('snmWa').onclick = () => window.open('https://api.whatsapp.com/send?text=' + '/send?text=' + encodeURIComponent('📹 Rejoins notre visioconférence SAHELNET (' + cleanTitle + ') :\n' + inviteUrl), '_blank');
     document.getElementById('snmCopy').onclick = async () => { try { await navigator.clipboard?.writeText(inviteUrl); } catch {} alert('✅ Lien copié :\n' + inviteUrl); };
     document.getElementById('snmChatToggle').onclick = () => document.getElementById('snmChatBox').classList.toggle('open');
     document.getElementById('snmEmo1').onclick = () => { if (window.snmPopEmo) window.snmPopEmo('❤️'); sendSignal({ signal: { type: 'emo', emo: '❤️' } }); };
@@ -224,4 +224,5 @@
   window.addEventListener('load', () => setTimeout(openPendingVisio, 500));
   setTimeout(openPendingVisio, 1200);
 })();
+
 
