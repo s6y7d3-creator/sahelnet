@@ -285,13 +285,16 @@
 
     const getOrCreatePC = (remoteId, remoteName) => {
       if (pcs.has(remoteId)) return pcs.get(remoteId);
-      const stunHost = ['stun', ':https://google.com'].join('');
-      const turnHost = ['turn', ':openrelay.metered.ca:80'].join('');
       const pc = new RTCPeerConnection({
         iceServers: [
-          { urls: stunHost },
-          { urls: turnHost, username: 'openrelayproject', credential: 'openrelayproject' }
-        ]
+          { urls: 'stun:https://google.com' },
+          { urls: 'stun:https://google.com' },
+          { urls: 'stun:stun.relay.metered.ca:80' },
+          { urls: 'turn:global.relay.metered.ca:80', username: 'e8dd65b92f62d3e365b93657', credential: 'uWdWNmkhvyqTEAcO' },
+          { urls: 'turn:global.relay.metered.ca:80?transport=tcp', username: 'e8dd65b92f62d3e365b93657', credential: 'uWdWNmkhvyqTEAcO' },
+          { urls: 'turn:global.relay.metered.ca:443', username: 'e8dd65b92f62d3e365b93657', credential: 'uWdWNmkhvyqTEAcO' }
+        ],
+        iceCandidatePoolSize: 10
       });
       pcs.set(remoteId, pc);
       if (stream && stream.getTracks().length) {
@@ -384,9 +387,15 @@
     window.addEventListener('beforeunload', leave, { once: true });
     document.getElementById('snGmBack').onclick = leave;
     document.getElementById('snGmEnd').onclick = leave;
-    document.getElementById('snGmCopy').onclick = () => {
-      navigator.clipboard?.writeText(inviteUrl);
-      alert('✅ Lien de visioconférence copié :\n' + inviteUrl);
+    document.getElementById('snGmCopy').onclick = async () => {
+      try { await navigator.clipboard?.writeText(inviteUrl); } catch {}
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Rejoins la visioconférence SAHELNET : ' + cleanTitle, text: 'Clique pour rejoindre la réunion en direct sur SAHELNET :', url: inviteUrl });
+          return;
+        } catch {}
+      }
+      alert('✅ Lien de visioconférence copié ! Partagez-le sur WhatsApp :\n' + inviteUrl);
     };
     document.getElementById('snGmMic').onclick = function() {
       mic = !mic;
@@ -444,3 +453,4 @@
     }
   })();
 })();
+
