@@ -52,7 +52,7 @@
 
     const myPeerId = 'sn-' + Math.random().toString(36).slice(2, 10);
     const userName = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : (localStorage.getItem('sn_visio_guest') || ('Membre ' + myPeerId.slice(-4)));
-    const userKey = (typeof currentUser !== 'undefined' && currentUser && currentUser.id) ? ('uid-' + currentUser.id) : userName.trim().toLowerCase();
+    let devId = localStorage.getItem('sn_visio_dev_id'); if (!devId) { devId = 'dev-' + Math.random().toString(36).slice(2, 10); localStorage.setItem('sn_visio_dev_id', devId); } const userKey = devId;
 
     let stream = null, mic = true, cam = true, hand = false, closed = false;
     const pcs = new Map(), pendingIce = new Map(), lastOfferAt = new Map(), seenSignals = new Set(), seenMsgs = new Set();
@@ -252,3 +252,4 @@
   window.addEventListener('load', () => setTimeout(openPendingVisio, 500));
   setTimeout(openPendingVisio, 1200);
 })();
+
