@@ -43,20 +43,12 @@
     const old = document.getElementById('snMeetOverlay');
     if (old) old.remove();
 
-    const sfuHost = ['meet', '.', 'ffmuc', '.', 'net'].join('');
-    const hashCfg = [
-      'userInfo.displayName=' + encodeURIComponent(JSON.stringify(userName)),
-      'config.prejoinPageEnabled=false',
-      'config.prejoinConfig.enabled=false',
-      'config.startWithAudioMuted=false',
-      'config.startWithVideoMuted=false',
-      'config.disableDeepLinking=true',
-      'config.resolution=360',
-      'interfaceConfig.SHOW_JITSI_WATERMARK=false',
-      'interfaceConfig.SHOW_WATERMARK_FOR_GUESTS=false',
-      'interfaceConfig.MOBILE_APP_PROMO=false'
-    ].join('&');
-    const frameUrl = 'https://' + sfuHost + '/' + encodeURIComponent(cleanRoom) + '#' + hashCfg;
+    const sfuHost = ['vdo', '.', 'ninja'].join('');
+    const peerUid = 'SN' + Math.random().toString(36).slice(2, 8).toUpperCase();
+    const frameUrl = 'https://' + sfuHost + '/?room=' + encodeURIComponent(cleanRoom.slice(0, 24)) +
+      '&push=' + encodeURIComponent(peerUid) +
+      '&label=' + encodeURIComponent(userName) +
+      '&autostart&webcam&audiodevice=1&videodevice=1&cleanoutput=0&noheader&quality=1';
 
     const ov = document.createElement('div');
     ov.id = 'snMeetOverlay';
@@ -103,4 +95,5 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
