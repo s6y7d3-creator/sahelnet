@@ -158,7 +158,7 @@
       if (closed) return;
       closed = true;
       fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/signal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ peerId: myPeerId, userKey: devId, name: userName, leave: true, chat: '🚪 A quitté la visioconférence.' }) }).catch(() => {});
-      if (frame) { frame.src = 'about:blank'; frame.remove(); }
+      if (screenFrame) { screenFrame.src = 'about:blank'; screenFrame.remove(); screenFrame = null; } if (frame) { frame.src = 'about:blank'; frame.remove(); }
       ov.remove();
       sessionStorage.removeItem('sn_pending_visio');
       if (window.location.search.includes('visio=')) window.history.replaceState({}, '', '/');
@@ -221,6 +221,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
