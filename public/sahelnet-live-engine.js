@@ -43,7 +43,7 @@
     const old = document.getElementById('snMeetOverlay');
     if (old) old.remove();
 
-    const sfuHost = ['meet', '.', 'jit', '.', 'si'].join('');
+    const sfuHost = ['meet', '.', 'ffmuc', '.', 'net'].join('');
     const hashCfg = [
       'userInfo.displayName=' + encodeURIComponent(JSON.stringify(userName)),
       'config.prejoinPageEnabled=false',
@@ -103,3 +103,4 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
