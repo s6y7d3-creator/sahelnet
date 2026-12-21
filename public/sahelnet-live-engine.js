@@ -55,7 +55,7 @@
     let devId = localStorage.getItem('sn_visio_dev_id'); if (!devId) { devId = 'dev-' + Math.random().toString(36).slice(2, 10); localStorage.setItem('sn_visio_dev_id', devId); } const userKey = devId;
 
     let stream = null, mic = true, cam = true, hand = false, closed = false;
-    const pcs = new Map(), pendingIce = new Map(), lastOfferAt = new Map(), seenSignals = new Set(), seenMsgs = new Set();
+    const pcs = new Map(), remoteStreams = new Map(), pendingIce = new Map(), lastOfferAt = new Map(), seenSignals = new Set(), seenMsgs = new Set();
 
     const ov = document.createElement('div');
     ov.id = 'snMeetOverlay';
@@ -121,11 +121,16 @@
       pc.ontrack = (ev) => {
         const card = ensureCard(remoteId, remoteName, false);
         const v = card.querySelector('video'), rfb = card.querySelector('.snm-rfb');
+        let ms = remoteStreams.get(remoteId);
+        if (!ms) { ms = new MediaStream(); remoteStreams.set(remoteId, ms); }
+        if (ev.track && !ms.getTracks().some(t => t.id === ev.track.id)) { ms.addTrack(ev.track); }
         if (v) {
-          v.srcObject = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
+          if (v.srcObject !== ms) v.srcObject = ms;
           v.style.display = 'block';
           if (rfb) rfb.style.display = 'none';
-          v.muted = false; v.volume = 1; v.play().catch(() => {});
+          v.muted = true;
+          v.volume = 1;
+          v.play().then(() => { setTimeout(() => { v.muted = false; }, 250); }).catch(() => {});
         }
       };
       return pc;
@@ -219,7 +224,7 @@
     document.getElementById('snmBack').onclick = leave;
     document.getElementById('snmEnd').onclick = leave;
     document.getElementById('snmSound').onclick = function() {
-      document.querySelectorAll('#snmGrid video').forEach(v => { if (v.id !== 'snmMyVid') { v.muted = false; v.volume = 1; v.play().catch(()=>{}); } });
+      document.querySelectorAll('#snmGrid video').forEach(v => { if (v.id !== 'snmMyVid') { v.play().then(() => { v.muted = false; v.volume = 1; }).catch(() => { v.muted = true; v.play().catch(()=>{}); }); } });
       this.textContent = '🔊 Son activé'; this.style.background = '#16a34a'; this.style.color = '#fff';
     };
     document.getElementById('snmWa').onclick = () => {
@@ -252,4 +257,5 @@
   window.addEventListener('load', () => setTimeout(openPendingVisio, 500));
   setTimeout(openPendingVisio, 1200);
 })();
+
 
