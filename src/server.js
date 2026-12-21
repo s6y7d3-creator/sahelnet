@@ -122,12 +122,7 @@ app.get('/api/users/:id', auth, async (req, res) => {
     const user = await prisma.user.findUnique({
       where: { id: targetId },
       select: {
-        id: true,
-        name: true,
-        bio: true,
-        avatar: true,
-        location: true,
-        createdAt: true,
+        id: true, name: true, bio: true, avatar: true, coverImage: true, city: true, work: true, education: true, country: true, location: true, createdAt: true,
         posts: {
           orderBy: [{ isSponsored: 'desc' }, { createdAt: 'desc' }],
           include: {
@@ -918,7 +913,7 @@ app.post('/api/profile/details', auth, async (req, res) => {
       where: { id: req.user.id },
       data: { bio, city, work, education },
     });
-    res.json(user);
+    res.json(user ? { ...user, isOnline: isUserReallyOnline(user.id), lastSeen: onlineUsersMap.get(Number(user.id)) || null } : null);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -984,5 +979,6 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
