@@ -72,7 +72,7 @@
     const frameUrl = 'https://' + sfuHost + '/?room=' + encodeURIComponent(cleanRoom.slice(0, 24)) +
       '&push=' + encodeURIComponent(peerUid) +
       '&label=' + encodeURIComponent(userName) +
-      '&api&autostart&webcam&audiodevice=1&videodevice=1&cleanoutput&noheader&quality=2&maxbitrate=350';
+      '&api&autostart&webcam&audiodevice=1&videodevice=1&cleanoutput&noheader&layout=1&ssoptimize&quality=2&maxbitrate=350';
 
     let micOn = true, camOn = true, handOn = false, closed = false;
     const seenSignals = new Set(), seenMsgs = new Set();
@@ -192,9 +192,10 @@
       screenOn = !screenOn;
       this.textContent = screenOn ? '🛑 Arrêter écran' : '🖥️ Écran';
       this.classList.toggle('gold', screenOn);
+      sendSignal(screenOn ? { chat: '🖥️ Partage son écran en grand.' } : { chat: '📷 A arrêté le partage d’écran.' });
       if (frame) {
         frame.src = screenOn
-          ? frameUrl.replace('&webcam&audiodevice=1&videodevice=1', '&screenshare&audiodevice=1')
+          ? frameUrl.replace('&webcam&audiodevice=1&videodevice=1', '&screenshare&audiodevice=1').replace('quality=2&maxbitrate=350', 'quality=1&maxbitrate=900')
           : frameUrl;
       }
     };
@@ -228,5 +229,6 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
