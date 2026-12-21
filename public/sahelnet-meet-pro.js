@@ -175,7 +175,7 @@
       document.querySelectorAll('#snmGrid video').forEach(v => { if (v.id !== 'snmMyVid') { v.muted = false; v.volume = 1; v.play().catch(()=>{}); } });
       this.textContent = '🔊 Son activé'; this.style.background = '#16a34a'; this.style.color = '#fff';
     };
-    document.getElementById('snmWa').onclick = () => window.open('https://whatsapp.com' + '/send?text=' + encodeURIComponent('📹 Rejoins notre visioconférence SAHELNET (' + cleanTitle + ') :\n' + inviteUrl), '_blank');
+    document.getElementById('snmWa').onclick = () => window.open('https://whatsapp.com' + encodeURIComponent('📹 Rejoins notre visioconférence SAHELNET (' + cleanTitle + ') :\n' + inviteUrl), '_blank');
     document.getElementById('snmCopy').onclick = async () => { try { await navigator.clipboard?.writeText(inviteUrl); } catch {} alert('✅ Lien copié :\n' + inviteUrl); };
     document.getElementById('snmChatToggle').onclick = () => document.getElementById('snmChatBox').classList.toggle('open');
     document.getElementById('snmMic').onclick = function() { mic = !mic; if (stream) stream.getAudioTracks().forEach(t => t.enabled = mic); this.textContent = mic ? '🎤 Micro' : '🔇 Micro coupé'; this.classList.toggle('red', !mic); };
@@ -194,3 +194,33 @@
   setTimeout(openPendingVisio, 1200);
 })();
 
+
+(function(){
+  const emoCss = document.createElement('style');
+  emoCss.textContent = '@keyframes snmFloat{0%{transform:translateY(0) scale(.8);opacity:1}100%{transform:translateY(-220px) scale(1.5);opacity:0}}.snm-emo{position:fixed;bottom:85px;font-size:36px;pointer-events:none;z-index:2147483647;animation:snmFloat 2s ease-out forwards}';
+  document.head.appendChild(emoCss);
+  window.snmPopEmo = function(e){
+    const d = document.createElement('div');
+    d.className = 'snm-emo';
+    d.textContent = e;
+    d.style.left = (25 + Math.random() * 50) + '%';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 2000);
+  };
+  document.addEventListener('click', (ev) => {
+    const t = ev.target;
+    if (!t) return;
+    if (t.id === 'snmEmo1' || t.id === 'snmEmo2') {
+      const emo = t.textContent.trim();
+      window.snmPopEmo(emo);
+      const inp = document.getElementById('snmInp');
+      const form = document.getElementById('snmForm');
+      if (inp && form) { inp.value = emo; form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
+    }
+    if (t.id === 'snmEnd' || t.id === 'snmBack') {
+      const inp = document.getElementById('snmInp');
+      const form = document.getElementById('snmForm');
+      if (inp && form) { inp.value = '🚪 A quitté la visioconférence.'; form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
+    }
+  }, true);
+})();
