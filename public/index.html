@@ -589,12 +589,13 @@
     };
 
     authForm.onsubmit = async (e) => {
+      const fb = document.getElementById('authFeedbackMsg'); if (fb) { fb.style.color = '#0f766e'; fb.textContent = '⏳ Connexion en cours...'; }
       e.preventDefault();
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
       const url = isRegisterMode ? '/api/auth/register' : '/api/auth/login';
       const body = isRegisterMode
-        ? { name: document.getElementById('regName').value.trim(), email, phone: document.getElementById('regCountry').value + document.getElementById('regPhone').value.trim(), password }
+        ? { name: document.getElementById('regName').value.trim(), email, phone: document.getElementById('regCountry').value + document.getElementById('regPhone').value.replace(/\D/g, '').slice(-8), password }
         : { email, password };
 
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -1473,6 +1474,7 @@ async function loadPosts() {
   </script>
 </body>
 </html>
+
 
 
 

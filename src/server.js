@@ -961,7 +961,28 @@ app.post('/api/visio/:slug/signal', (req, res) => {
   res.json({ ok: true, peers, signals, messages: rm.messages });
 });
 
+async function ensureFounderAccount() {
+  try {
+    const founderEmail = 'admin@sahelnet.bf';
+    const exists = await prisma.user.findUnique({ where: { email: founderEmail } });
+    if (!exists) {
+      const pw = await bcrypt.hash('Sahelnet2026!', 10);
+      await prisma.user.create({
+        data: {
+          name: 'Administrateur SAHELNET',
+          email: founderEmail,
+          phone: '+22667360154',
+          password: pw,
+          bio: 'Fondateur & Administrateur SAHELNET AES'
+        }
+      });
+      console.log('Compte fondateur admin@sahelnet.bf initialise.');
+    }
+  } catch (e) { console.error('Seed founder:', e.message); }
+}
 app.listen(PORT, () => {
+  ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
