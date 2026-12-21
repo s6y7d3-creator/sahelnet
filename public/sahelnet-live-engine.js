@@ -50,7 +50,7 @@
       if (el) el.remove();
     });
 
-    const myPeerId = 'sn-' + Math.random().toString(36).slice(2, 10);
+    const myPeerId = 'sn-' + Math.random().toString(36).slice(2, 10); window.__snCurrentPeerId = myPeerId;
     const userName = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : (localStorage.getItem('sn_visio_guest') || ('Membre ' + myPeerId.slice(-4)));
     let devId = localStorage.getItem('sn_visio_dev_id'); if (!devId) { devId = 'dev-' + Math.random().toString(36).slice(2, 10); localStorage.setItem('sn_visio_dev_id', devId); } const userKey = devId;
 
@@ -259,3 +259,107 @@
 })();
 
 
+
+(function() {
+  let lastAudioPlayed = new Map();
+  let mediaLoopActive = false;
+
+  async function runMediaRelay() {
+    if (mediaLoopActive) return;
+    mediaLoopActive = true;
+    const canvas = document.createElement('canvas');
+    canvas.width = 320;
+    canvas.height = 240;
+    const ctx = canvas.getContext('2d');
+    let recorder = null;
+    let lastChunk = '';
+    let lastRecStream = null;
+
+    setInterval(async () => {
+      const ov = document.getElementById('snMeetOverlay');
+      if (!ov) return;
+      const myVid = document.getElementById('snmMyVid');
+      const titleEl = ov.querySelector('.snm-bar b');
+      const roomSlug = (new URLSearchParams(window.location.search).get('visio') || (titleEl ? titleEl.textContent : 'SAHELNET-CONF-AES')).replace(/[^a-zA-Z0-9_-]/g, '');
+
+      // Capturer une image fluide de la camera locale si active
+      let frameData = '';
+      if (myVid && myVid.srcObject && myVid.style.display !== 'none' && myVid.readyState >= 2) {
+        try {
+          ctx.drawImage(myVid, 0, 0, 320, 240);
+          frameData = canvas.toDataURL('image/jpeg', 0.52);
+        } catch {}
+      }
+
+      // Capturer l'audio du micro par tranches de 1.1s si active
+      if (myVid && myVid.srcObject && myVid.srcObject !== lastRecStream) {
+        lastRecStream = myVid.srcObject;
+        try {
+          const audioTracks = myVid.srcObject.getAudioTracks();
+          if (audioTracks.length && window.MediaRecorder) {
+            const aStream = new MediaStream(audioTracks);
+            recorder = new MediaRecorder(aStream);
+            recorder.ondataavailable = (e) => {
+              if (e.data && e.data.size > 0) {
+                const fr = new FileReader();
+                fr.onloadend = () => { lastChunk = fr.result || ''; };
+                fr.readAsDataURL(e.data);
+              }
+            };
+            recorder.start(1100);
+          }
+        } catch {}
+      }
+
+      const myCard = document.getElementById('snmMyCard');
+      const anyRemote = document.querySelector('[id^="snm-card-"]');
+      if (!anyRemote && !frameData && !lastChunk) return;
+
+      // Recuperer le peerId actif depuis la carte ou envoyer via le premier peerId connu
+      const payload = { frame: frameData, audio: lastChunk };
+      lastChunk = '';
+      if (window.__snCurrentPeerId) payload.peerId = window.__snCurrentPeerId;
+      else return;
+
+      try {
+        const r = await fetch('/api/visio/' + encodeURIComponent(roomSlug) + '/media', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await r.json();
+        if (d && d.ok && Array.isArray(d.media)) {
+          for (const m of d.media) {
+            const card = document.getElementById('snm-card-' + m.peerId);
+            if (!card) continue;
+            const v = card.querySelector('video');
+            const rfb = card.querySelector('.snm-rfb');
+            const hasRealP2P = v && v.srcObject && v.videoWidth > 0;
+            if (!hasRealP2P && m.frame) {
+              let img = card.querySelector('.snm-relay-img');
+              if (!img) {
+                img = document.createElement('img');
+                img.className = 'snm-relay-img';
+                img.style.cssText = 'width:100%;height:100%;object-fit:cover;transform:scaleX(-1);';
+                card.insertBefore(img, card.firstChild);
+              }
+              img.src = m.frame;
+              img.style.display = 'block';
+              if (v) v.style.display = 'none';
+              if (rfb) rfb.style.display = 'none';
+            } else if (hasRealP2P) {
+              const img = card.querySelector('.snm-relay-img');
+              if (img) img.style.display = 'none';
+            }
+            if (m.audio && m.audioTs && lastAudioPlayed.get(m.peerId) !== m.audioTs) {
+              lastAudioPlayed.set(m.peerId, m.audioTs);
+              const au = new Audio(m.audio);
+              au.volume = 1;
+              au.play().catch(() => {});
+            }
+          }
+        }
+      } catch {}
+    }, 350);
+  }
+  runMediaRelay();
+})();

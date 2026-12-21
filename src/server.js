@@ -938,6 +938,29 @@ function getVisioRoomState(slug) {
   return rm;
 }
 
+app.post('/api/visio/:slug/media', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const rm = getVisioRoomState(req.params.slug);
+  const { peerId, frame, audio } = req.body || {};
+  if (peerId && rm.peers.has(String(peerId))) {
+    const p = rm.peers.get(String(peerId));
+    if (frame) { p.frame = String(frame); p.frameTs = Date.now(); }
+    if (audio) { p.audio = String(audio); p.audioTs = Date.now(); }
+  }
+  const media = [];
+  const now = Date.now();
+  for (const [pid, p] of rm.peers.entries()) {
+    if (pid === String(peerId)) continue;
+    media.push({
+      peerId: pid,
+      frame: (p.frame && now - (p.frameTs || 0) < 5000) ? p.frame : null,
+      audio: (p.audio && now - (p.audioTs || 0) < 3000) ? p.audio : null,
+      audioTs: p.audioTs || 0
+    });
+  }
+  res.json({ ok: true, media });
+});
+
 app.post('/api/visio/:slug/signal', (req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   const rm = getVisioRoomState(req.params.slug);
@@ -989,6 +1012,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
