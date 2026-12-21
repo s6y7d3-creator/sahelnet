@@ -120,4 +120,6 @@
   window.closeMemberProfile = function() { viewingMemberId = null; renderHub(); };
   window.loadUsers = async function() { const r = await api('/api/users'); if(!r.ok) return; cachedUsers = await r.json(); window._snChatUsersCache = cachedUsers; if(typeof window.renderSnChatUsersList==='function') window.renderSnChatUsersList(cachedUsers); renderHub(); };
   document.addEventListener('click', function(e) { const el = e.target.closest('.post-author'); if(el && typeof allPosts !== 'undefined') { const name = el.textContent.split('•')[0].trim(); const f = allPosts.find(p => p.author && p.author.name === name); if(f && f.authorId) window.openMemberProfile(f.authorId); } });
+  loadUsers = window.loadUsers;
+  if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
