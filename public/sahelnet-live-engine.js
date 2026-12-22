@@ -213,7 +213,7 @@
           return;
         }
         try {
-          _scrStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+          _scrStream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'monitor' }, audio: false });
           _scrBtn.textContent = '🛑 Arrêter écran';
           _scrBtn.classList.add('gold');
           sendSignal({ chat: '🖥️ Partage son écran en direct.' });
@@ -243,25 +243,35 @@
         }
       };
     }
-        setInterval(async () => {
-      if (closed || _scrStream) return;
-      try {
-        const r = await fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/screen', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
-        });
-        const d = await r.json();
-        const st = document.getElementById('snmScreenStage');
-        const im = document.getElementById('snmScreenImg');
-        const tg = document.getElementById('snmScreenTag');
-        if (d && d.ok && d.screen && d.screen.frame && st && im) {
-          st.style.display = 'flex';
-          im.src = d.screen.frame;
-          if (tg) tg.textContent = '🖥️ Écran de ' + d.screen.author;
-        } else if (st && !_scrStream) {
-          st.style.display = 'none';
-        }
-      } catch {}
-    }, 600);
+        let _lastScrSeq = 0, _emptyCount = 0;
+    const _cleanPollScreen = async () => {
+      if (closed) return;
+      if (!_scrStream) {
+        try {
+          const r = await fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/screen', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+          });
+          const d = await r.json();
+          const st = document.getElementById('snmScreenStage');
+          const im = document.getElementById('snmScreenImg');
+          const tg = document.getElementById('snmScreenTag');
+          if (d && d.ok && d.screen && d.screen.frame && st && im) {
+            _emptyCount = 0;
+            if (d.screen.seq !== _lastScrSeq) {
+              _lastScrSeq = d.screen.seq || Date.now();
+              im.src = d.screen.frame;
+            }
+            st.style.display = 'flex';
+            if (tg) tg.textContent = '🖥️ Écran de ' + d.screen.author;
+          } else if (st) {
+            _emptyCount++;
+            if (_emptyCount >= 3) { st.style.display = 'none'; _lastScrSeq = 0; }
+          }
+        } catch {}
+      }
+      if (!closed) setTimeout(_cleanPollScreen, 750);
+    };
+    _cleanPollScreen();
     document.getElementById('snmChatBtn').onclick = () => document.getElementById('snmChatBox').classList.toggle('open');
     document.getElementById('snmChatClose').onclick = () => document.getElementById('snmChatBox').classList.remove('open');
     document.getElementById('snmHand').onclick = function() {
@@ -292,6 +302,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 

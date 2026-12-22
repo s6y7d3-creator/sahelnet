@@ -969,9 +969,10 @@ app.post('/api/visio/:slug/screen', (req, res) => {
   if (active === false) {
     rm.screen = null;
   } else if (frame) {
-    rm.screen = { author: String(author || 'Conférencier'), frame: String(frame), ts: Date.now() };
+    const nextSeq = (rm.screen && rm.screen.seq ? rm.screen.seq : 0) + 1;
+    rm.screen = { author: String(author || 'Conférencier'), frame: String(frame), ts: Date.now(), seq: nextSeq };
   }
-  const valid = rm.screen && (Date.now() - rm.screen.ts < 8000) ? rm.screen : null;
+  const valid = rm.screen && (Date.now() - rm.screen.ts < 25000) ? rm.screen : null;
   res.json({ ok: true, screen: valid });
 });
 
@@ -1026,6 +1027,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
