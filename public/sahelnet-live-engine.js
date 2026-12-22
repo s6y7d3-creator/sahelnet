@@ -158,9 +158,8 @@
       if (e) { e.preventDefault(); e.stopPropagation(); }
       if (closed) return;
       closed = true;
-      ov.style.display = 'none';
-      if (screenWin && !screenWin.closed) { try { screenWin.close(); } catch {} }
-      setTimeout(() => { try { ov.remove(); } catch {} }, 10);
+      if (frame) { try { frame.src = 'about:blank'; frame.remove(); } catch {} }
+      try { ov.remove(); } catch {}
       sessionStorage.removeItem('sn_pending_visio');
       if (window.location.search.includes('visio=')) window.history.replaceState({}, '', '/');
       fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/signal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ peerId: myPeerId, userKey: devId, name: userName, leave: true, chat: '🚪 A quitté la visioconférence.' }) }).catch(() => {});
@@ -225,6 +224,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
