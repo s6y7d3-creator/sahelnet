@@ -124,7 +124,7 @@
     };
 
     const syncRoom = async () => {
-      if (closed) return; try { if (typeof stopScreenShare === 'function') stopScreenShare(); } catch {}
+      if (closed) return;
       const data = await sendSignal({});
       if (data && data.ok) {
         const peers = data.peers || [];
@@ -156,7 +156,7 @@
 
     const closeInstant = (e) => {
       if (e) { e.preventDefault(); e.stopPropagation(); }
-      if (closed) return; try { if (typeof stopScreenShare === 'function') stopScreenShare(); } catch {}
+      if (closed) return;
       closed = true;
       if (frame) { try { frame.src = 'about:blank'; frame.remove(); } catch {} }
       try { ov.remove(); } catch {}
@@ -224,6 +224,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 

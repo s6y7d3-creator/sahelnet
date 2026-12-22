@@ -14,7 +14,7 @@ const prisma = new PrismaClient();
 const JWT_SECRET = process.env.JWT_SECRET || 'sahelnet_secret_key_2026';
 
 app.use((req, res, next) => { res.setHeader('Permissions-Policy', 'camera=*, microphone=*, display-capture=*'); next(); });
-app.use(express.json({ limit: '15mb' }));
+app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(express.static(path.join(__dirname, '../public')));
 
@@ -1026,6 +1026,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
