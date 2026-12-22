@@ -224,10 +224,10 @@
           _scrStream.getVideoTracks()[0].onended = () => { _stopScr(); sendSignal({ chat: '📷 A arrêté le partage d’écran.' }); };
           _scrTimer = setInterval(() => {
             if (!_scrStream || v.readyState < 2) return;
-            const w = Math.min(800, v.videoWidth || 800);
+            const w = Math.min(640, v.videoWidth || 640);
             const h = Math.round(w * ((v.videoHeight || 450) / (v.videoWidth || 800)));
             c.width = w; c.height = h; x.drawImage(v, 0, 0, w, h);
-            const jpg = c.toDataURL('image/jpeg', 0.58);
+            const jpg = c.toDataURL('image/jpeg', 0.52);
             const st = document.getElementById('snmScreenStage');
             const im = document.getElementById('snmScreenImg');
             const tg = document.getElementById('snmScreenTag');
@@ -243,6 +243,25 @@
         }
       };
     }
+        setInterval(async () => {
+      if (closed || _scrStream) return;
+      try {
+        const r = await fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/screen', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+        });
+        const d = await r.json();
+        const st = document.getElementById('snmScreenStage');
+        const im = document.getElementById('snmScreenImg');
+        const tg = document.getElementById('snmScreenTag');
+        if (d && d.ok && d.screen && d.screen.frame && st && im) {
+          st.style.display = 'flex';
+          im.src = d.screen.frame;
+          if (tg) tg.textContent = '🖥️ Écran de ' + d.screen.author;
+        } else if (st && !_scrStream) {
+          st.style.display = 'none';
+        }
+      } catch {}
+    }, 600);
     document.getElementById('snmChatBtn').onclick = () => document.getElementById('snmChatBox').classList.toggle('open');
     document.getElementById('snmChatClose').onclick = () => document.getElementById('snmChatBox').classList.remove('open');
     document.getElementById('snmHand').onclick = function() {
@@ -273,6 +292,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
