@@ -154,18 +154,22 @@
     };
     syncRoom();
 
-    const closeInstant = () => {
+    const closeInstant = (e) => {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
       if (closed) return;
       closed = true;
-      fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/signal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ peerId: myPeerId, userKey: devId, name: userName, leave: true, chat: '🚪 A quitté la visioconférence.' }) }).catch(() => {});
-      if (screenFrame) { screenFrame.src = 'about:blank'; screenFrame.remove(); screenFrame = null; } if (frame) { frame.src = 'about:blank'; frame.remove(); }
-      ov.remove();
+      ov.style.display = 'none';
+      if (screenWin && !screenWin.closed) { try { screenWin.close(); } catch {} }
+      setTimeout(() => { try { ov.remove(); } catch {} }, 10);
       sessionStorage.removeItem('sn_pending_visio');
       if (window.location.search.includes('visio=')) window.history.replaceState({}, '', '/');
+      fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/signal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ peerId: myPeerId, userKey: devId, name: userName, leave: true, chat: '🚪 A quitté la visioconférence.' }) }).catch(() => {});
     };
 
     window.addEventListener('beforeunload', closeInstant, { once: true });
-    document.getElementById('snmHangup').onclick = closeInstant;
+    const hangBtn = document.getElementById('snmHangup');
+    hangBtn.onpointerdown = closeInstant;
+    hangBtn.onclick = closeInstant;
     document.getElementById('snmMic').onclick = function() {
       micOn = !micOn;
       postToFrame({ mute: !micOn }); postToFrame({ target: 'mic', action: micOn ? 'unmute' : 'mute' });
@@ -221,6 +225,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
