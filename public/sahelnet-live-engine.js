@@ -244,7 +244,7 @@
       };
     }
         let _lastScrSeq = 0, _emptyCount = 0;
-    const _cleanPollScreen = async () => {
+    const _cleanPollScreen = async () => { return;
       if (closed) return;
       if (!_scrStream) {
         try {
@@ -302,6 +302,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
