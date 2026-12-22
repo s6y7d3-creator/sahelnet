@@ -93,7 +93,7 @@
         '</div>' +
       '</div>' +
       '<div id="snmHandBanner" style="display:none;background:#eab308;color:#0f172a;padding:7px 12px;font-size:13px;font-weight:900;text-align:center;"></div>' +
-      '<iframe id="snMeetFrame" src="' + frameUrl + '" allow="camera *; microphone *; fullscreen *; display-capture *; autoplay *" style="flex:1;width:100%;height:100%;border:none;background:#000;"></iframe>' +
+      '<div id="snmScreenStage" style="display:none;flex:3;background:#020617;border-bottom:2px solid #eab308;position:relative;align-items:center;justify-content:center;overflow:hidden;"><span id="snmScreenTag" style="position:absolute;top:10px;left:12px;background:rgba(15,23,42,.88);color:#fde047;border:1px solid #eab308;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:900;z-index:2;">🖥️ Présentation</span><img id="snmScreenImg" style="max-width:100%;max-height:100%;object-fit:contain;" /></div><iframe id="snMeetFrame" src="' + frameUrl + '" allow="camera *; microphone *; fullscreen *; display-capture *; autoplay *" style="flex:1;width:100%;height:100%;border:none;background:#000;"></iframe>' +
       '<div id="snmChatBox" class="snm-drawer">' +
         '<div style="padding:10px 12px;font-weight:900;font-size:13px;border-bottom:1px solid rgba(255,255,255,.12);display:flex;justify-content:space-between;align-items:center;"><span>💬 Discussion en direct</span><button type="button" id="snmChatClose" style="background:none;border:none;color:#94a3b8;font-weight:900;font-size:15px;cursor:pointer;">✕</button></div>' +
         '<div id="snmMsgs" style="flex:1;padding:10px;overflow-y:auto;font-size:13px;display:flex;flex-direction:column;gap:7px;"></div>' +
@@ -101,7 +101,7 @@
       '</div>' +
       '<div class="snm-dock">' +
         '<button type="button" id="snmMic" class="snm-ubtn">🎤 Micro</button>' +
-        '<button type="button" id="snmCam" class="snm-ubtn">📷 Caméra</button><a id="snmScreen" target="_blank" rel="noopener" class="snm-ubtn" style="text-decoration:none;display:inline-flex;align-items:center;">🖥️ Écran</a>' +
+        '<button type="button" id="snmCam" class="snm-ubtn">📷 Caméra</button><button type="button" id="snmScreen" class="snm-ubtn">🖥️ Écran</button>' +
         '<button type="button" id="snmChatBtn" class="snm-ubtn">💬 Chat</button>' +
         '<button type="button" id="snmHand" class="snm-ubtn">✋ Main</button>' +
         '<button type="button" id="snmEmo1" class="snm-ubtn">❤️</button>' +
@@ -124,7 +124,7 @@
     };
 
     const syncRoom = async () => {
-      if (closed) return;
+      if (closed) return; try { if (typeof stopScreenShare === 'function') stopScreenShare(); } catch {}
       const data = await sendSignal({});
       if (data && data.ok) {
         const peers = data.peers || [];
@@ -156,7 +156,7 @@
 
     const closeInstant = (e) => {
       if (e) { e.preventDefault(); e.stopPropagation(); }
-      if (closed) return;
+      if (closed) return; try { if (typeof stopScreenShare === 'function') stopScreenShare(); } catch {}
       closed = true;
       if (frame) { try { frame.src = 'about:blank'; frame.remove(); } catch {} }
       try { ov.remove(); } catch {}
@@ -224,6 +224,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 

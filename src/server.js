@@ -962,6 +962,19 @@ app.post('/api/visio/:slug/media', (req, res) => {
   res.json({ ok: true, media });
 });
 
+app.post('/api/visio/:slug/screen', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const rm = getVisioRoomState(req.params.slug);
+  const { active, author, frame } = req.body || {};
+  if (active === false) {
+    rm.screen = null;
+  } else if (frame) {
+    rm.screen = { author: String(author || 'Conférencier'), frame: String(frame), ts: Date.now() };
+  }
+  const valid = rm.screen && (Date.now() - rm.screen.ts < 8000) ? rm.screen : null;
+  res.json({ ok: true, screen: valid });
+});
+
 app.post('/api/visio/:slug/signal', (req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   const rm = getVisioRoomState(req.params.slug);
@@ -1013,6 +1026,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
