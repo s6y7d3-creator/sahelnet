@@ -194,6 +194,55 @@
       if (!screenOn && camOn) postToFrame({ camera: true });
       sendSignal(screenOn ? { chat: '🖥️ Partage son écran en grand.' } : { chat: '📷 A arrêté le partage d’écran.' });
     };
+        const _scrBtn = document.getElementById('snmScreen');
+    let _scrStream = null, _scrTimer = null;
+    const _stopScr = () => {
+      if (_scrTimer) { clearInterval(_scrTimer); _scrTimer = null; }
+      if (_scrStream) { _scrStream.getTracks().forEach(t => t.stop()); _scrStream = null; }
+      if (_scrBtn) { _scrBtn.textContent = '🖥️ Écran'; _scrBtn.classList.remove('gold'); }
+      const st = document.getElementById('snmScreenStage');
+      if (st) st.style.display = 'none';
+      fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/screen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"active":false}' }).catch(() => {});
+    };
+    if (_scrBtn) {
+      _scrBtn.onclick = async function(ev) {
+        ev.preventDefault();
+        if (_scrStream) { _stopScr(); sendSignal({ chat: '📷 A arrêté le partage d’écran.' }); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          alert('ℹ️ Le partage d’écran se lance depuis un PC / Mac.');
+          return;
+        }
+        try {
+          _scrStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+          _scrBtn.textContent = '🛑 Arrêter écran';
+          _scrBtn.classList.add('gold');
+          sendSignal({ chat: '🖥️ Partage son écran en direct.' });
+          const v = document.createElement('video');
+          v.srcObject = _scrStream; v.muted = true; await v.play();
+          const c = document.createElement('canvas');
+          const x = c.getContext('2d');
+          _scrStream.getVideoTracks()[0].onended = () => { _stopScr(); sendSignal({ chat: '📷 A arrêté le partage d’écran.' }); };
+          _scrTimer = setInterval(() => {
+            if (!_scrStream || v.readyState < 2) return;
+            const w = Math.min(800, v.videoWidth || 800);
+            const h = Math.round(w * ((v.videoHeight || 450) / (v.videoWidth || 800)));
+            c.width = w; c.height = h; x.drawImage(v, 0, 0, w, h);
+            const jpg = c.toDataURL('image/jpeg', 0.58);
+            const st = document.getElementById('snmScreenStage');
+            const im = document.getElementById('snmScreenImg');
+            const tg = document.getElementById('snmScreenTag');
+            if (st && im) { st.style.display = 'flex'; im.src = jpg; if (tg) tg.textContent = '🖥️ Écran de ' + userName; }
+            fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/screen', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ active: true, author: userName, frame: jpg })
+            }).catch(() => {});
+          }, 700);
+        } catch (err) {
+          alert('⚠️ Partage annulé ou bloqué par le navigateur : ' + (err && err.message ? err.message : err));
+          _stopScr();
+        }
+      };
+    }
     document.getElementById('snmChatBtn').onclick = () => document.getElementById('snmChatBox').classList.toggle('open');
     document.getElementById('snmChatClose').onclick = () => document.getElementById('snmChatBox').classList.remove('open');
     document.getElementById('snmHand').onclick = function() {
@@ -224,6 +273,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
