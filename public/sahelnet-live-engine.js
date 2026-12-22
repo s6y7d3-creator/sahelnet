@@ -101,7 +101,7 @@
       '</div>' +
       '<div class="snm-dock">' +
         '<button type="button" id="snmMic" class="snm-ubtn">🎤 Micro</button>' +
-        '<button type="button" id="snmCam" class="snm-ubtn">📷 Caméra</button><button type="button" id="snmScreen" class="snm-ubtn">🖥️ Écran</button>' +
+        '<button type="button" id="snmCam" class="snm-ubtn">📷 Caméra</button><a id="snmScreen" target="_blank" rel="noopener" class="snm-ubtn" style="text-decoration:none;display:inline-flex;align-items:center;">🖥️ Écran</a>' +
         '<button type="button" id="snmChatBtn" class="snm-ubtn">💬 Chat</button>' +
         '<button type="button" id="snmHand" class="snm-ubtn">✋ Main</button>' +
         '<button type="button" id="snmEmo1" class="snm-ubtn">❤️</button>' +
@@ -224,6 +224,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
