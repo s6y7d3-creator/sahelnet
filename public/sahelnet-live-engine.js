@@ -127,7 +127,7 @@
       if (closed) return;
       const data = await sendSignal({});
       if (data && data.ok) {
-        const peers = data.peers || [];
+        const peers = data.peers || []; lastPeersList = peers; if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
         document.getElementById('snmCount').textContent = '👥 ' + peers.length + ' connecté' + (peers.length > 1 ? 's' : '');
         const raising = peers.filter(p => p.hand).map(p => p.name);
         const hb = document.getElementById('snmHandBanner');
@@ -137,7 +137,7 @@
         for (const sig of (data.signals || [])) {
           if (seenSignals.has(sig.id)) continue;
           seenSignals.add(sig.id);
-          if (sig.signal && sig.signal.type === 'emo') popEmo(sig.signal.emo || '❤️');
+          if (sig.signal && sig.signal.type === 'emo') popEmo(sig.signal.emo || '❤️'); else handleScreenRtcSignal(sig);
         }
         const list = document.getElementById('snmMsgs');
         for (const m of (data.messages || [])) {
@@ -150,7 +150,7 @@
           list.scrollTop = list.scrollHeight;
         }
       }
-      if (!closed) setTimeout(syncRoom, 2500);
+      if (!closed) setTimeout(syncRoom, 1200);
     };
     syncRoom();
 
@@ -194,7 +194,72 @@
       if (!screenOn && camOn) postToFrame({ camera: true });
       sendSignal(screenOn ? { chat: '🖥️ Partage son écran en grand.' } : { chat: '📷 A arrêté le partage d’écran.' });
     };
-        const _scrBtn = document.getElementById('snmScreen');
+            const rtcCfg = { iceServers: [{ urls: 'stun:https://google.com' }, { urls: 'stun:https://google.com' }] };
+    const scrOutPeers = new Map();
+    let scrInPc = null, scrInFrom = null, lastPeersList = [];
+
+    const connectScreenToPeer = async (targetPeerId) => {
+      if (!_scrStream || !targetPeerId || targetPeerId === myPeerId) return;
+      if (scrOutPeers.has(targetPeerId)) {
+        try { scrOutPeers.get(targetPeerId).close(); } catch {}
+      }
+      const pc = new RTCPeerConnection(rtcCfg);
+      scrOutPeers.set(targetPeerId, pc);
+      _scrStream.getTracks().forEach(track => pc.addTrack(track, _scrStream));
+      pc.onicecandidate = (e) => {
+        if (e.candidate) sendSignal({ to: targetPeerId, signal: { type: 'scr-ice', cand: e.candidate } });
+      };
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await sendSignal({ to: targetPeerId, signal: { type: 'scr-offer', sdp: offer } });
+    };
+
+    const closeIncomingScreen = () => {
+      if (scrInPc) { try { scrInPc.close(); } catch {} scrInPc = null; scrInFrom = null; }
+      const st = document.getElementById('snmScreenStage');
+      if (st && !_scrStream) st.style.display = 'none';
+    };
+
+    const handleScreenRtcSignal = async (sig) => {
+      if (!sig || !sig.signal || sig.from === myPeerId) return;
+      if (sig.to && sig.to !== myPeerId) return;
+      const d = sig.signal;
+
+      if (d.type === 'scr-offer' && d.sdp) {
+        closeIncomingScreen();
+        scrInFrom = sig.from;
+        const pc = new RTCPeerConnection(rtcCfg);
+        scrInPc = pc;
+        pc.ontrack = (ev) => {
+          const st = document.getElementById('snmScreenStage');
+          if (st && ev.streams && ev.streams[0]) {
+            st.innerHTML = '<span style="position:absolute;top:10px;left:12px;background:rgba(15,23,42,.88);color:#fde047;border:1px solid #eab308;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:900;z-index:2;">🖥️ Écran de ' + String(sig.name || 'Conférencier').replace(/</g,'&lt;') + '</span><video id="snmRemoteScrVid" autoplay playsinline muted style="max-width:100%;max-height:100%;object-fit:contain;"></video>';
+            st.style.display = 'flex';
+            const rv = document.getElementById('snmRemoteScrVid');
+            if (rv) { rv.srcObject = ev.streams[0]; rv.play().catch(() => {}); }
+          }
+        };
+        pc.onicecandidate = (e) => {
+          if (e.candidate) sendSignal({ to: sig.from, signal: { type: 'scr-ice', cand: e.candidate } });
+        };
+        pc.onconnectionstatechange = () => {
+          if (['disconnected', 'failed', 'closed'].includes(pc.connectionState)) closeIncomingScreen();
+        };
+        await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+        const ans = await pc.createAnswer();
+        await pc.setLocalDescription(ans);
+        await sendSignal({ to: sig.from, signal: { type: 'scr-answer', sdp: ans } });
+      } else if (d.type === 'scr-answer' && d.sdp) {
+        const pc = scrOutPeers.get(sig.from);
+        if (pc) await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+      } else if (d.type === 'scr-ice' && d.cand) {
+        const pc = scrOutPeers.get(sig.from) || (scrInFrom === sig.from ? scrInPc : null);
+        if (pc) { try { await pc.addIceCandidate(new RTCIceCandidate(d.cand)); } catch {} }
+      } else if (d.type === 'scr-stop') {
+        if (scrInFrom === sig.from) closeIncomingScreen();
+      }
+    };
+    const _scrBtn = document.getElementById('snmScreen');
     let _scrStream = null, _scrTimer = null;
     const _stopScr = () => {
       if (_scrTimer) { clearInterval(_scrTimer); _scrTimer = null; }
@@ -302,6 +367,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
