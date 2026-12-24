@@ -90,8 +90,10 @@ app.post('/api/auth/request-code', async (req, res) => {
     if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
       try {
         const transporter = nodemailer.createTransport({
-          service: 'gmail',
-          auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD }
+          host: 'https://gmail.com',
+          port: 587,
+          secure: false,
+          auth: { user: process.env.GMAIL_USER.trim(), pass: process.env.GMAIL_APP_PASSWORD.replace(/\s+/g, '') }
         });
         await transporter.sendMail({
           from: '"SAHELNET" <' + process.env.GMAIL_USER + '>',
@@ -1136,6 +1138,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
