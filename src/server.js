@@ -985,7 +985,7 @@ app.post('/api/visio/:slug/signal', (req, res) => {
   if (leave && pid) {
     rm.peers.delete(pid);
     for (const [k, v] of rm.peers.entries()) { if (v.userKey === uKey) rm.peers.delete(k); }
-    return res.json({ ok: true, activeScreen: rm.activeScreen || null, peers: Array.from(rm.peers.values()), signals: [], messages: rm.messages });
+    return res.json({ ok: true, activeScreen: rm.activeScreen || null, stopSeq: rm.stopSeq || 0, peers: Array.from(rm.peers.values()), signals: [], messages: rm.messages });
   }
   if (pid) {
     for (const [k, v] of rm.peers.entries()) {
@@ -1027,6 +1027,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 

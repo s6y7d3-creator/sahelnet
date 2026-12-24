@@ -127,7 +127,7 @@
       if (closed) return;
       const data = await sendSignal({});
       if (data && data.ok) {
-        const peers = data.peers || []; lastPeersList = peers;   if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
+        if (typeof data.stopSeq === 'number') { if (lastStopSeq !== -1 && data.stopSeq > lastStopSeq) { closeIncomingScreen(); } lastStopSeq = data.stopSeq; } const peers = data.peers || []; lastPeersList = peers;   if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
         document.getElementById('snmCount').textContent = '👥 ' + peers.length + ' connecté' + (peers.length > 1 ? 's' : '');
         const raising = peers.filter(p => p.hand).map(p => p.name);
         const hb = document.getElementById('snmHandBanner');
@@ -197,7 +197,7 @@
             const rtcCfg = { iceServers: [{ urls: 'stun:' + 'stun.l.' + 'google.com:19302' }, { urls: 'stun:' + 'stun1.l.' + 'google.com:19302' }] };
     const scrOutPeers = new Map();
     const outPendingIce = new Map();
-    let scrInPc = null, scrInFrom = null, inPendingIce = [], scrSessionId = 0, lastPeersList = [];
+    let scrInPc = null, scrInFrom = null, inPendingIce = [], scrSessionId = 0, lastStopSeq = -1, lastPeersList = [];
 
     const connectScreenToPeer = async (targetPeerId) => {
       if (!_scrStream || !targetPeerId || targetPeerId === myPeerId) return;
@@ -391,6 +391,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
