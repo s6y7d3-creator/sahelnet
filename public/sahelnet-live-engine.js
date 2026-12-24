@@ -127,7 +127,7 @@
       if (closed) return;
       const data = await sendSignal({});
       if (data && data.ok) {
-        const peers = data.peers || []; lastPeersList = peers; const shPeer = scrInFrom ? peers.find(p => p.peerId === scrInFrom) : null; if (scrInFrom && (!shPeer || !shPeer.sharing || (scrInSid && shPeer.sharing !== scrInSid))) { closeIncomingScreen(); } if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
+        const peers = data.peers || []; lastPeersList = peers; const shPeer = scrInFrom ? peers.find(p => p.peerId === scrInFrom) : null; if (scrInFrom && !shPeer) { closeIncomingScreen(); } if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
         document.getElementById('snmCount').textContent = '👥 ' + peers.length + ' connecté' + (peers.length > 1 ? 's' : '');
         const raising = peers.filter(p => p.hand).map(p => p.name);
         const hb = document.getElementById('snmHandBanner');
@@ -150,7 +150,7 @@
           list.scrollTop = list.scrollHeight;
         }
       }
-      if (!closed) setTimeout(syncRoom, 1200);
+      if (!closed) setTimeout(syncRoom, 800);
     };
     syncRoom();
 
@@ -260,7 +260,7 @@
         const pc = scrOutPeers.get(sig.from) || (scrInFrom === sig.from ? scrInPc : null);
         if (pc) { try { await pc.addIceCandidate(new RTCIceCandidate(d.cand)); } catch {} }
       } else if (d.type === 'scr-stop') {
-        if (scrInFrom === sig.from) closeIncomingScreen();
+        closeIncomingScreen();
       }
     };
     const _scrBtn = document.getElementById('snmScreen');
@@ -371,6 +371,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
