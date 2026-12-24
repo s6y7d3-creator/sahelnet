@@ -1,4 +1,5 @@
-﻿const express = require('express');
+﻿const nodemailer = require('nodemailer');
+const express = require('express');
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -85,30 +86,27 @@ app.post('/api/auth/request-code', async (req, res) => {
       expiresAt: Date.now() + 10 * 60 * 1000
     });
 
-    let emailSent = false;
-    if (process.env.RESEND_API_KEY) {
+        let emailSent = false;
+    if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
       try {
-        const mailRes = await fetch('https://resend.com', {
-          method: 'POST',
-          headers: {
-            'Authorization': 'Bearer ' + process.env.RESEND_API_KEY,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            from: process.env.MAIL_FROM || 'SAHELNET <onboarding@resend.dev>',
-            to: [cleanEmail],
-            subject: code + ' est votre code de confirmation SAHELNET',
-            html: '<div style="font-family:sans-serif;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">' +
-                  '<h2 style="color:#009E49;">Bienvenue sur SAHELNET 🌍</h2>' +
-                  '<p>Bonjour <strong>' + rawName + '</strong>,</p>' +
-                  '<p>Voici votre code de sécurité à 6 chiffres pour activer votre compte :</p>' +
-                  '<div style="font-size:28px;font-weight:900;letter-spacing:6px;background:#f1f5f9;padding:12px 20px;display:inline-block;border-radius:8px;color:#0f172a;">' + code + '</div>' +
-                  '<p style="color:#64748b;font-size:12px;margin-top:16px;">Ce code expire dans 10 minutes.</p></div>'
-          })
+        const transporter = nodemailer.createTransport({
+          service: 'gmail',
+          auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD }
         });
-        emailSent = mailRes.ok;
+        await transporter.sendMail({
+          from: '"SAHELNET" <' + process.env.GMAIL_USER + '>',
+          to: cleanEmail,
+          subject: code + ' est votre code de confirmation SAHELNET',
+          html: '<div style="font-family:sans-serif;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">' +
+                '<h2 style="color:#009E49;">Bienvenue sur SAHELNET 🌍</h2>' +
+                '<p>Bonjour <strong>' + rawName + '</strong>,</p>' +
+                '<p>Voici votre code de sécurité à 6 chiffres pour activer votre compte :</p>' +
+                '<div style="font-size:28px;font-weight:900;letter-spacing:6px;background:#f1f5f9;padding:12px 20px;display:inline-block;border-radius:8px;color:#0f172a;">' + code + '</div>' +
+                '<p style="color:#64748b;font-size:12px;margin-top:16px;">Ce code expire dans 10 minutes.</p></div>'
+        });
+        emailSent = true;
       } catch (mailErr) {
-        console.error('[MAIL ERROR]', mailErr);
+        console.error('[GMAIL ERROR]', mailErr);
       }
     }
 
@@ -1138,6 +1136,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
