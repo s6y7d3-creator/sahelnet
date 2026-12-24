@@ -114,6 +114,17 @@
     sb.style.cssText = 'background:#f0f2f5;border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:15px;';
     sb.onclick = () => { soundEnabled = !soundEnabled; localStorage.setItem('sn_pulse_sound', soundEnabled ? '1' : '0'); sb.textContent = soundEnabled ? '🔊' : '🔇'; if (soundEnabled) playCrystalChime(); };
     wrap.appendChild(sb);
+    const testBtn = document.createElement('button');
+    testBtn.type = 'button'; testBtn.textContent = '🧪'; testBtn.title = 'Tester une notification SAHELNET Pulse';
+    testBtn.style.cssText = 'background:#f0f2f5;border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:15px;';
+    testBtn.onclick = () => {
+      const demo = { id: Date.now(), type: 'message', read: false, message: '💬 Test en direct : Bienvenue sur SAHELNET Pulse !', actor: { id: 0, name: 'SAHELNET Système', avatar: '/icon-512.png' } };
+      playCrystalChime();
+      showDynamicCapsule(demo);
+      triggerSystemNotification(demo);
+      updateAppIconBadge(1);
+    };
+    wrap.appendChild(testBtn);
     if ('Notification' in window && Notification.permission === 'default') {
       const pb = document.createElement('button');
       pb.type = 'button'; pb.textContent = '🔔 Alertes';
@@ -148,3 +159,4 @@
 
   window.addEventListener('load', () => { setTimeout(pollPulse, 800); setInterval(pollPulse, 2500); });
 })();
+
