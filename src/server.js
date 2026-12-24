@@ -67,12 +67,11 @@ app.post('/api/auth/register', async (req, res) => {
     const existingEmail = await prisma.user.findUnique({ where: { email: cleanEmail } });
     if (existingEmail) return res.status(400).json({ error: 'Cet email est déjà utilisé. Connectez-vous ou choisissez un autre email.' });
 
-    const existingPhone = await prisma.user.findFirst({ where: { phone: cleanPhone } });
-    if (existingPhone) return res.status(400).json({ error: 'Ce numéro de téléphone est déjà inscrit sur SAHELNET.' });
+    
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await prisma.user.create({
-      data: { name: rawName, email: cleanEmail, phone: cleanPhone, password: hashedPassword }
+      data: { name: rawName, email: cleanEmail, password: hashedPassword, location: cleanPhone.startsWith('+226') ? 'Burkina Faso' : (cleanPhone.startsWith('+223') ? 'Mali' : 'Niger') }
     });
     const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
     res.json({ token, user: { id: user.id, name: user.name, email: user.email, bio: user.bio, avatar: user.avatar, location: user.location } });
@@ -1039,6 +1038,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
