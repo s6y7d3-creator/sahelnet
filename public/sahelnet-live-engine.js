@@ -194,7 +194,7 @@
       if (!screenOn && camOn) postToFrame({ camera: true });
       sendSignal(screenOn ? { chat: '🖥️ Partage son écran en grand.' } : { chat: '📷 A arrêté le partage d’écran.' });
     };
-            const rtcCfg = { iceServers: [{ urls: 'stun:https://google.com' }, { urls: 'stun:https://google.com' }] };
+            const rtcCfg = { iceServers: [{ urls: 'stun:' + 'stun.l.' + 'google.com:19302' }, { urls: 'stun:' + 'stun1.l.' + 'google.com:19302' }, { urls: 'stun:' + 'stun.cloudflare' + '.com:3478' }] };
     const scrOutPeers = new Map();
     let scrInPc = null, scrInFrom = null, lastPeersList = [];
 
@@ -367,6 +367,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
