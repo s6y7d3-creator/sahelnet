@@ -127,7 +127,7 @@
       if (closed) return;
       const data = await sendSignal({});
       if (data && data.ok) {
-        const peers = data.peers || []; lastPeersList = peers; const actScr = data.activeScreen; if (scrInFrom && (!actScr || actScr.peerId !== scrInFrom || (scrInSid && actScr.sid !== scrInSid))) { closeIncomingScreen(); }  if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
+        const peers = data.peers || []; lastPeersList = peers;   if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
         document.getElementById('snmCount').textContent = '👥 ' + peers.length + ' connecté' + (peers.length > 1 ? 's' : '');
         const raising = peers.filter(p => p.hand).map(p => p.name);
         const hb = document.getElementById('snmHandBanner');
@@ -240,7 +240,7 @@
             st.innerHTML = '<span style="position:absolute;top:10px;left:12px;background:rgba(15,23,42,.88);color:#fde047;border:1px solid #eab308;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:900;z-index:2;">🖥️ Écran de ' + String(sig.name || 'Conférencier').replace(/</g,'&lt;') + '</span><video id="snmRemoteScrVid" autoplay playsinline muted style="max-width:100%;max-height:100%;object-fit:contain;"></video>';
             st.style.display = 'flex';
             const rv = document.getElementById('snmRemoteScrVid');
-            if (rv) { rv.srcObject = ev.streams[0]; rv.play().catch(() => {}); }
+            if (rv) { rv.srcObject = ev.streams[0]; rv.play().catch(() => {}); } if (ev.track) { ev.track.onended = () => closeIncomingScreen(); }
           }
         };
         pc.onicecandidate = (e) => {
@@ -371,6 +371,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
