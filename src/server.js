@@ -512,6 +512,29 @@ app.get('/api/notifications', auth, async (req, res) => {
   }
 });
 
+app.get('/api/pulse/summary', auth, async (req, res) => {
+  try {
+    const [unreadNotifs, unreadMsgs, latestNotifs] = await Promise.all([
+      prisma.notification.count({ where: { userId: req.user.id, read: false } }),
+      prisma.message.count({ where: { receiverId: req.user.id, read: false } }),
+      prisma.notification.findMany({
+        where: { userId: req.user.id },
+        orderBy: { createdAt: 'desc' },
+        take: 15,
+        include: { actor: { select: { id: true, name: true, avatar: true } } }
+      })
+    ]);
+    res.json({
+      totalUnread: unreadNotifs + unreadMsgs,
+      unreadNotifs,
+      unreadMsgs,
+      latest: latestNotifs
+    });
+  } catch (e) {
+    res.status(500).json({ error: 'Erreur pulse' });
+  }
+});
+
 app.post('/api/notifications/read-all', auth, async (req, res) => {
   try {
     await prisma.notification.updateMany({
@@ -1138,6 +1161,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
