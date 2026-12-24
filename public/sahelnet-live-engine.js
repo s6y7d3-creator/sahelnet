@@ -127,7 +127,7 @@
       if (closed) return;
       const data = await sendSignal({});
       if (data && data.ok) {
-        const peers = data.peers || []; lastPeersList = peers; const shPeer = scrInFrom ? peers.find(p => p.peerId === scrInFrom) : null; if (scrInFrom && !shPeer) { closeIncomingScreen(); } if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
+        const peers = data.peers || []; lastPeersList = peers; const actScr = data.activeScreen; if (scrInFrom && (!actScr || actScr.peerId !== scrInFrom || (scrInSid && actScr.sid !== scrInSid))) { closeIncomingScreen(); }  if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
         document.getElementById('snmCount').textContent = '👥 ' + peers.length + ' connecté' + (peers.length > 1 ? 's' : '');
         const raising = peers.filter(p => p.hand).map(p => p.name);
         const hb = document.getElementById('snmHandBanner');
@@ -371,6 +371,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
