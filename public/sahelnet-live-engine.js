@@ -194,18 +194,21 @@
       if (!screenOn && camOn) postToFrame({ camera: true });
       sendSignal(screenOn ? { chat: '🖥️ Partage son écran en grand.' } : { chat: '📷 A arrêté le partage d’écran.' });
     };
-            const rtcCfg = { iceServers: [{ urls: 'stun:' + 'stun.l.' + 'google.com:19302' }, { urls: 'stun:' + 'stun1.l.' + 'google.com:19302' }, { urls: 'stun:' + 'stun.cloudflare' + '.com:3478' }] };
+            const rtcCfg = { iceServers: [{ urls: 'stun:' + 'stun.l.' + 'google.com:19302' }, { urls: 'stun:' + 'stun1.l.' + 'google.com:19302' }] };
     const scrOutPeers = new Map();
-    let scrInPc = null, scrInFrom = null, scrInSid = 0, scrSessionId = 0, lastPeersList = [];
+    const outPendingIce = new Map();
+    let scrInPc = null, scrInFrom = null, inPendingIce = [], scrSessionId = 0, lastPeersList = [];
 
     const connectScreenToPeer = async (targetPeerId) => {
       if (!_scrStream || !targetPeerId || targetPeerId === myPeerId) return;
-      if (scrOutPeers.has(targetPeerId)) {
-        try { scrOutPeers.get(targetPeerId).close(); } catch {}
-      }
+      if (scrOutPeers.has(targetPeerId)) { try { scrOutPeers.get(targetPeerId).close(); } catch {} }
+      outPendingIce.set(targetPeerId, []);
       const pc = new RTCPeerConnection(rtcCfg);
       scrOutPeers.set(targetPeerId, pc);
-      _scrStream.getTracks().forEach(track => pc.addTrack(track, _scrStream));
+      _scrStream.getTracks().forEach(track => {
+        const sender = pc.addTrack(track, _scrStream);
+        try { const p = sender.getParameters(); if (!p.encodings) p.encodings = [{}]; p.encodings[0].maxBitrate = 850000; sender.setParameters(p); } catch {}
+      });
       pc.onicecandidate = (e) => {
         if (e.candidate) sendSignal({ to: targetPeerId, signal: { type: 'scr-ice', cand: e.candidate } });
       };
@@ -217,7 +220,7 @@
     const closeIncomingScreen = () => {
       if (scrInPc) { try { scrInPc.close(); } catch {} scrInPc = null; }
       scrInFrom = null;
-      scrInSid = 0;
+      inPendingIce = [];
       const rv = document.getElementById('snmRemoteScrVid');
       if (rv) { try { rv.pause(); rv.srcObject = null; rv.remove(); } catch {} }
       const st = document.getElementById('snmScreenStage');
@@ -231,38 +234,55 @@
 
       if (d.type === 'scr-offer' && d.sdp) {
         closeIncomingScreen();
-        scrInFrom = sig.from; scrInSid = d.sid || 1;
+        scrInFrom = sig.from;
+        inPendingIce = [];
         const pc = new RTCPeerConnection(rtcCfg);
         scrInPc = pc;
         pc.ontrack = (ev) => {
           const st = document.getElementById('snmScreenStage');
           if (st && ev.streams && ev.streams[0]) {
-            st.innerHTML = '<span style="position:absolute;top:10px;left:12px;background:rgba(15,23,42,.88);color:#fde047;border:1px solid #eab308;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:900;z-index:2;">🖥️ Écran de ' + String(sig.name || 'Conférencier').replace(/</g,'&lt;') + '</span><video id="snmRemoteScrVid" autoplay playsinline muted style="max-width:100%;max-height:100%;object-fit:contain;"></video>';
+            st.style.flex = '3';
+            st.innerHTML = '<span style="position:absolute;top:10px;left:12px;background:rgba(15,23,42,.88);color:#fde047;border:1px solid #eab308;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:900;z-index:2;">🖥️ Écran de ' + String(sig.name || 'Conférencier').replace(/</g,'&lt;') + '</span><video id="snmRemoteScrVid" autoplay playsinline muted style="width:100%;height:100%;object-fit:contain;background:#000;"></video>';
             st.style.display = 'flex';
             const rv = document.getElementById('snmRemoteScrVid');
-            if (rv) { rv.srcObject = ev.streams[0]; rv.play().catch(() => {}); } if (ev.track) { ev.track.onended = () => closeIncomingScreen(); }
+            if (rv) { rv.srcObject = ev.streams[0]; rv.play().catch(() => {}); }
+            if (ev.track) ev.track.onended = () => closeIncomingScreen();
           }
         };
         pc.onicecandidate = (e) => {
           if (e.candidate) sendSignal({ to: sig.from, signal: { type: 'scr-ice', cand: e.candidate } });
         };
         pc.onconnectionstatechange = () => {
-          if (['disconnected', 'failed', 'closed'].includes(pc.connectionState)) closeIncomingScreen();
+          if (pc.connectionState === 'failed' || pc.connectionState === 'closed') closeIncomingScreen();
         };
         await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+        for (const c of inPendingIce) { try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch {} }
+        inPendingIce = [];
         const ans = await pc.createAnswer();
         await pc.setLocalDescription(ans);
         await sendSignal({ to: sig.from, signal: { type: 'scr-answer', sdp: ans } });
       } else if (d.type === 'scr-answer' && d.sdp) {
         const pc = scrOutPeers.get(sig.from);
-        if (pc) await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+        if (pc) {
+          await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+          const q = outPendingIce.get(sig.from) || [];
+          for (const c of q) { try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch {} }
+          outPendingIce.delete(sig.from);
+        }
       } else if (d.type === 'scr-ice' && d.cand) {
-        const pc = scrOutPeers.get(sig.from) || (scrInFrom === sig.from ? scrInPc : null);
-        if (pc) { try { await pc.addIceCandidate(new RTCIceCandidate(d.cand)); } catch {} }
+        const outPc = scrOutPeers.get(sig.from);
+        if (outPc) {
+          if (outPc.remoteDescription) { try { await outPc.addIceCandidate(new RTCIceCandidate(d.cand)); } catch {} }
+          else { (outPendingIce.get(sig.from) || []).push(d.cand); }
+        } else if (scrInPc && scrInFrom === sig.from) {
+          if (scrInPc.remoteDescription) { try { await scrInPc.addIceCandidate(new RTCIceCandidate(d.cand)); } catch {} }
+          else { inPendingIce.push(d.cand); }
+        }
       } else if (d.type === 'scr-stop') {
         closeIncomingScreen();
       }
     };
+
     const _scrBtn = document.getElementById('snmScreen');
     let _scrStream = null, _scrTimer = null;
     const _stopScr = () => {
@@ -371,6 +391,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
