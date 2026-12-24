@@ -117,7 +117,7 @@
       try {
         const r = await fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/signal', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Object.assign({ peerId: myPeerId, userKey: devId, name: userName, hand: handOn, sharing: Boolean(typeof _scrStream !== 'undefined' && _scrStream) }, payload || {}))
+          body: JSON.stringify(Object.assign({ peerId: myPeerId, userKey: devId, name: userName, hand: handOn, sharing: (typeof _scrStream !== 'undefined' && _scrStream) ? scrSessionId : 0 }, payload || {}))
         });
         return r.ok ? await r.json() : null;
       } catch { return null; }
@@ -127,7 +127,7 @@
       if (closed) return;
       const data = await sendSignal({});
       if (data && data.ok) {
-        const peers = data.peers || []; lastPeersList = peers; if (scrInFrom && peers.some(p => p.peerId === scrInFrom && p.sharing === false)) { closeIncomingScreen(); } if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
+        const peers = data.peers || []; lastPeersList = peers; const shPeer = scrInFrom ? peers.find(p => p.peerId === scrInFrom) : null; if (scrInFrom && (!shPeer || !shPeer.sharing || (scrInSid && shPeer.sharing !== scrInSid))) { closeIncomingScreen(); } if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
         document.getElementById('snmCount').textContent = '👥 ' + peers.length + ' connecté' + (peers.length > 1 ? 's' : '');
         const raising = peers.filter(p => p.hand).map(p => p.name);
         const hb = document.getElementById('snmHandBanner');
@@ -196,7 +196,7 @@
     };
             const rtcCfg = { iceServers: [{ urls: 'stun:' + 'stun.l.' + 'google.com:19302' }, { urls: 'stun:' + 'stun1.l.' + 'google.com:19302' }, { urls: 'stun:' + 'stun.cloudflare' + '.com:3478' }] };
     const scrOutPeers = new Map();
-    let scrInPc = null, scrInFrom = null, lastPeersList = [];
+    let scrInPc = null, scrInFrom = null, scrInSid = 0, scrSessionId = 0, lastPeersList = [];
 
     const connectScreenToPeer = async (targetPeerId) => {
       if (!_scrStream || !targetPeerId || targetPeerId === myPeerId) return;
@@ -211,13 +211,17 @@
       };
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
-      await sendSignal({ to: targetPeerId, signal: { type: 'scr-offer', sdp: offer } });
+      await sendSignal({ to: targetPeerId, signal: { type: 'scr-offer', sdp: offer, sid: scrSessionId } });
     };
 
     const closeIncomingScreen = () => {
-      if (scrInPc) { try { scrInPc.close(); } catch {} scrInPc = null; scrInFrom = null; }
+      if (scrInPc) { try { scrInPc.close(); } catch {} scrInPc = null; }
+      scrInFrom = null;
+      scrInSid = 0;
+      const rv = document.getElementById('snmRemoteScrVid');
+      if (rv) { try { rv.pause(); rv.srcObject = null; rv.remove(); } catch {} }
       const st = document.getElementById('snmScreenStage');
-      if (st && !_scrStream) st.style.display = 'none';
+      if (st && !_scrStream) { st.innerHTML = ''; st.style.display = 'none'; }
     };
 
     const handleScreenRtcSignal = async (sig) => {
@@ -227,7 +231,7 @@
 
       if (d.type === 'scr-offer' && d.sdp) {
         closeIncomingScreen();
-        scrInFrom = sig.from;
+        scrInFrom = sig.from; scrInSid = d.sid || 1;
         const pc = new RTCPeerConnection(rtcCfg);
         scrInPc = pc;
         pc.ontrack = (ev) => {
@@ -278,7 +282,7 @@
           return;
         }
         try {
-          _scrStream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'monitor' }, audio: false });
+          scrSessionId = Date.now(); _scrStream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'monitor' }, audio: false });
           _scrBtn.textContent = '🛑 Arrêter écran';
           _scrBtn.classList.add('gold');
           sendSignal({ chat: '🖥️ Partage son écran en direct.' });
@@ -367,6 +371,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
