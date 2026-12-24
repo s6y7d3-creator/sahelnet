@@ -52,31 +52,43 @@ async function createNotification(userId, actorId, type, message, postId = null)
 // AUTH
 app.post('/api/auth/register', async (req, res) => {
   try {
-    
-    const { name, email, phone, password } = req.body;
-    if (!name || !email || !phone || !password) return res.status(400).json({ error: 'Tous les champs (nom, email, tÃ©lÃ©phone AES, mot de passe) sont requis.' });
-    const cleanPhone = phone.replace(/\s+/g, '');
+    const rawName = String(req.body.name || '').trim();
+    const cleanEmail = String(req.body.email || '').trim().toLowerCase();
+    const cleanPhone = String(req.body.phone || '').replace(/[\s\-\.]+/g, '');
+    const password = String(req.body.password || '');
+
+    if (!rawName || !cleanEmail || !cleanPhone || !password) {
+      return res.status(400).json({ error: 'Tous les champs (nom, email, téléphone AES, mot de passe) sont requis.' });
+    }
     if (!/^\+(226|223|227)\d{8}$/.test(cleanPhone)) {
-      return res.status(400).json({ error: 'AccÃ¨s refusÃ© : SAHELNET est rÃ©servÃ© aux numÃ©ros du Burkina Faso (+226), du Mali (+223) et du Niger (+227) Ã  8 chiffres.' });
+      return res.status(400).json({ error: 'Numéro invalide : entrez exactement 8 chiffres après +226 (BF), +223 (ML) ou +227 (NE).' });
     }
 
-    const existing = await prisma.user.findUnique({ where: { email } });
-    if (existing) return res.status(400).json({ error: 'Email dÃ©jÃ  utilisÃ©' });
+    const existingEmail = await prisma.user.findUnique({ where: { email: cleanEmail } });
+    if (existingEmail) return res.status(400).json({ error: 'Cet email est déjà utilisé. Connectez-vous ou choisissez un autre email.' });
+
+    const existingPhone = await prisma.user.findFirst({ where: { phone: cleanPhone } });
+    if (existingPhone) return res.status(400).json({ error: 'Ce numéro de téléphone est déjà inscrit sur SAHELNET.' });
+
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await prisma.user.create({
-      data: { name, email, phone: cleanPhone, password: hashedPassword }
+      data: { name: rawName, email: cleanEmail, phone: cleanPhone, password: hashedPassword }
     });
     const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
     res.json({ token, user: { id: user.id, name: user.name, email: user.email, bio: user.bio, avatar: user.avatar, location: user.location } });
   } catch (e) {
-    res.status(500).json({ error: 'Erreur inscription' });
+    console.error('[REGISTER ERROR]', e);
+    if (e && e.code === 'P2002') {
+      return res.status(400).json({ error: 'Ce compte (email ou téléphone) existe déjà sur SAHELNET.' });
+    }
+    res.status(500).json({ error: 'Erreur inscription : ' + (e && e.message ? e.message : 'Vérifiez vos informations') });
   }
 });
 
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    const user = await prisma.user.findUnique({ where: { email } });
+    const cleanEmail = String(email || '').trim().toLowerCase(); const user = await prisma.user.findUnique({ where: { email: cleanEmail } });
     if (!user) return res.status(400).json({ error: 'Identifiants incorrects' });
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) return res.status(400).json({ error: 'Identifiants incorrects' });
@@ -1027,6 +1039,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
