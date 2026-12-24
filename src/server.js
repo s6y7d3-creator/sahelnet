@@ -941,7 +941,7 @@ function getVisioRoomState(slug) {
 
 app.post('/api/visio/:slug/media', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const rm = getVisioRoomState(req.params.slug);
+  const rm = getVisioRoomState(req.params.slug); if (!rm.hostPeerId && peerId && !leave) rm.hostPeerId = peerId; if (rm.ended && !leave) { return res.json({ ok: false, ended: true, message: 'Cette visioconférence est terminée. Ce lien a expiré.' }); }
   const { peerId, frame, audio } = req.body || {};
   if (peerId && rm.peers.has(String(peerId))) {
     const p = rm.peers.get(String(peerId));
@@ -964,7 +964,7 @@ app.post('/api/visio/:slug/media', (req, res) => {
 
 app.post('/api/visio/:slug/screen', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const rm = getVisioRoomState(req.params.slug);
+  const rm = getVisioRoomState(req.params.slug); if (!rm.hostPeerId && peerId && !leave) rm.hostPeerId = peerId; if (rm.ended && !leave) { return res.json({ ok: false, ended: true, message: 'Cette visioconférence est terminée. Ce lien a expiré.' }); }
   const { active, author, frame } = req.body || {};
   if (active === false) {
     rm.screen = null;
@@ -978,7 +978,7 @@ app.post('/api/visio/:slug/screen', (req, res) => {
 
 app.post('/api/visio/:slug/signal', (req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-  const rm = getVisioRoomState(req.params.slug);
+  const rm = getVisioRoomState(req.params.slug); if (!rm.hostPeerId && peerId && !leave) rm.hostPeerId = peerId; if (rm.ended && !leave) { return res.json({ ok: false, ended: true, message: 'Cette visioconférence est terminée. Ce lien a expiré.' }); }
   const { peerId, userKey, name, hand, target, signal, chat, leave } = req.body || {};
   const pid = peerId ? String(peerId) : '';
   const uKey = String(userKey || name || pid).trim().toLowerCase();
@@ -1027,6 +1027,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
