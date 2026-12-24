@@ -1493,7 +1493,7 @@ async function loadPosts() {
     }
   </script>
 <script src="/sahelnet-friends-pro.js?v=2"></script>
-<script src="/sahelnet-live-engine.js?v=50"></script>
+<script src="/sahelnet-live-engine.js?v=51"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   // 1. Bouton Voir / Cacher sur tous les champs mot de passe
@@ -1553,7 +1553,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const entered = window.prompt(
           '📩 CODE DE CONFIRMATION SAHELNET (Style Facebook)\n\n' +
           'Un code de sécurité à 6 chiffres a été généré pour : ' + email + '\n' +
-          '🔑 Votre code SAHELNET : ' + d1.demoCode + '\n\n' +
+          (d1.emailSent ? '📬 Vérifiez votre boîte de réception (et vos spams) pour récupérer le code.' : ('🔑 Mode test — Votre code : ' + d1.demoCode)) + '\n\n' +
           'Entrez ce code à 6 chiffres ci-dessous pour activer votre compte :'
         );
         if (!entered) return;
@@ -1580,6 +1580,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 </body>
 </html>
+
 
 
 

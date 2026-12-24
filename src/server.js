@@ -85,11 +85,39 @@ app.post('/api/auth/request-code', async (req, res) => {
       expiresAt: Date.now() + 10 * 60 * 1000
     });
 
+    let emailSent = false;
+    if (process.env.RESEND_API_KEY) {
+      try {
+        const mailRes = await fetch('https://resend.com', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + process.env.RESEND_API_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            from: process.env.MAIL_FROM || 'SAHELNET <onboarding@resend.dev>',
+            to: [cleanEmail],
+            subject: code + ' est votre code de confirmation SAHELNET',
+            html: '<div style="font-family:sans-serif;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">' +
+                  '<h2 style="color:#009E49;">Bienvenue sur SAHELNET 🌍</h2>' +
+                  '<p>Bonjour <strong>' + rawName + '</strong>,</p>' +
+                  '<p>Voici votre code de sécurité à 6 chiffres pour activer votre compte :</p>' +
+                  '<div style="font-size:28px;font-weight:900;letter-spacing:6px;background:#f1f5f9;padding:12px 20px;display:inline-block;border-radius:8px;color:#0f172a;">' + code + '</div>' +
+                  '<p style="color:#64748b;font-size:12px;margin-top:16px;">Ce code expire dans 10 minutes.</p></div>'
+          })
+        });
+        emailSent = mailRes.ok;
+      } catch (mailErr) {
+        console.error('[MAIL ERROR]', mailErr);
+      }
+    }
+
     res.json({
       ok: true,
       email: cleanEmail,
-      demoCode: code,
-      message: 'Code de confirmation SAHELNET envoyé pour ' + cleanEmail
+      emailSent,
+      demoCode: emailSent ? null : code,
+      message: emailSent ? ('Un code à 6 chiffres a été envoyé par e-mail à ' + cleanEmail) : ('Mode test actif (clé e-mail non configurée) — Code : ' + code)
     });
   } catch (e) {
     res.status(500).json({ error: 'Erreur lors de l’envoi du code : ' + (e && e.message ? e.message : '') });
@@ -1110,6 +1138,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
