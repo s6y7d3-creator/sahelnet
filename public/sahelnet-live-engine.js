@@ -117,7 +117,7 @@
       try {
         const r = await fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/signal', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Object.assign({ peerId: myPeerId, userKey: devId, name: userName, hand: handOn }, payload || {}))
+          body: JSON.stringify(Object.assign({ peerId: myPeerId, userKey: devId, name: userName, hand: handOn, sharing: Boolean(typeof _scrStream !== 'undefined' && _scrStream) }, payload || {}))
         });
         return r.ok ? await r.json() : null;
       } catch { return null; }
@@ -127,7 +127,7 @@
       if (closed) return;
       const data = await sendSignal({});
       if (data && data.ok) {
-        const peers = data.peers || []; lastPeersList = peers; if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
+        const peers = data.peers || []; lastPeersList = peers; if (scrInFrom && !peers.some(p => p.peerId === scrInFrom && p.sharing)) { closeIncomingScreen(); } if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
         document.getElementById('snmCount').textContent = '👥 ' + peers.length + ' connecté' + (peers.length > 1 ? 's' : '');
         const raising = peers.filter(p => p.hand).map(p => p.name);
         const hb = document.getElementById('snmHandBanner');
@@ -367,6 +367,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
