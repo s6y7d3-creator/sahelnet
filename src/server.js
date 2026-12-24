@@ -117,7 +117,7 @@ app.post('/api/auth/request-code', async (req, res) => {
       email: cleanEmail,
       emailSent,
       demoCode: emailSent ? null : code,
-      message: emailSent ? ('Un code à 6 chiffres a été envoyé par e-mail à ' + cleanEmail) : ('Mode test actif (clé e-mail non configurée) — Code : ' + code)
+      message: emailSent ? ('Un code à 6 chiffres a été envoyé par e-mail à ' + cleanEmail) : ('Envoi e-mail bloqué (' + (mailDebug || 'vérifiez Brevo') + ') — Code de secours : ' + code)
     });
   } catch (e) {
     res.status(500).json({ error: 'Erreur lors de l’envoi du code : ' + (e && e.message ? e.message : '') });
@@ -1138,6 +1138,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
