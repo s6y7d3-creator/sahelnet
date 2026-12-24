@@ -50,6 +50,78 @@ async function createNotification(userId, actorId, type, message, postId = null)
 }
 
 // AUTH
+const pendingRegistrations = new Map();
+
+app.post('/api/auth/request-code', async (req, res) => {
+  try {
+    const rawName = String(req.body.name || '').trim();
+    const cleanEmail = String(req.body.email || '').trim().toLowerCase();
+    const cleanPhone = String(req.body.phone || '').replace(/[\s\-\.]+/g, '');
+    const password = String(req.body.password || '');
+
+    if (!rawName || !cleanEmail || !cleanPhone || !password) {
+      return res.status(400).json({ error: 'Tous les champs (nom, email, téléphone AES, mot de passe) sont requis.' });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'Le mot de passe doit contenir au moins 6 caractères.' });
+    }
+    if (!/^\+(226|223|227)\d{8}$/.test(cleanPhone)) {
+      return res.status(400).json({ error: 'Numéro invalide : entrez 8 chiffres après +226 (BF), +223 (ML) ou +227 (NE).' });
+    }
+
+    const existingEmail = await prisma.user.findUnique({ where: { email: cleanEmail } });
+    if (existingEmail) {
+      return res.status(400).json({ error: 'Cet email est déjà utilisé. Connectez-vous ou choisissez un autre email.' });
+    }
+
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const hashedPassword = await bcrypt.hash(password, 10);
+    pendingRegistrations.set(cleanEmail, {
+      name: rawName,
+      email: cleanEmail,
+      phone: cleanPhone,
+      password: hashedPassword,
+      code,
+      expiresAt: Date.now() + 10 * 60 * 1000
+    });
+
+    res.json({
+      ok: true,
+      email: cleanEmail,
+      demoCode: code,
+      message: 'Code de confirmation SAHELNET envoyé pour ' + cleanEmail
+    });
+  } catch (e) {
+    res.status(500).json({ error: 'Erreur lors de l’envoi du code : ' + (e && e.message ? e.message : '') });
+  }
+});
+
+app.post('/api/auth/verify-code', async (req, res) => {
+  try {
+    const cleanEmail = String(req.body.email || '').trim().toLowerCase();
+    const code = String(req.body.code || '').trim();
+    const pending = pendingRegistrations.get(cleanEmail);
+
+    if (!pending || Date.now() > pending.expiresAt) {
+      return res.status(400).json({ error: 'Code expiré ou introuvable. Recommencez l’inscription.' });
+    }
+    if (pending.code !== code) {
+      return res.status(400).json({ error: 'Code à 6 chiffres incorrect. Vérifiez et réessayez.' });
+    }
+
+    const loc = pending.phone.startsWith('+226') ? 'Burkina Faso' : (pending.phone.startsWith('+223') ? 'Mali' : 'Niger');
+    const user = await prisma.user.create({
+      data: { name: pending.name, email: pending.email, password: pending.password, location: loc }
+    });
+    pendingRegistrations.delete(cleanEmail);
+
+    const token = jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
+    res.json({ token, user: { id: user.id, name: user.name, email: user.email, bio: user.bio, avatar: user.avatar, location: user.location } });
+  } catch (e) {
+    res.status(500).json({ error: 'Erreur de validation du compte : ' + (e && e.message ? e.message : '') });
+  }
+});
+
 app.post('/api/auth/register', async (req, res) => {
   try {
     const rawName = String(req.body.name || '').trim();
@@ -1038,6 +1110,8 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
+
 
 
 
