@@ -127,7 +127,13 @@
       if (closed) return;
       const data = await sendSignal({});
       if (data && data.ok) {
-        if (typeof data.stopSeq === 'number') { if (lastStopSeq !== -1 && data.stopSeq > lastStopSeq) { closeIncomingScreen(); } lastStopSeq = data.stopSeq; } const peers = data.peers || []; lastPeersList = peers;   if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
+        if (typeof data.stopSeq === 'number') {
+  if (lastStopSeq !== -1 && data.stopSeq !== lastStopSeq) { closeIncomingScreen(); }
+  lastStopSeq = data.stopSeq;
+}
+if (scrInFrom && !data.activeScreen) { closeIncomingScreen(); }
+const peers = data.peers || [];
+lastPeersList = peers;   if (_scrStream) { for (const p of peers) { if (p.peerId && p.peerId !== myPeerId && !scrOutPeers.has(p.peerId)) connectScreenToPeer(p.peerId); } }
         document.getElementById('snmCount').textContent = '👥 ' + peers.length + ' connecté' + (peers.length > 1 ? 's' : '');
         const raising = peers.filter(p => p.hand).map(p => p.name);
         const hb = document.getElementById('snmHandBanner');
@@ -218,14 +224,13 @@
     };
 
     const closeIncomingScreen = () => {
-      if (scrInPc) { try { scrInPc.close(); } catch {} scrInPc = null; }
-      scrInFrom = null;
-      inPendingIce = [];
-      const rv = document.getElementById('snmRemoteScrVid');
-      if (rv) { try { rv.pause(); rv.srcObject = null; rv.remove(); } catch {} }
-      const st = document.getElementById('snmScreenStage');
-      if (st && !_scrStream) { st.innerHTML = ''; st.style.display = 'none'; }
-    };
+  if (scrInPc) { try { scrInPc.ontrack = null; scrInPc.onicecandidate = null; scrInPc.close(); } catch {} scrInPc = null; }
+  scrInFrom = null;
+  inPendingIce = [];
+  document.querySelectorAll('#snmRemoteScrVid').forEach(v => { try { v.pause(); v.srcObject = null; v.load(); v.remove(); } catch {} });
+  const st = document.getElementById('snmScreenStage');
+  if (st && !_scrStream) { st.replaceChildren(); st.style.display = 'none'; }
+};
 
     const handleScreenRtcSignal = async (sig) => {
       if (!sig || !sig.signal || sig.from === myPeerId) return;
@@ -391,6 +396,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
