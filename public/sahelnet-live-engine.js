@@ -117,7 +117,7 @@
       try {
         const r = await fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/signal', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Object.assign({ peerId: myPeerId, userKey: devId, name: userName, hand: handOn, sharing: (typeof _scrStream !== 'undefined' && _scrStream) ? scrSessionId : 0 }, payload || {}))
+          body: JSON.stringify(Object.assign({ peerId: myPeerId, userKey: devId + '-' + myPeerId, name: userName, hand: handOn, sharing: (typeof _scrStream !== 'undefined' && _scrStream) ? scrSessionId : 0 }, payload || {}))
         });
         return r.ok ? await r.json() : null;
       } catch { return null; }
@@ -162,7 +162,7 @@
       try { ov.remove(); } catch {}
       sessionStorage.removeItem('sn_pending_visio');
       if (window.location.search.includes('visio=')) window.history.replaceState({}, '', '/');
-      fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/signal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ peerId: myPeerId, userKey: devId, name: userName, leave: true, chat: '🚪 A quitté la visioconférence.' }) }).catch(() => {});
+      fetch('/api/visio/' + encodeURIComponent(rawSlug) + '/signal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ peerId: myPeerId, userKey: devId + '-' + myPeerId, name: userName, leave: true, chat: '🚪 A quitté la visioconférence.' }) }).catch(() => {});
     };
 
     window.addEventListener('beforeunload', closeInstant, { once: true });
@@ -371,6 +371,7 @@
   window.addEventListener('load', () => setTimeout(openPending, 400));
   setTimeout(openPending, 1000);
 })();
+
 
 
 
