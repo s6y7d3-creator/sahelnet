@@ -509,9 +509,11 @@ app.post('/api/messages', auth, async (req, res) => {
   try {
     const { receiverId, content } = req.body;
     if (!content || !content.trim()) return res.status(400).json({ error: 'Message vide' });
+    const destId = parseInt(receiverId, 10);
     const msg = await prisma.message.create({
-      data: { senderId: req.user.id, receiverId, content: content.trim() }
+      data: { senderId: req.user.id, receiverId: destId, content: content.trim() }
     });
+    await createNotification(destId, req.user.id, 'message', '💬 ' + content.trim().slice(0, 80), null);
     res.json(msg);
   } catch (e) {
     res.status(500).json({ error: 'Erreur envoi message' });
@@ -545,7 +547,7 @@ app.post('/api/push/subscribe', auth, (req, res) => {
   if (!sub || !sub.endpoint) return res.status(400).json({ error: 'Subscription invalide' });
   const uid = Number(req.user.id);
   if (!pushSubscriptions.has(uid)) pushSubscriptions.set(uid, new Set());
-  pushSubscriptions.get(uid).add(JSON.stringify(sub)); savePushSubs();
+  pushSubscriptions.get(uid).add(JSON.stringify(sub)); if (typeof savePushSubs === 'function') savePushSubs(); savePushSubs();
   res.json({ ok: true });
 });
 
@@ -1198,6 +1200,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
