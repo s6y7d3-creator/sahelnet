@@ -14,7 +14,7 @@ self.addEventListener('push', event => {
     body: data.body || 'Vous avez une nouvelle notification',
     icon: data.icon || '/icon-512.png',
     badge: '/icon-512.png',
-    vibrate:,
+    vibrate: [200, 100, 200],
     tag: 'sahelnet-' + (data.id || Date.now()),
     renotify: true,
     data: { url: '/', actorId: data.actorId || 0, postId: data.postId || 0, type: data.type || 'notif' }
@@ -36,3 +36,4 @@ self.addEventListener('notificationclick', event => {
     })
   );
 });
+
