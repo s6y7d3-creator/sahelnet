@@ -14,7 +14,7 @@
   }
 
   async function registerBackgroundWebPush() {
-    const tk = localStorage.getItem('sahelnet_token');
+    const tk = (localStorage.getItem('sahelnet_token') || localStorage.getItem('token') || localStorage.getItem('sn_token'));
     if (!tk || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
     if (Notification.permission !== 'granted') return;
     try {
@@ -96,7 +96,7 @@
       ri.onfocus = () => { if (activeToastTimer) clearTimeout(activeToastTimer); };
       rf.onsubmit = async (e) => {
         e.preventDefault();
-        const txt = ri.value.trim(), tk = localStorage.getItem('sahelnet_token');
+        const txt = ri.value.trim(), tk = (localStorage.getItem('sahelnet_token') || localStorage.getItem('token') || localStorage.getItem('sn_token'));
         if (!txt || !tk) return;
         ri.disabled = true;
         await fetch('/api/messages', {
@@ -132,7 +132,7 @@
   }
 
   async function pollPulse() {
-    const tk = localStorage.getItem('sahelnet_token');
+    const tk = (localStorage.getItem('sahelnet_token') || localStorage.getItem('token') || localStorage.getItem('sn_token'));
     if (!tk) return;
     if (Notification.permission === 'granted' && !window.__snPushSynced) { window.__snPushSynced = true; registerBackgroundWebPush(); }
     injectPulseControls();
@@ -160,5 +160,6 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
