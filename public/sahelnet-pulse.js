@@ -5,20 +5,45 @@
   let soundEnabled = localStorage.getItem('sn_pulse_sound') !== '0';
   let activeToastTimer = null;
 
+  function urlBase64ToUint8Array(b64) {
+    const pad = '='.repeat((4 - b64.length % 4) % 4);
+    const raw = window.atob((b64 + pad).replace(/\-/g, '+').replace(/_/g, '/'));
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; ++i) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  async function registerBackgroundWebPush() {
+    const tk = localStorage.getItem('sahelnet_token');
+    if (!tk || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    if (Notification.permission !== 'granted') return;
+    try {
+      const reg = await navigator.serviceWorker.register('/sw.js');
+      await navigator.serviceWorker.ready;
+      const { publicKey } = await (await fetch('/api/push/public-key')).json();
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
+      await fetch('/api/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
+        body: JSON.stringify({ subscription: sub })
+      });
+    } catch (e) {}
+  }
+
   function playCrystalChime() {
     if (!soundEnabled) return;
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const now = ctx.currentTime;
-      [587.33, 880].forEach((freq, idx) => {
+      [659.25, 987.77].forEach((freq, idx) => {
         const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-        gain.gain.setValueAtTime(0.001, now + idx * 0.09);
-        gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.09 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.09 + 0.35);
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.32);
         osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(now + idx * 0.09); osc.stop(now + idx * 0.09 + 0.38);
+        osc.start(now + idx * 0.08); osc.stop(now + idx * 0.08 + 0.35);
       });
     } catch (e) {}
   }
@@ -31,56 +56,38 @@
         else if ('clearAppBadge' in navigator) navigator.clearAppBadge().catch(() => {});
       }
     } catch (e) {}
-    document.title = (n > 0 ? '(' + n + ') ' : '') + 'SAHELNET — Réseau Social AES';
+    document.title = (n > 0 ? '(' + n + ') ' : '') + 'SAHELNET';
     const bellBadge = document.getElementById('notifBadge') || document.querySelector('.notif-badge');
-    if (bellBadge) {
-      bellBadge.textContent = n > 99 ? '99+' : String(n);
-      bellBadge.style.display = n > 0 ? 'inline-block' : 'none';
-    }
+    if (bellBadge) { bellBadge.textContent = n > 99 ? '99+' : String(n); bellBadge.style.display = n > 0 ? 'inline-block' : 'none'; }
   }
-
-  function triggerSystemNotification(notif) {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
-    try {
-      const actor = notif.actor || {};
-      const n = new Notification((actor.name || 'SAHELNET') + ' • SAHELNET', {
-        body: notif.message || 'Nouvelle activité',
-        icon: actor.avatar || '/icon-512.png',
-        badge: '/icon-512.png',
-        tag: 'sahelnet-' + notif.id
-      });
-      n.onclick = () => { window.focus(); n.close(); };
-    } catch (e) {}
-  }
-
-  function showDynamicCapsule(notif) {
+  function showNativeBanner(notif) {
     let host = document.getElementById('snPulseCapsule');
     if (!host) {
       host = document.createElement('div');
       host.id = 'snPulseCapsule';
-      host.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-140%);z-index:999999;width:min(94vw,430px);background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border:1px solid #22c55e;border-radius:22px;padding:12px 14px;box-shadow:0 18px 45px rgba(0,0,0,0.45);transition:transform .35s ease;font-family:system-ui,sans-serif;';
+      host.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%) translateY(-140%);z-index:999999;width:min(94vw,410px);background:#ffffff;color:#0f172a;border:1px solid #e2e8f0;border-left:5px solid #009E49;border-radius:16px;padding:11px 14px;box-shadow:0 12px 32px rgba(15,23,42,0.18);transition:transform .3s ease;font-family:system-ui,sans-serif;';
       document.body.appendChild(host);
     }
     const actor = notif.actor || { id: 0, name: 'SAHELNET', avatar: '/icon-512.png' };
-    const safeName = String(actor.name || 'Membre').replace(/</g, '&lt;');
+    const safeName = String(actor.name || 'SAHELNET').replace(/</g, '&lt;');
     const safeMsg = String(notif.message || '').replace(/</g, '&lt;');
     const isMsg = notif.type === 'message' && actor.id;
 
     host.innerHTML =
       '<div style="display:flex;align-items:center;gap:10px;">' +
-        '<img src="' + (actor.avatar || '/icon-512.png') + '" onerror="this.src=\'/icon-512.png\'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #22c55e;" />' +
+        '<img src="' + (actor.avatar || '/icon-512.png') + '" onerror="this.src=\'/icon-512.png\'" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #009E49;" />' +
         '<div style="flex:1;min-width:0;">' +
-          '<div style="font-weight:800;font-size:13px;color:#4ade80;">' + safeName + '</div>' +
-          '<div style="font-size:13px;color:#f1f5f9;line-height:1.3;">' + safeMsg + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:800;font-size:13px;color:#0f172a;">' + safeName + '</span><span style="font-size:11px;color:#009E49;font-weight:700;">SAHELNET • Maintenant</span></div>' +
+          '<div style="font-size:13px;color:#334155;margin-top:2px;line-height:1.3;">' + safeMsg + '</div>' +
         '</div>' +
-        '<button id="snPulseClose" type="button" style="background:rgba(255,255,255,0.12);border:none;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;">✕</button>' +
+        '<button id="snPulseClose" type="button" style="background:#f1f5f9;border:none;color:#64748b;width:26px;height:26px;border-radius:50%;cursor:pointer;">✕</button>' +
       '</div>' +
-      (isMsg ? '<form id="snPulseQuickReply" style="display:flex;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);"><input id="snPulseReplyInput" type="text" placeholder="Répondre vite..." style="flex:1;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:99px;padding:6px 12px;font-size:12px;outline:none;" /><button type="submit" style="background:#22c55e;color:#052e16;border:none;border-radius:99px;padding:6px 12px;font-weight:800;font-size:12px;cursor:pointer;">Envoyer</button></form>' : '');
+      (isMsg ? '<form id="snPulseQuickReply" style="display:flex;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid #f1f5f9;"><input id="snPulseReplyInput" type="text" placeholder="Répondre à ' + safeName + '..." style="flex:1;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;border-radius:99px;padding:6px 12px;font-size:12px;outline:none;" /><button type="submit" style="background:#009E49;color:#fff;border:none;border-radius:99px;padding:6px 13px;font-weight:700;font-size:12px;cursor:pointer;">Envoyer</button></form>' : '');
 
     requestAnimationFrame(() => { host.style.transform = 'translateX(-50%) translateY(0)'; });
     const hideToast = () => { host.style.transform = 'translateX(-50%) translateY(-140%)'; };
     if (activeToastTimer) clearTimeout(activeToastTimer);
-    activeToastTimer = setTimeout(hideToast, isMsg ? 9000 : 5500);
+    activeToastTimer = setTimeout(hideToast, isMsg ? 8500 : 5000);
     document.getElementById('snPulseClose').onclick = hideToast;
 
     const rf = document.getElementById('snPulseQuickReply');
@@ -97,8 +104,8 @@
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
           body: JSON.stringify({ receiverId: actor.id, content: txt })
         });
-        host.innerHTML = '<div style="text-align:center;color:#4ade80;font-weight:800;font-size:13px;">✅ Réponse envoyée !</div>';
-        setTimeout(hideToast, 1600);
+        host.innerHTML = '<div style="text-align:center;color:#009E49;font-weight:800;font-size:13px;">✅ Message envoyé à ' + safeName + '</div>';
+        setTimeout(hideToast, 1500);
       };
     }
   }
@@ -114,22 +121,11 @@
     sb.style.cssText = 'background:#f0f2f5;border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:15px;';
     sb.onclick = () => { soundEnabled = !soundEnabled; localStorage.setItem('sn_pulse_sound', soundEnabled ? '1' : '0'); sb.textContent = soundEnabled ? '🔊' : '🔇'; if (soundEnabled) playCrystalChime(); };
     wrap.appendChild(sb);
-    const testBtn = document.createElement('button');
-    testBtn.type = 'button'; testBtn.textContent = '🧪'; testBtn.title = 'Tester une notification SAHELNET Pulse';
-    testBtn.style.cssText = 'background:#f0f2f5;border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:15px;';
-    testBtn.onclick = () => {
-      const demo = { id: Date.now(), type: 'message', read: false, message: '💬 Test en direct : Bienvenue sur SAHELNET Pulse !', actor: { id: 0, name: 'SAHELNET Système', avatar: '/icon-512.png' } };
-      playCrystalChime();
-      showDynamicCapsule(demo);
-      triggerSystemNotification(demo);
-      updateAppIconBadge(1);
-    };
-    wrap.appendChild(testBtn);
     if ('Notification' in window && Notification.permission === 'default') {
       const pb = document.createElement('button');
-      pb.type = 'button'; pb.textContent = '🔔 Alertes';
+      pb.type = 'button'; pb.textContent = '🔔 Activer Push';
       pb.style.cssText = 'background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;';
-      pb.onclick = async () => { if ((await Notification.requestPermission()) === 'granted') { pb.remove(); playCrystalChime(); } };
+      pb.onclick = async () => { if ((await Notification.requestPermission()) === 'granted') { pb.remove(); playCrystalChime(); await registerBackgroundWebPush(); } };
       wrap.appendChild(pb);
     }
     navRight.prepend(wrap);
@@ -151,12 +147,15 @@
           lastNotifId = newest.id; localStorage.setItem('sn_last_notif_id', String(lastNotifId));
         } else if (newest.id > lastNotifId) {
           lastNotifId = newest.id; localStorage.setItem('sn_last_notif_id', String(lastNotifId));
-          if (!newest.read) { playCrystalChime(); showDynamicCapsule(newest); triggerSystemNotification(newest); }
+          if (!newest.read) { playCrystalChime(); showNativeBanner(newest); }
         }
       }
     } catch (e) {}
   }
 
-  window.addEventListener('load', () => { setTimeout(pollPulse, 800); setInterval(pollPulse, 2500); });
+  window.addEventListener('load', () => {
+    registerBackgroundWebPush();
+    setTimeout(pollPulse, 800);
+    setInterval(pollPulse, 2500);
+  });
 })();
-
