@@ -3,6 +3,25 @@ const VAPID_PUB = process.env.VAPID_PUBLIC_KEY || 'BFc5CSNYcyrWI_ZcNhcURBjeZfBpF
 const VAPID_PRIV = process.env.VAPID_PRIVATE_KEY || 'gb83asM2QvCOfWZdNr3jdlaIbDs2yFIXdIUIegLCHqw';
 try { webpush.setVapidDetails('mailto:sahelnet.officiel@gmail.com', VAPID_PUB, VAPID_PRIV); } catch (e) {}
 const pushSubscriptions = new Map();
+const fsPush = require('fs');
+const pathPush = require('path');
+const pushFile = pathPush.join(__dirname, '..', 'uploads', 'push-subs.json');
+function loadPushSubs() {
+  try {
+    if (fsPush.existsSync(pushFile)) {
+      const raw = JSON.parse(fsPush.readFileSync(pushFile, 'utf8'));
+      for (const [k, arr] of Object.entries(raw)) pushSubscriptions.set(Number(k), new Set(arr));
+    }
+  } catch (e) {}
+}
+function savePushSubs() {
+  try {
+    const obj = {};
+    for (const [k, set] of pushSubscriptions.entries()) obj[k] = Array.from(set);
+    fsPush.writeFileSync(pushFile, JSON.stringify(obj), 'utf8');
+  } catch (e) {}
+}
+loadPushSubs();
 const nodemailer = require('nodemailer');
 const express = require('express');
 const { PrismaClient } = require('@prisma/client');
@@ -526,7 +545,7 @@ app.post('/api/push/subscribe', auth, (req, res) => {
   if (!sub || !sub.endpoint) return res.status(400).json({ error: 'Subscription invalide' });
   const uid = Number(req.user.id);
   if (!pushSubscriptions.has(uid)) pushSubscriptions.set(uid, new Set());
-  pushSubscriptions.get(uid).add(JSON.stringify(sub));
+  pushSubscriptions.get(uid).add(JSON.stringify(sub)); savePushSubs();
   res.json({ ok: true });
 });
 
@@ -1179,6 +1198,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 

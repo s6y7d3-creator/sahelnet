@@ -87,7 +87,7 @@
     requestAnimationFrame(() => { host.style.transform = 'translateX(-50%) translateY(0)'; });
     const hideToast = () => { host.style.transform = 'translateX(-50%) translateY(-140%)'; };
     if (activeToastTimer) clearTimeout(activeToastTimer);
-    activeToastTimer = setTimeout(hideToast, isMsg ? 8500 : 5000);
+    // Banniere persistante jusqu'au clic
     document.getElementById('snPulseClose').onclick = hideToast;
 
     const rf = document.getElementById('snPulseQuickReply');
@@ -134,6 +134,7 @@
   async function pollPulse() {
     const tk = localStorage.getItem('sahelnet_token');
     if (!tk) return;
+    if (Notification.permission === 'granted' && !window.__snPushSynced) { window.__snPushSynced = true; registerBackgroundWebPush(); }
     injectPulseControls();
     try {
       const res = await fetch('/api/pulse/summary', { headers: { 'Authorization': 'Bearer ' + tk } });
@@ -159,3 +160,4 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
