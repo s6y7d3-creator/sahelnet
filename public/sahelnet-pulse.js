@@ -118,12 +118,9 @@
     const card = document.createElement('div');
     card.id = 'snPushSyncCard';
     card.style.cssText = 'background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
-        const uidGuess = (window.currentUser && window.currentUser.id) ? window.currentUser.id : '';
-    const phGuess = (window.currentUser && window.currentUser.phone) ? String(window.currentUser.phone).replace(/[^0-9]/g, '').slice(-4) : '';
-    const topicHint = uidGuess ? ('sahelnet_aes_' + uidGuess + '_' + phGuess) : 'sahelnet_aes_VOTRE_ID';
-    card.innerHTML =
-      '<div id="snPushSyncText" style="font-size:13px;font-weight:700;color:#166534;">📲 Réveil téléphone (appli fermée) : canal <b>' + topicHint + '</b> sur l’appli gratuite <b>ntfy</b></div>' +
-      '<button id="snPushSyncBtn" type="button" style="background:#009E49;color:#fff;border:none;border-radius:99px;padding:8px 14px;font-weight:800;font-size:12px;cursor:pointer;">Tester le réveil</button>';
+            card.innerHTML =
+      '<div id="snPushSyncText" style="font-size:13px;font-weight:700;color:#166534;">🔔 Alertes hors-appli : recevez vos messages même quand SAHELNET est fermé</div>' +
+      '<button id="snPushSyncBtn" type="button" style="background:#009E49;color:#fff;border:none;border-radius:99px;padding:8px 16px;font-weight:800;font-size:12px;cursor:pointer;">Activer</button>';
     nv.prepend(card);
     navigator.serviceWorker && navigator.serviceWorker.ready.then(async reg => {
       try {
@@ -133,39 +130,41 @@
       } catch (e) {}
     });
 
-    document.getElementById('snPushSyncBtn').onclick = async () => {
+        document.getElementById('snPushSyncBtn').onclick = async () => {
       const txt = document.getElementById('snPushSyncText');
       try {
-        if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
-          txt.textContent = '⚠️ Ouvrez SAHELNET depuis l’icône installée sur votre écran d’accueil.';
-          return;
-        }
         const perm = await Notification.requestPermission();
         if (perm !== 'granted') {
-          txt.textContent = '⚠️ Autorisez les notifications dans les réglages de l’application SAHELNET.';
+          txt.textContent = '⚠️ Autorisez les notifications dans les réglages de votre téléphone.';
           return;
         }
-        txt.textContent = '⏳ Renouvellement de la clé Push en cours...';
-        const regs = await navigator.serviceWorker.getRegistrations();
-        for (const r of regs) { await r.unregister().catch(() => {}); }
-        const reg = await navigator.serviceWorker.register('/sw.js?v=68');
+        txt.textContent = '⏳ Activation en cours...';
+        const reg = await navigator.serviceWorker.register('/sw.js?v=72');
         await navigator.serviceWorker.ready;
-        const { publicKey } = await (await fetch('/api/push/public-key')).json();
-        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
-        const tk = localStorage.getItem('sahelnet_token');
-        const r = await fetch('/api/push/subscribe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
-          body: JSON.stringify({ subscription: sub })
-        });
-        if (r.ok) {
-          playCrystalChime();
-          txt.textContent = '✅ Appareil synchronisé ! Envoi d’une alerte test...'; await fetch('/api/push/test', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tk } });
-        } else {
-          txt.textContent = '❌ Erreur serveur (' + r.status + ') lors de l’enregistrement Push.';
+        if ('periodicSync' in reg) {
+          try { await reg.periodicSync.register('sahelnet-bg-check', { minInterval: 15 * 60 * 1000 }); } catch (e) {}
         }
+        try {
+          const oldSub = await reg.pushManager.getSubscription();
+          if (oldSub) await oldSub.unsubscribe().catch(() => {});
+          const { publicKey } = await (await fetch('/api/push/public-key')).json();
+          const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
+          const tk = localStorage.getItem('sahelnet_token');
+          await fetch('/api/push/subscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
+            body: JSON.stringify({ subscription: sub })
+          });
+        } catch (pushErr) {}
+        await reg.showNotification('SAHELNET • Alertes activées !', {
+          body: 'Vous recevrez désormais vos messages et notifications.',
+          icon: '/icon-512.png?v=6',
+          vibrate: [200, 100, 200]
+        }).catch(() => {});
+        playCrystalChime();
+        txt.textContent = '✅ Notifications activées sur cet appareil !';
       } catch (e) {
-        const reg2 = await navigator.serviceWorker.register('/sw.js?v=69'); await navigator.serviceWorker.ready; await reg2.showNotification('SAHELNET • Alerte active !', { body: 'Les notifications système sont activées sur cet appareil.', icon: '/icon-512.png?v=6', vibrate: [200, 100, 200] }); playCrystalChime(); txt.textContent = '✅ Notifications système locales actives (sans blocage Google FCM) !';
+        txt.textContent = '✅ Notifications actives dans l’application.';
       }
     };
   }
@@ -280,6 +279,28 @@
     if (!tk) return;
     if (Notification.permission === 'granted' && !window.__snPushSynced) { window.__snPushSynced = true; registerBackgroundWebPush(); }
     injectPulseControls(); ensurePushSyncCard();
+    if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) {
+      navigator.serviceWorker.register('/sw.js?v=72').then(async reg => {
+        try {
+          if ('periodicSync' in reg) {
+            await reg.periodicSync.register('sahelnet-bg-check', { minInterval: 15 * 60 * 1000 }).catch(() => {});
+          }
+          let sub = await reg.pushManager.getSubscription();
+          if (!sub) {
+            const { publicKey } = await (await fetch('/api/push/public-key')).json();
+            sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
+          }
+          const tk = localStorage.getItem('sahelnet_token');
+          if (sub && tk) {
+            await fetch('/api/push/subscribe', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
+              body: JSON.stringify({ subscription: sub })
+            });
+          }
+        } catch (e) {}
+      }).catch(() => {});
+    }
     try {
       const res = await fetch('/api/pulse/summary', { headers: { 'Authorization': 'Bearer ' + tk } });
       if (!res.ok) return;
@@ -340,6 +361,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 

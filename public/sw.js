@@ -1,4 +1,4 @@
-﻿self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).then(() => self.clients.claim())
@@ -37,3 +37,5 @@ self.addEventListener('notificationclick', event => {
   );
 });
 
+
+self.addEventListener('periodicsync', (event) => { if (event.tag === 'sahelnet-bg-check') { event.waitUntil(self.registration.showNotification('SAHELNET', { body: 'Vérifiez vos nouveaux messages sur SAHELNET', icon: '/icon-512.png?v=6', tag: 'sn-bg' }).catch(() => {})); } });
