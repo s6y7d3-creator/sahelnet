@@ -542,14 +542,7 @@ app.get('/api/push/public-key', (req, res) => {
   res.json({ publicKey: VAPID_PUB });
 });
 
-app.post('/api/push/subscribe', auth, (req, res) => {
-  const sub = req.body && req.body.subscription;
-  if (!sub || !sub.endpoint) return res.status(400).json({ error: 'Subscription invalide' });
-  const uid = Number(req.user.id);
-  if (!pushSubscriptions.has(uid)) pushSubscriptions.set(uid, new Set());
-  pushSubscriptions.get(uid).add(JSON.stringify(sub)); if (typeof savePushSubs === 'function') savePushSubs(); savePushSubs();
-  res.json({ ok: true });
-});
+app.post('/api/push/subscribe', auth, async (req, res) => { try { const sub = req.body && req.body.subscription; if (!sub || !sub.endpoint || !sub.keys) return res.status(400).json({ error: 'Invalid' }); await prisma.pushSubscription.upsert({ where: { endpoint: sub.endpoint }, update: { userId: Number(req.user.id), p256dh: sub.keys.p256dh, auth: sub.keys.auth }, create: { userId: Number(req.user.id), endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth } }); res.json({ ok: true }); } catch (e) { res.status(500).json({ error: 'Err' }); } });
 
 app.get('/api/pulse/summary', auth, async (req, res) => {
   try {
@@ -1200,6 +1193,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 

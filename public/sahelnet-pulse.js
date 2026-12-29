@@ -58,7 +58,7 @@
     } catch (e) {}
     document.title = (n > 0 ? '(' + n + ') ' : '') + 'SAHELNET';
     const bellBadge = document.getElementById('notifBadge') || document.querySelector('.notif-badge');
-    if (bellBadge) { bellBadge.textContent = n > 99 ? '99+' : String(n); bellBadge.style.display = n > 0 ? 'inline-block' : 'none'; }
+    if (bellBadge) { bellBadge.classList.remove('hidden'); bellBadge.textContent = n > 99 ? '99+' : String(n); bellBadge.style.display = n > 0 ? 'inline-block' : 'none'; }
   }
   function showNativeBanner(notif) {
     let host = document.getElementById('snPulseCapsule');
@@ -140,7 +140,7 @@
       const res = await fetch('/api/pulse/summary', { headers: { 'Authorization': 'Bearer ' + tk } });
       if (!res.ok) return;
       const data = await res.json();
-      updateAppIconBadge(data.totalUnread); const mb = document.getElementById('msgBadge'); if (mb) { const m = data.unreadMsgs || 0; mb.textContent = m > 99 ? '99+' : String(m); mb.style.display = m > 0 ? 'inline-block' : 'none'; }
+      updateAppIconBadge(data.totalUnread); const mb = document.getElementById('msgBadge'); if (mb) { const m = data.unreadMsgs || 0; mb.classList.remove('hidden'); mb.textContent = m > 99 ? '99+' : String(m); mb.style.display = m > 0 ? 'inline-block' : 'none'; }
       const list = Array.isArray(data.latest) ? data.latest : [];
       if (list.length > 0) {
         const newest = list[0];
@@ -160,6 +160,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
