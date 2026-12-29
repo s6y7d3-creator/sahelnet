@@ -305,7 +305,7 @@
       const res = await fetch('/api/pulse/summary', { headers: { 'Authorization': 'Bearer ' + tk } });
       if (!res.ok) return;
       const data = await res.json();
-      updateAppIconBadge(data.unreadNotifs); const topMsgBadge = document.getElementById('msgBadge'); if (topMsgBadge) { const mc = data.unreadMsgs || 0; topMsgBadge.textContent = mc > 99 ? '99+' : String(mc); topMsgBadge.style.display = mc > 0 ? 'inline-block' : 'none'; } highlightUnreadSendersInChat(data.latest); const nvView = document.getElementById('view-notifications'); if (nvView && !nvView.classList.contains('hidden')) renderPulseNotificationsList();
+      updateAppIconBadge(data.unreadNotifs); const pTxt = document.getElementById('snPushSyncText'); if (pTxt && typeof data.pushDevicesCount === 'number' && !pTxt.textContent.includes('⏳')) { pTxt.textContent = data.pushDevicesCount > 0 ? ('✅ ' + data.pushDevicesCount + ' appareil(s) enregistré(s) pour le réveil appli fermée') : '⚠️ 0 appareil enregistré sur le serveur (coupez tout VPN/DNS puis cliquez sur Activer)'; } const topMsgBadge = document.getElementById('msgBadge'); if (topMsgBadge) { const mc = data.unreadMsgs || 0; topMsgBadge.textContent = mc > 99 ? '99+' : String(mc); topMsgBadge.style.display = mc > 0 ? 'inline-block' : 'none'; } highlightUnreadSendersInChat(data.latest); const nvView = document.getElementById('view-notifications'); if (nvView && !nvView.classList.contains('hidden')) renderPulseNotificationsList();
     const mCount = data.unreadMsgs || 0;
     document.querySelectorAll('button, div, a').forEach(el => {
       const oc = el.getAttribute && el.getAttribute('onclick');
@@ -361,6 +361,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
