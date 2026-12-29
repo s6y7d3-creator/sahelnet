@@ -215,7 +215,7 @@
         unreadSenders.set(Number(n.actor.id), (unreadSenders.get(Number(n.actor.id)) || 0) + 1);
       }
     });
-    const listHost = document.getElementById('onlineContactsList') || document.getElementById('chatUsersList');
+    const listHost = document.querySelector('#view-messages .chat-sidebar-list, #view-messages [id*="List"]') || document.getElementById('chatUsersList');
     if (!listHost) return;
     Array.from(listHost.children).forEach(item => {
       const oc = item.getAttribute('onclick') || '';
@@ -252,7 +252,7 @@
       const res = await fetch('/api/pulse/summary', { headers: { 'Authorization': 'Bearer ' + tk } });
       if (!res.ok) return;
       const data = await res.json();
-      updateAppIconBadge(data.totalUnread); highlightUnreadSendersInChat(data.latest); const nvView = document.getElementById('view-notifications'); if (nvView && !nvView.classList.contains('hidden')) renderPulseNotificationsList();
+      updateAppIconBadge(data.unreadNotifs); const topMsgBadge = document.getElementById('msgBadge'); if (topMsgBadge) { const mc = data.unreadMsgs || 0; topMsgBadge.textContent = mc > 99 ? '99+' : String(mc); topMsgBadge.style.display = mc > 0 ? 'inline-block' : 'none'; } highlightUnreadSendersInChat(data.latest); const nvView = document.getElementById('view-notifications'); if (nvView && !nvView.classList.contains('hidden')) renderPulseNotificationsList();
     const mCount = data.unreadMsgs || 0;
     document.querySelectorAll('button, div, a').forEach(el => {
       const oc = el.getAttribute && el.getAttribute('onclick');
@@ -288,12 +288,15 @@
     } catch (e) {}
   }
 
+  document.addEventListener('click', (e) => { const btn = e.target.closest('button'); if (btn && (btn.getAttribute('onclick') || '').includes("switchTab('notifications')")) { updateAppIconBadge(0); const tk = localStorage.getItem('sahelnet_token'); if (tk) fetch('/api/notifications/read-all', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tk } }).catch(()=>{}); } });
+
   window.addEventListener('load', () => {
     registerBackgroundWebPush();
     setTimeout(pollPulse, 800);
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
