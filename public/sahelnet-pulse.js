@@ -143,10 +143,10 @@
           return;
         }
         txt.textContent = '⏳ Renouvellement de la clé Push en cours...';
-        const reg = await navigator.serviceWorker.register('/sw.js');
+        const regs = await navigator.serviceWorker.getRegistrations();
+        for (const r of regs) { await r.unregister().catch(() => {}); }
+        const reg = await navigator.serviceWorker.register('/sw.js?v=68');
         await navigator.serviceWorker.ready;
-        const oldSub = await reg.pushManager.getSubscription();
-        if (oldSub) { await oldSub.unsubscribe().catch(() => {}); }
         const { publicKey } = await (await fetch('/api/push/public-key')).json();
         const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
         const tk = localStorage.getItem('sahelnet_token');
@@ -325,6 +325,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 

@@ -1,6 +1,6 @@
 ﻿const webpush = require('web-push');
-const VAPID_PUB = process.env.VAPID_PUBLIC_KEY || 'BAegsGOGB-QF4zmPjA-fghpii5YALij8P09-VgPiasy-WwPKdO643BYVAB-CXIxWlPBtgR8GZUIUo1nIG7Z-CqY';
-const VAPID_PRIV = process.env.VAPID_PRIVATE_KEY || 'P6XGrXj82go5sAzXZX-l-Qqnwrslx6a3jo95Hr3sGi0';
+const VAPID_PUB = (process.env.VAPID_PUBLIC_KEY || '').replace(/[^A-Za-z0-9\-_]/g, '') || 'BAegsGOGB-QF4zmPjA-fghpii5YALij8P09-VgPiasy-WwPKdO643BYVAB-CXIxWlPBtgR8GZUIUo1nIG7Z-CqY';
+const VAPID_PRIV = (process.env.VAPID_PRIVATE_KEY || '').replace(/[^A-Za-z0-9\-_]/g, '') || 'P6XGrXj82go5sAzXZX-l-Qqnwrslx6a3jo95Hr3sGi0';
 try { webpush.setVapidDetails('mailto:sahelnet.officiel@gmail.com', VAPID_PUB, VAPID_PRIV); } catch (e) {}
 const pushSubscriptions = new Map();
 const fsPush = require('fs');
@@ -1222,6 +1222,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
