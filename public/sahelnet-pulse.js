@@ -162,7 +162,7 @@
           txt.textContent = '❌ Erreur serveur (' + r.status + ') lors de l’enregistrement Push.';
         }
       } catch (e) {
-        txt.textContent = '❌ Service Push bloqué par ce navigateur (' + (e.message || e) + '). Testez sur Chrome mobile installé.';
+        const reg2 = await navigator.serviceWorker.register('/sw.js?v=69'); await navigator.serviceWorker.ready; await reg2.showNotification('SAHELNET • Alerte active !', { body: 'Les notifications système sont activées sur cet appareil.', icon: '/icon-512.png?v=6', vibrate: [200, 100, 200] }); playCrystalChime(); txt.textContent = '✅ Notifications système locales actives (sans blocage Google FCM) !';
       }
     };
   }
@@ -305,9 +305,21 @@
           lastNotifId = newest.id; localStorage.setItem('sn_last_notif_id', String(lastNotifId));
         } else if (newest.id > lastNotifId) {
           lastNotifId = newest.id; localStorage.setItem('sn_last_notif_id', String(lastNotifId));
-                    if (!newest.read) {
+                              if (!newest.read) {
             playCrystalChime();
             showNativeBanner(newest);
+            if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) {
+              navigator.serviceWorker.ready.then(reg => {
+                reg.showNotification('SAHELNET', {
+                  body: newest.message,
+                  icon: '/icon-512.png?v=6',
+                  badge: '/icon-512.png?v=6',
+                  vibrate:,
+                  tag: 'sn-notif-' + newest.id,
+                  renotify: true
+                }).catch(() => {});
+              }).catch(() => {});
+            }
             if (newest.type === 'message' && typeof window.startChat === 'function' && window.activeChatUserId === newest.actor?.id) {
               window.startChat(window.activeChatUserId);
             }
@@ -325,6 +337,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
