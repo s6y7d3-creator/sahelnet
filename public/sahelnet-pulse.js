@@ -314,7 +314,7 @@
                   body: newest.message,
                   icon: '/icon-512.png?v=6',
                   badge: '/icon-512.png?v=6',
-                  vibrate:,
+                  vibrate: [200, 100, 200],
                   tag: 'sn-notif-' + newest.id,
                   renotify: true
                 }).catch(() => {});
@@ -337,6 +337,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
