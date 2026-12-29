@@ -118,9 +118,12 @@
     const card = document.createElement('div');
     card.id = 'snPushSyncCard';
     card.style.cssText = 'background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
+        const uidGuess = (window.currentUser && window.currentUser.id) ? window.currentUser.id : '';
+    const phGuess = (window.currentUser && window.currentUser.phone) ? String(window.currentUser.phone).replace(/[^0-9]/g, '').slice(-4) : '';
+    const topicHint = uidGuess ? ('sahelnet_aes_' + uidGuess + '_' + phGuess) : 'sahelnet_aes_VOTRE_ID';
     card.innerHTML =
-      '<div id="snPushSyncText" style="font-size:13px;font-weight:700;color:#166534;">📲 Alertes téléphone (écran verrouillé / hors-appli)</div>' +
-      '<button id="snPushSyncBtn" type="button" style="background:#009E49;color:#fff;border:none;border-radius:99px;padding:8px 14px;font-weight:800;font-size:12px;cursor:pointer;">Synchroniser ce téléphone</button>';
+      '<div id="snPushSyncText" style="font-size:13px;font-weight:700;color:#166534;">📲 Réveil téléphone (appli fermée) : canal <b>' + topicHint + '</b> sur l’appli gratuite <b>ntfy</b></div>' +
+      '<button id="snPushSyncBtn" type="button" style="background:#009E49;color:#fff;border:none;border-radius:99px;padding:8px 14px;font-weight:800;font-size:12px;cursor:pointer;">Tester le réveil</button>';
     nv.prepend(card);
     navigator.serviceWorker && navigator.serviceWorker.ready.then(async reg => {
       try {
@@ -337,6 +340,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
