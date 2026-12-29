@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.onrender.sahelnet.twa",
+        "sha256_cert_fingerprints": ["64:A8:8C:3B:AE:BD:52:82:C3:4B:E9:D5:02:BB:B8:0A:A8:B5:34:9C:E6:2D:AA:9F:62:11:15:58:D1:45:00:FA"]
+      }
+    }]
