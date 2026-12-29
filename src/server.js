@@ -1,6 +1,6 @@
 ﻿const webpush = require('web-push');
-const VAPID_PUB = process.env.VAPID_PUBLIC_KEY || 'BFc5CSNYcyrWI_ZcNhcURBjeZfBpF9-yZq3IrT5ZxSI6cvcqwYJkwbstmwPJVm-kP05f6HMTCupw6OmV4h49ris';
-const VAPID_PRIV = process.env.VAPID_PRIVATE_KEY || 'gb83asM2QvCOfWZdNr3jdlaIbDs2yFIXdIUIegLCHqw';
+const VAPID_PUB = process.env.VAPID_PUBLIC_KEY || 'BAegsGOGB-QF4zmPjA-fghpii5YALij8P09-VgPiasy-WwPKdO643BYVAB-CXIxWlPBtgR8GZUIUo1nIG7Z-CqY';
+const VAPID_PRIV = process.env.VAPID_PRIVATE_KEY || 'P6XGrXj82go5sAzXZX-l-Qqnwrslx6a3jo95Hr3sGi0';
 try { webpush.setVapidDetails('mailto:sahelnet.officiel@gmail.com', VAPID_PUB, VAPID_PRIV); } catch (e) {}
 const pushSubscriptions = new Map();
 const fsPush = require('fs');
@@ -559,6 +559,16 @@ app.delete('/api/notifications', auth, async (req, res) => {
 
 app.get('/api/push/public-key', (req, res) => {
   res.json({ publicKey: VAPID_PUB });
+});
+
+app.post('/api/push/test', auth, async (req, res) => {
+  await sendBackgroundPush(req.user.id, {
+    title: 'SAHELNET • Test réussi !',
+    body: 'Vos notifications hors-appli et écran verrouillé sont actives.',
+    type: 'test',
+    badgeCount: 1
+  });
+  res.json({ ok: true });
 });
 
 app.post('/api/push/subscribe', auth, async (req, res) => { try { const sub = req.body && req.body.subscription; if (!sub || !sub.endpoint || !sub.keys) return res.status(400).json({ error: 'Invalid' }); await prisma.pushSubscription.upsert({ where: { endpoint: sub.endpoint }, update: { userId: Number(req.user.id), p256dh: sub.keys.p256dh, auth: sub.keys.auth }, create: { userId: Number(req.user.id), endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth } }); res.json({ ok: true }); } catch (e) { res.status(500).json({ error: 'Err' }); } });
@@ -1212,6 +1222,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 

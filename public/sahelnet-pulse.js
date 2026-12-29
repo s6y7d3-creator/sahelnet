@@ -5,7 +5,7 @@
   let soundEnabled = localStorage.getItem('sn_pulse_sound') !== '0';
   let activeToastTimer = null;
 
-  const FALLBACK_VAPID_PUB = 'BFc5CSNYcyrWI_ZcNhcURBjeZfBpF9-yZq3IrT5ZxSI6cvcqwYJkwbstmwPJVm-kP05f6HMTCupw6OmV4h49ris';
+  const FALLBACK_VAPID_PUB = 'BAegsGOGB-QF4zmPjA-fghpii5YALij8P09-VgPiasy-WwPKdO643BYVAB-CXIxWlPBtgR8GZUIUo1nIG7Z-CqY';
   function urlBase64ToUint8Array(b64) {
     const clean = String(b64 || FALLBACK_VAPID_PUB).replace(/[^A-Za-z0-9\-_]/g, '') || FALLBACK_VAPID_PUB;
     const pad = '='.repeat((4 - clean.length % 4) % 4);
@@ -157,7 +157,7 @@
         });
         if (r.ok) {
           playCrystalChime();
-          txt.textContent = '✅ Appareil synchronisé avec succès ! Alertes hors-appli actives.';
+          txt.textContent = '✅ Appareil synchronisé ! Envoi d’une alerte test...'; await fetch('/api/push/test', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tk } });
         } else {
           txt.textContent = '❌ Erreur serveur (' + r.status + ') lors de l’enregistrement Push.';
         }
@@ -325,6 +325,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
