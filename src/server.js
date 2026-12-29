@@ -571,7 +571,8 @@ app.post('/api/push/test', auth, async (req, res) => {
   res.json({ ok: true });
 });
 
-app.post('/api/push/subscribe', auth, async (req, res) => { try { const sub = req.body && req.body.subscription; if (!sub || !sub.endpoint || !sub.keys) return res.status(400).json({ error: 'Invalid' }); await prisma.pushSubscription.upsert({ where: { endpoint: sub.endpoint }, update: { userId: Number(req.user.id), p256dh: sub.keys.p256dh, auth: sub.keys.auth }, create: { userId: Number(req.user.id), endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth } }); res.json({ ok: true }); } catch (e) { res.status(500).json({ error: 'Err' }); } });
+app.post('/api/push/subscribe', auth, async (req, res) => { try { const sub = req.body && req.body.subscription; if (!sub || !sub.endpoint || !sub.keys) return res.status(400).json({ error: 'Invalid' }); await prisma.pushSubscription.deleteMany({ where: { userId: Number(req.user.id), NOT: { endpoint: sub.endpoint } } }).catch(() => {});
+  await prisma.pushSubscription.upsert({ where: { endpoint: sub.endpoint }, update: { userId: Number(req.user.id), p256dh: sub.keys.p256dh, auth: sub.keys.auth }, create: { userId: Number(req.user.id), endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth } }); res.json({ ok: true }); } catch (e) { res.status(500).json({ error: 'Err' }); } });
 
 app.get('/api/pulse/summary', auth, async (req, res) => {
   try {
@@ -1224,6 +1225,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
