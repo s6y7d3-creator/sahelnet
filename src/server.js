@@ -571,6 +571,28 @@ app.post('/api/push/test', auth, async (req, res) => {
   res.json({ ok: true });
 });
 
+app.post('/api/push/ping-now', auth, async (req, res) => {
+  try {
+    const subs = await prisma.pushSubscription.findMany({ where: { userId: Number(req.user.id) } });
+    if (!subs.length) return res.json({ ok: false, detail: 'Aucun appareil enregistre en base' });
+    const results = [];
+    for (const sub of subs) {
+      try {
+        const r = await webpush.sendNotification(
+          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+          JSON.stringify({ title: 'SAHELNET • Test Direct', body: 'Si vous voyez ceci, le reveil appli fermee fonctionne !', type: 'test', badgeCount: 1 })
+        );
+        results.push({ status: r.statusCode, ok: true });
+      } catch (err) {
+        results.push({ status: err.statusCode || 500, ok: false, error: err.body || err.message });
+      }
+    }
+    res.json({ ok: true, results });
+  } catch (e) {
+    res.status(500).json({ ok: false, detail: e.message });
+  }
+});
+
 app.post('/api/push/subscribe', auth, async (req, res) => { try { const sub = req.body && req.body.subscription; if (!sub || !sub.endpoint || !sub.keys) return res.status(400).json({ error: 'Invalid' }); await prisma.pushSubscription.deleteMany({ where: { userId: Number(req.user.id), NOT: { endpoint: sub.endpoint } } }).catch(() => {});
   await prisma.pushSubscription.upsert({ where: { endpoint: sub.endpoint }, update: { userId: Number(req.user.id), p256dh: sub.keys.p256dh, auth: sub.keys.auth }, create: { userId: Number(req.user.id), endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth } }); res.json({ ok: true }); } catch (e) { res.status(500).json({ error: 'Err' }); } });
 
@@ -1225,6 +1247,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 

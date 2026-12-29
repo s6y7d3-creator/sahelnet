@@ -120,7 +120,7 @@
     card.style.cssText = 'background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
             card.innerHTML =
       '<div id="snPushSyncText" style="font-size:13px;font-weight:700;color:#166534;">🔔 Alertes hors-appli : recevez vos messages même quand SAHELNET est fermé</div>' +
-      '<button id="snPushSyncBtn" type="button" style="background:#009E49;color:#fff;border:none;border-radius:99px;padding:8px 16px;font-weight:800;font-size:12px;cursor:pointer;">Activer</button>';
+      '<div style="display:flex;gap:6px;"><button id="snPushSyncBtn" type="button" style="background:#009E49;color:#fff;border:none;border-radius:99px;padding:8px 14px;font-weight:800;font-size:12px;cursor:pointer;">Activer</button><button id="snPushPingBtn" type="button" style="background:#0f172a;color:#fff;border:none;border-radius:99px;padding:8px 14px;font-weight:800;font-size:12px;cursor:pointer;">Tester Push</button></div>';
     nv.prepend(card);
     navigator.serviceWorker && navigator.serviceWorker.ready.then(async reg => {
       try {
@@ -130,7 +130,18 @@
       } catch (e) {}
     });
 
-        document.getElementById('snPushSyncBtn').onclick = async () => {
+            const pingBtn = document.getElementById('snPushPingBtn');
+    if (pingBtn) {
+      pingBtn.onclick = async () => {
+        const txt = document.getElementById('snPushSyncText');
+        const tk = localStorage.getItem('sahelnet_token');
+        txt.textContent = '⏳ Envoi test au serveur...';
+        const r = await fetch('/api/push/ping-now', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tk } });
+        const d = await r.json();
+        txt.textContent = 'Résultat serveur : ' + JSON.stringify(d.results || d);
+      };
+    }
+    document.getElementById('snPushSyncBtn').onclick = async () => {
       const txt = document.getElementById('snPushSyncText');
       try {
         const perm = await Notification.requestPermission();
@@ -361,6 +372,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
