@@ -538,6 +538,25 @@ app.get('/api/notifications', auth, async (req, res) => {
   }
 });
 
+app.delete('/api/notifications/:id', auth, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    await prisma.notification.deleteMany({ where: { id, userId: req.user.id } });
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: 'Erreur suppression notification' });
+  }
+});
+
+app.delete('/api/notifications', auth, async (req, res) => {
+  try {
+    await prisma.notification.deleteMany({ where: { userId: req.user.id } });
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: 'Erreur suppression notifications' });
+  }
+});
+
 app.get('/api/push/public-key', (req, res) => {
   res.json({ publicKey: VAPID_PUB });
 });
@@ -1193,6 +1212,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 

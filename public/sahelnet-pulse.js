@@ -181,6 +181,24 @@
     navRight.prepend(wrap);
   }
 
+  window.deleteSingleNotif = async function(id, ev) {
+    if (ev) ev.stopPropagation();
+    const tk = localStorage.getItem('sahelnet_token');
+    if (!tk) return;
+    await fetch('/api/notifications/' + id, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + tk } }).catch(() => {});
+    const row = document.getElementById('sn-notif-row-' + id);
+    if (row) row.remove();
+  };
+
+  window.clearAllNotifs = async function() {
+    const tk = localStorage.getItem('sahelnet_token');
+    if (!tk) return;
+    await fetch('/api/notifications', { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + tk } }).catch(() => {});
+    const box = document.getElementById('notifsContainer');
+    if (box) box.innerHTML = '<div style="padding:16px;color:#64748b;">Aucune notification pour le moment.</div>';
+    updateAppIconBadge(0);
+  };
+
   async function renderPulseNotificationsList() {
     const box = document.getElementById('notifsContainer');
     const tk = localStorage.getItem('sahelnet_token');
@@ -190,21 +208,25 @@
       if (!res.ok) return;
       const data = await res.json();
       const notifs = Array.isArray(data) ? data : (data.notifications || []);
-      box.innerHTML = notifs.map(n => {
+      const clearBar = notifs.length > 0
+        ? `<div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button type="button" onclick="clearAllNotifs()" style="background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;border-radius:99px;padding:6px 14px;font-size:12px;font-weight:800;cursor:pointer;">🗑️ Tout effacer (${notifs.length})</button></div>`
+        : '';
+      box.innerHTML = clearBar + (notifs.map(n => {
         const av = (n.actor && n.actor.avatar) ? n.actor.avatar : '/icon-512.png?v=6';
         const aid = (n.actor && n.actor.id) ? n.actor.id : 0;
         const clickJs = (n.type === 'message' && aid > 0)
           ? `switchTab('messages');setTimeout(()=>startChat(${aid}),120);`
           : `switchTab('feed');`;
         const bg = n.read ? '#ffffff' : '#f0fdf4';
-        return `<div onclick="${clickJs}" style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #e2e8f0;background:${bg};border-radius:12px;margin-bottom:8px;cursor:pointer;">
+        return `<div id="sn-notif-row-${n.id}" onclick="${clickJs}" style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #e2e8f0;background:${bg};border-radius:12px;margin-bottom:8px;cursor:pointer;">
           <img src="${av}" onerror="this.src='/icon-512.png?v=6'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #009E49;" />
           <div style="flex:1;">
             <div style="font-size:14px;font-weight:${n.read ? '500' : '800'};color:#0f172a;">${n.message}</div>
             <div style="font-size:11px;color:#009E49;font-weight:700;margin-top:3px;">${n.type === 'message' ? '💬 Ouvrir la discussion' : '👉 Voir sur SAHELNET'} • ${new Date(n.createdAt).toLocaleString('fr-FR')}</div>
           </div>
+          <button type="button" onclick="deleteSingleNotif(${n.id}, event)" title="Supprimer" style="background:#f1f5f9;border:none;color:#64748b;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:14px;">🗑️</button>
         </div>`;
-      }).join('') || '<div style="padding:16px;color:#64748b;">Aucune notification pour le moment.</div>';
+      }).join('') || '<div style="padding:16px;color:#64748b;">Aucune notification pour le moment.</div>');
     } catch (e) {}
   }
 
@@ -296,6 +318,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
