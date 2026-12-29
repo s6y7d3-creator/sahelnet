@@ -5,9 +5,11 @@
   let soundEnabled = localStorage.getItem('sn_pulse_sound') !== '0';
   let activeToastTimer = null;
 
+  const FALLBACK_VAPID_PUB = 'BFc5CSNYcyrWI_ZcNhcURBjeZfBpF9-yZq3IrT5ZxSI6cvcqwYJkwbstmwPJVm-kP05f6HMTCupw6OmV4h49ris';
   function urlBase64ToUint8Array(b64) {
-    const pad = '='.repeat((4 - b64.length % 4) % 4);
-    const raw = window.atob((b64 + pad).replace(/\-/g, '+').replace(/_/g, '/'));
+    const clean = String(b64 || FALLBACK_VAPID_PUB).replace(/[^A-Za-z0-9\-_]/g, '') || FALLBACK_VAPID_PUB;
+    const pad = '='.repeat((4 - clean.length % 4) % 4);
+    const raw = window.atob((clean + pad).replace(/\-/g, '+').replace(/_/g, '/'));
     const out = new Uint8Array(raw.length);
     for (let i = 0; i < raw.length; ++i) out[i] = raw.charCodeAt(i);
     return out;
@@ -88,7 +90,7 @@
     const hideToast = () => { host.style.transform = 'translateX(-50%) translateY(-140%)'; };
     if (activeToastTimer) clearTimeout(activeToastTimer);
     // Banniere persistante jusqu'au clic
-    document.getElementById('snPulseClose').onclick = (e) => { e.stopPropagation(); hideToast(); }; document.getElementById('snPulseBodyClick').onclick = () => { if (isMsg && window.startChat) window.startChat(actor.id); else if (window.switchTab) window.switchTab('notifications'); hideToast(); };
+    document.getElementById('snPulseClose').onclick = (e) => { e.stopPropagation(); hideToast(); }; document.getElementById('snPulseBodyClick').onclick = () => { if (isMsg) { if (window.switchTab) window.switchTab('messages'); setTimeout(() => { if (window.startChat) window.startChat(actor.id); }, 120); } else if (window.switchTab) { window.switchTab('notifications'); } hideToast(); };
 
     const rf = document.getElementById('snPulseQuickReply');
     if (rf) {
@@ -179,6 +181,68 @@
     navRight.prepend(wrap);
   }
 
+  async function renderPulseNotificationsList() {
+    const box = document.getElementById('notifsContainer');
+    const tk = localStorage.getItem('sahelnet_token');
+    if (!box || !tk) return;
+    try {
+      const res = await fetch('/api/notifications', { headers: { 'Authorization': 'Bearer ' + tk } });
+      if (!res.ok) return;
+      const data = await res.json();
+      const notifs = Array.isArray(data) ? data : (data.notifications || []);
+      box.innerHTML = notifs.map(n => {
+        const av = (n.actor && n.actor.avatar) ? n.actor.avatar : '/icon-512.png?v=6';
+        const aid = (n.actor && n.actor.id) ? n.actor.id : 0;
+        const clickJs = (n.type === 'message' && aid > 0)
+          ? `switchTab('messages');setTimeout(()=>startChat(${aid}),120);`
+          : `switchTab('feed');`;
+        const bg = n.read ? '#ffffff' : '#f0fdf4';
+        return `<div onclick="${clickJs}" style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #e2e8f0;background:${bg};border-radius:12px;margin-bottom:8px;cursor:pointer;">
+          <img src="${av}" onerror="this.src='/icon-512.png?v=6'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #009E49;" />
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:${n.read ? '500' : '800'};color:#0f172a;">${n.message}</div>
+            <div style="font-size:11px;color:#009E49;font-weight:700;margin-top:3px;">${n.type === 'message' ? '💬 Ouvrir la discussion' : '👉 Voir sur SAHELNET'} • ${new Date(n.createdAt).toLocaleString('fr-FR')}</div>
+          </div>
+        </div>`;
+      }).join('') || '<div style="padding:16px;color:#64748b;">Aucune notification pour le moment.</div>';
+    } catch (e) {}
+  }
+
+  function highlightUnreadSendersInChat(latestList) {
+    const unreadSenders = new Map();
+    (latestList || []).forEach(n => {
+      if (n.type === 'message' && !n.read && n.actor && n.actor.id) {
+        unreadSenders.set(Number(n.actor.id), (unreadSenders.get(Number(n.actor.id)) || 0) + 1);
+      }
+    });
+    const listHost = document.getElementById('onlineContactsList') || document.getElementById('chatUsersList');
+    if (!listHost) return;
+    Array.from(listHost.children).forEach(item => {
+      const oc = item.getAttribute('onclick') || '';
+      const m = oc.match(/startChat\((\d+)\)/);
+      if (!m) return;
+      const uid = Number(m[1]);
+      const count = unreadSenders.get(uid) || 0;
+      let pill = item.querySelector('.sn-user-unread');
+      if (count > 0) {
+        listHost.prepend(item);
+        item.style.background = '#f0fdf4';
+        item.style.borderLeft = '4px solid #009E49';
+        if (!pill) {
+          pill = document.createElement('span');
+          pill.className = 'sn-user-unread';
+          pill.style.cssText = 'margin-left:auto;background:#e41e3f;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;';
+          item.appendChild(pill);
+        }
+        pill.textContent = count + ' nouveau' + (count > 1 ? 'x' : '');
+      } else if (pill) {
+        pill.remove();
+        item.style.background = '';
+        item.style.borderLeft = '';
+      }
+    });
+  }
+
   async function pollPulse() {
     const tk = (localStorage.getItem('sahelnet_token') || localStorage.getItem('token') || localStorage.getItem('sn_token'));
     if (!tk) return;
@@ -188,7 +252,7 @@
       const res = await fetch('/api/pulse/summary', { headers: { 'Authorization': 'Bearer ' + tk } });
       if (!res.ok) return;
       const data = await res.json();
-      updateAppIconBadge(data.totalUnread);
+      updateAppIconBadge(data.totalUnread); highlightUnreadSendersInChat(data.latest); const nvView = document.getElementById('view-notifications'); if (nvView && !nvView.classList.contains('hidden')) renderPulseNotificationsList();
     const mCount = data.unreadMsgs || 0;
     document.querySelectorAll('button, div, a').forEach(el => {
       const oc = el.getAttribute && el.getAttribute('onclick');
@@ -230,6 +294,8 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
+
 
 
 
