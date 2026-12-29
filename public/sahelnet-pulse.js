@@ -148,7 +148,13 @@
           lastNotifId = newest.id; localStorage.setItem('sn_last_notif_id', String(lastNotifId));
         } else if (newest.id > lastNotifId) {
           lastNotifId = newest.id; localStorage.setItem('sn_last_notif_id', String(lastNotifId));
-          if (!newest.read) { playCrystalChime(); showNativeBanner(newest); }
+                    if (!newest.read) {
+            playCrystalChime();
+            showNativeBanner(newest);
+            if (newest.type === 'message' && typeof window.startChat === 'function' && window.activeChatUserId === newest.actor?.id) {
+              window.startChat(window.activeChatUserId);
+            }
+          }
         }
       }
     } catch (e) {}
@@ -160,6 +166,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
