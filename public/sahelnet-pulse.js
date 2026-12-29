@@ -110,6 +110,54 @@
     }
   }
 
+  function ensurePushSyncCard() {
+    const nv = document.getElementById('view-notifications');
+    if (!nv || document.getElementById('snPushSyncCard')) return;
+    const card = document.createElement('div');
+    card.id = 'snPushSyncCard';
+    card.style.cssText = 'background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;';
+    card.innerHTML =
+      '<div id="snPushSyncText" style="font-size:13px;font-weight:700;color:#166534;">📲 Alertes téléphone (écran verrouillé / hors-appli)</div>' +
+      '<button id="snPushSyncBtn" type="button" style="background:#009E49;color:#fff;border:none;border-radius:99px;padding:8px 14px;font-weight:800;font-size:12px;cursor:pointer;">Synchroniser ce téléphone</button>';
+    nv.prepend(card);
+    document.getElementById('snPushSyncBtn').onclick = async () => {
+      const txt = document.getElementById('snPushSyncText');
+      try {
+        if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+          txt.textContent = '⚠️ Ouvrez SAHELNET depuis l’icône installée sur votre écran d’accueil.';
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+          txt.textContent = '⚠️ Autorisez les notifications dans les réglages de l’application SAHELNET.';
+          return;
+        }
+        txt.textContent = '⏳ Enregistrement de l’appareil en cours...';
+        const reg = await navigator.serviceWorker.register('/sw.js');
+        await navigator.serviceWorker.ready;
+        const { publicKey } = await (await fetch('/api/push/public-key')).json();
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
+        }
+        const tk = localStorage.getItem('sahelnet_token');
+        const r = await fetch('/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
+          body: JSON.stringify({ subscription: sub })
+        });
+        if (r.ok) {
+          playCrystalChime();
+          txt.textContent = '✅ Téléphone synchronisé ! Vous recevrez les alertes même hors-appli.';
+        } else {
+          txt.textContent = '❌ Erreur serveur (' + r.status + ') lors de l’enregistrement Push.';
+        }
+      } catch (e) {
+        txt.textContent = '❌ Erreur : ' + (e.message || e);
+      }
+    };
+  }
+
   function injectPulseControls() {
     const navRight = document.querySelector('.nav-right') || document.querySelector('header');
     if (!navRight || document.getElementById('snPulseBarControls')) return;
@@ -135,12 +183,28 @@
     const tk = (localStorage.getItem('sahelnet_token') || localStorage.getItem('token') || localStorage.getItem('sn_token'));
     if (!tk) return;
     if (Notification.permission === 'granted' && !window.__snPushSynced) { window.__snPushSynced = true; registerBackgroundWebPush(); }
-    injectPulseControls();
+    injectPulseControls(); ensurePushSyncCard();
     try {
       const res = await fetch('/api/pulse/summary', { headers: { 'Authorization': 'Bearer ' + tk } });
       if (!res.ok) return;
       const data = await res.json();
-      updateAppIconBadge(data.totalUnread); const mb = document.getElementById('msgBadge'); if (mb) { const m = data.unreadMsgs || 0; mb.classList.remove('hidden'); mb.textContent = m > 99 ? '99+' : String(m); mb.style.display = m > 0 ? 'inline-block' : 'none'; }
+      updateAppIconBadge(data.totalUnread);
+    const mCount = data.unreadMsgs || 0;
+    document.querySelectorAll('button, div, a').forEach(el => {
+      const oc = el.getAttribute && el.getAttribute('onclick');
+      if (oc && oc.includes("switchTab('messages')") && el.offsetParent !== null) {
+        el.style.position = 'relative';
+        let b = el.querySelector('.sn-dyn-msg-badge');
+        if (!b) {
+          b = document.createElement('span');
+          b.className = 'sn-dyn-msg-badge';
+          b.style.cssText = 'position:absolute;top:0;right:2px;background:#e41e3f;color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:10px;line-height:1.2;';
+          el.appendChild(b);
+        }
+        b.textContent = mCount > 99 ? '99+' : String(mCount);
+        b.style.display = mCount > 0 ? 'inline-block' : 'none';
+      }
+    }); const mb = document.getElementById('msgBadge'); if (mb) { const m = data.unreadMsgs || 0; mb.classList.remove('hidden'); mb.textContent = m > 99 ? '99+' : String(m); mb.style.display = m > 0 ? 'inline-block' : 'none'; }
       const list = Array.isArray(data.latest) ? data.latest : [];
       if (list.length > 0) {
         const newest = list[0];
@@ -166,6 +230,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 

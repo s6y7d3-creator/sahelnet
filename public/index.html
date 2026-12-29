@@ -667,7 +667,7 @@
       });
       document.getElementById('view-' + tab).classList.remove('hidden');
       document.getElementById('profileHeaderCard').classList.toggle('hidden', tab !== 'profile');
-      if (tab === 'notifications') markNotifsRead(); if (tab === 'feed' && !window._keepMarketCat) { selectedCategory = 'ALL'; if (typeof renderPosts === 'function') renderPosts(); }
+      if (tab === 'notifications') { if (typeof loadNotifications === 'function') loadNotifications(); if (typeof markNotifsRead === 'function') markNotifsRead(); } if (tab === 'feed' && !window._keepMarketCat) { selectedCategory = 'ALL'; if (typeof renderPosts === 'function') renderPosts(); }
     }
 
     function filterCountry(country, el) {
@@ -1578,9 +1578,10 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
-<script src="/sahelnet-pulse.js?v=61"></script>
+<script src="/sahelnet-pulse.js?v=62"></script>
 </body>
 </html>
+
 
 
 
