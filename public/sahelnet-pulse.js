@@ -74,7 +74,7 @@
     const isMsg = notif.type === 'message' && actor.id;
 
     host.innerHTML =
-      '<div style="display:flex;align-items:center;gap:10px;">' +
+      '<div id="snPulseBodyClick" style="display:flex;align-items:center;gap:10px;cursor:pointer;">' +
         '<img src="' + (actor.avatar || '/icon-512.png') + '" onerror="this.src=\'/icon-512.png\'" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #009E49;" />' +
         '<div style="flex:1;min-width:0;">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:800;font-size:13px;color:#0f172a;">' + safeName + '</span><span style="font-size:11px;color:#009E49;font-weight:700;">SAHELNET • Maintenant</span></div>' +
@@ -88,7 +88,7 @@
     const hideToast = () => { host.style.transform = 'translateX(-50%) translateY(-140%)'; };
     if (activeToastTimer) clearTimeout(activeToastTimer);
     // Banniere persistante jusqu'au clic
-    document.getElementById('snPulseClose').onclick = hideToast;
+    document.getElementById('snPulseClose').onclick = (e) => { e.stopPropagation(); hideToast(); }; document.getElementById('snPulseBodyClick').onclick = () => { if (isMsg && window.startChat) window.startChat(actor.id); else if (window.switchTab) window.switchTab('notifications'); hideToast(); };
 
     const rf = document.getElementById('snPulseQuickReply');
     if (rf) {
@@ -166,6 +166,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
