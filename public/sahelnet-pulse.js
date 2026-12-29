@@ -122,6 +122,14 @@
       '<div id="snPushSyncText" style="font-size:13px;font-weight:700;color:#166534;">📲 Alertes téléphone (écran verrouillé / hors-appli)</div>' +
       '<button id="snPushSyncBtn" type="button" style="background:#009E49;color:#fff;border:none;border-radius:99px;padding:8px 14px;font-weight:800;font-size:12px;cursor:pointer;">Synchroniser ce téléphone</button>';
     nv.prepend(card);
+    navigator.serviceWorker && navigator.serviceWorker.ready.then(async reg => {
+      try {
+        const existing = await reg.pushManager.getSubscription();
+        const txt = document.getElementById('snPushSyncText');
+        if (existing && txt) txt.textContent = '✅ Appareil déjà synchronisé (alertes hors-appli actives)';
+      } catch (e) {}
+    });
+
     document.getElementById('snPushSyncBtn').onclick = async () => {
       const txt = document.getElementById('snPushSyncText');
       try {
@@ -134,14 +142,13 @@
           txt.textContent = '⚠️ Autorisez les notifications dans les réglages de l’application SAHELNET.';
           return;
         }
-        txt.textContent = '⏳ Enregistrement de l’appareil en cours...';
+        txt.textContent = '⏳ Renouvellement de la clé Push en cours...';
         const reg = await navigator.serviceWorker.register('/sw.js');
         await navigator.serviceWorker.ready;
+        const oldSub = await reg.pushManager.getSubscription();
+        if (oldSub) { await oldSub.unsubscribe().catch(() => {}); }
         const { publicKey } = await (await fetch('/api/push/public-key')).json();
-        let sub = await reg.pushManager.getSubscription();
-        if (!sub) {
-          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
-        }
+        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) });
         const tk = localStorage.getItem('sahelnet_token');
         const r = await fetch('/api/push/subscribe', {
           method: 'POST',
@@ -150,12 +157,12 @@
         });
         if (r.ok) {
           playCrystalChime();
-          txt.textContent = '✅ Téléphone synchronisé ! Vous recevrez les alertes même hors-appli.';
+          txt.textContent = '✅ Appareil synchronisé avec succès ! Alertes hors-appli actives.';
         } else {
           txt.textContent = '❌ Erreur serveur (' + r.status + ') lors de l’enregistrement Push.';
         }
       } catch (e) {
-        txt.textContent = '❌ Erreur : ' + (e.message || e);
+        txt.textContent = '❌ Service Push bloqué par ce navigateur (' + (e.message || e) + '). Testez sur Chrome mobile installé.';
       }
     };
   }
@@ -318,6 +325,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
