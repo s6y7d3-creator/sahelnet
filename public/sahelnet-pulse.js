@@ -340,10 +340,10 @@
         }
       }
     });
-        document.querySelectorAll('#snMobileQuickMenu button, #snMobileQuickMenu a, .nav-icon-btn').forEach(el => {
+        document.querySelectorAll('#snMobileQuickMenu button, #snMobileQuickMenu a, .nav-icon-btn, nav button, nav a, [class*="bottom"] button, [class*="bottom"] a, [class*="tab"]').forEach(el => {
       const oc = (el.getAttribute('onclick') || '') + ' ' + (el.dataset.tab || '') + ' ' + (el.id || '');
       const txt = (el.textContent || '').trim();
-      if (/messages|koeesa|💬/i.test(oc + ' ' + txt)) {
+      if (/messages|koeesa|koɛɛsa|💬/i.test(oc + ' ' + txt)) {
         el.style.position = 'relative';
         el.style.overflow = 'visible';
         let b = el.querySelector('.sn-koeesa-badge');
@@ -474,6 +474,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
