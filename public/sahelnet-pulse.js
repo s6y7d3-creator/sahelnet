@@ -390,6 +390,7 @@
         }
       }
     });
+    handleRealtimeFeedAndUpdates(data);
     updateAppIconBadge(data.unreadNotifs); const pTxt = document.getElementById('snPushSyncText'); if (pTxt && typeof data.pushDevicesCount === 'number' && !pTxt.textContent.includes('⏳')) { pTxt.textContent = data.fcmDevicesCount > 0 ? ('✅ APK Android Natif synchronisé (' + data.fcmDevicesCount + ' appareil • Serveur Firebase: ' + (data.fcmReady ? 'ACTIF' : 'CLE MANQUANTE') + ')') : (data.pushDevicesCount > 0 ? ('✅ ' + data.pushDevicesCount + ' appareil(s) Web enregistré(s)') : '⚠️ 0 appareil enregistré sur le serveur'); } const topMsgBadge = document.getElementById('msgBadge'); if (topMsgBadge) { const mc = data.unreadMsgs || 0; topMsgBadge.textContent = mc > 99 ? '99+' : String(mc); topMsgBadge.style.display = mc > 0 ? 'inline-block' : 'none'; } highlightUnreadSendersInChat(data.latest); const nvView = document.getElementById('view-notifications'); if (nvView && !nvView.classList.contains('hidden')) renderPulseNotificationsList();
     const mCount = data.unreadMsgs || 0;
     document.querySelectorAll('button, div, a').forEach(el => {
@@ -525,12 +526,61 @@
   }
   setInterval(applyColoredPostCards, 900);
 
+    let knownLatestPostId = 0;
+  let knownAppBuild = null;
+
+  function showNewPostsPill() {
+    if (document.getElementById('snNewPostsPill')) return;
+    const pill = document.createElement('button');
+    pill.id = 'snNewPostsPill';
+    pill.type = 'button';
+    pill.textContent = '↑ Nouvelles publications';
+    pill.style.cssText = 'position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:99998;background:#009E49;color:#fff;border:none;border-radius:99px;padding:9px 18px;font-size:13px;font-weight:800;box-shadow:0 8px 22px rgba(0,158,73,0.4);cursor:pointer;animation:pulse 1.5s infinite;';
+    pill.onclick = () => {
+      pill.remove();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (typeof window.loadPosts === 'function') window.loadPosts();
+      else if (typeof window.fetchPosts === 'function') window.fetchPosts();
+    };
+    document.body.appendChild(pill);
+  }
+
+  function handleRealtimeFeedAndUpdates(data) {
+    if (!data) return;
+    if (data.appBuild) {
+      if (knownAppBuild && knownAppBuild !== data.appBuild) {
+        if ('caches' in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
+        if (window.scrollY < 120 && !document.querySelector('video:not([paused])')) {
+          location.reload();
+          return;
+        }
+      }
+      knownAppBuild = data.appBuild;
+    }
+    if (typeof data.latestPostId === 'number' && data.latestPostId > 0) {
+      if (knownLatestPostId === 0) {
+        knownLatestPostId = data.latestPostId;
+      } else if (data.latestPostId > knownLatestPostId) {
+        knownLatestPostId = data.latestPostId;
+        const isPlayingVideo = Array.from(document.querySelectorAll('video')).some(v => !v.paused);
+        const isTyping = document.activeElement && (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT');
+        if (window.scrollY < 260 && !isPlayingVideo && !isTyping) {
+          if (typeof window.loadPosts === 'function') window.loadPosts();
+          else if (typeof window.fetchPosts === 'function') window.fetchPosts();
+        } else {
+          showNewPostsPill();
+        }
+      }
+    }
+  }
+
   window.addEventListener('load', () => { applyColoredPostCards(); initCapacitorNativePush();
     registerBackgroundWebPush();
     setTimeout(pollPulse, 800);
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
