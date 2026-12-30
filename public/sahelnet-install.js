@@ -24,7 +24,7 @@
       box.innerHTML =
         '<div style="font-size:12px;font-weight:800;color:#166534;margin-bottom:8px;">📲 Installer l’application officielle SAHELNET</div>' +
         '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">' +
-        '<a href="https://github.com/s6y7d3-creator/sahelnet/releases/latest/download/SAHELNET.apk" download="SAHELNET.apk" style="background:#009E49;color:#fff;text-decoration:none;padding:8px 14px;border-radius:99px;font-size:12px;font-weight:800;">🤖 Android (.APK)</a>' +
+        '<a href="/sahelnet.apk" download="SAHELNET.apk" style="background:#009E49;color:#fff;text-decoration:none;padding:8px 14px;border-radius:99px;font-size:12px;font-weight:800;">🤖 Android (.APK)</a>' +
         '<button type="button" onclick="installSahelnetPC()" style="background:#0f172a;color:#fff;border:none;padding:8px 14px;border-radius:99px;font-size:12px;font-weight:800;cursor:pointer;">💻 Ordinateur (PC / Mac)</button>' +
         '</div>';
       authCard.appendChild(box);
@@ -39,7 +39,7 @@
       card.innerHTML =
         '<div style="font-size:13px;font-weight:800;color:#166534;margin-bottom:8px;">📲 Télécharger SAHELNET</div>' +
         '<div style="display:flex;flex-direction:column;gap:8px;">' +
-        '<a href="https://github.com/s6y7d3-creator/sahelnet/releases/latest/download/SAHELNET.apk" download="SAHELNET.apk" style="display:block;text-align:center;background:#009E49;color:#fff;text-decoration:none;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:800;">🤖 Application Android (.APK)</a>' +
+        '<a href="/sahelnet.apk" download="SAHELNET.apk" style="display:block;text-align:center;background:#009E49;color:#fff;text-decoration:none;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:800;">🤖 Application Android (.APK)</a>' +
         '<button type="button" onclick="installSahelnetPC()" style="background:#0f172a;color:#fff;border:none;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">💻 Version Ordinateur (PC)</button>' +
         '</div>';
       leftSidebar.appendChild(card);
@@ -57,7 +57,7 @@
     b.innerHTML =
       '<div style="font-size:12px;line-height:1.35;"><b>📲 Application officielle SAHELNET</b><br><span style="color:#cbd5e1;">Installez l’APK pour recevoir vos alertes même appli fermée.</span></div>' +
       '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
-      '<a href="https://github.com/s6y7d3-creator/sahelnet/releases/latest/download/SAHELNET.apk" style="background:#009E49;color:#fff;text-decoration:none;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:800;">Installer</a>' +
+      '<a href="/sahelnet.apk" style="background:#009E49;color:#fff;text-decoration:none;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:800;">Installer</a>' +
       '<button type="button" onclick="sessionStorage.setItem(\'sn_apk_banner_closed\',\'1\');this.closest(\'#snAndroidAutoBanner\').remove();" style="background:transparent;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:4px;">✕</button>' +
       '</div>';
     document.body.appendChild(b);
