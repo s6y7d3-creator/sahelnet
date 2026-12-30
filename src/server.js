@@ -281,11 +281,11 @@ app.get('/api/users/:id', auth, async (req, res) => {
         posts: {
           orderBy: [{ isSponsored: 'desc' }, { createdAt: 'desc' }],
           include: {
-            author: { select: { id: true, name: true, avatar: true } },
+            author: { select: { id: true, name: true, avatar: true, lastSeenAt: true } },
             vitrine: true,
             likes: true,
             comments: {
-              include: { user: { select: { id: true, name: true, avatar: true } } },
+              include: { user: { select: { id: true, name: true, avatar: true, lastSeenAt: true } } },
               orderBy: { createdAt: 'asc' }
             }
           }
@@ -316,10 +316,10 @@ app.get('/api/posts', auth, async (req, res) => {
     const posts = await prisma.post.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
-        author: { select: { id: true, name: true, avatar: true } }, vitrine: true,
+        author: { select: { id: true, name: true, avatar: true, lastSeenAt: true } }, vitrine: true,
         likes: true,
         comments: {
-          include: { user: { select: { id: true, name: true, avatar: true } } },
+          include: { user: { select: { id: true, name: true, avatar: true, lastSeenAt: true } } },
           orderBy: { createdAt: 'asc' }
         }
       }
@@ -348,7 +348,7 @@ app.post('/api/posts', auth, upload.array('media', 10), async (req, res) => {
         authorId: req.user.id
       },
       include: {
-        author: { select: { id: true, name: true, avatar: true } }, vitrine: true,
+        author: { select: { id: true, name: true, avatar: true, lastSeenAt: true } }, vitrine: true,
         likes: true,
         comments: true
       }
@@ -400,7 +400,7 @@ app.post('/api/posts/:id/comments', auth, async (req, res) => {
 
     const comment = await prisma.comment.create({
       data: { content: content.trim(), userId: req.user.id, postId },
-      include: { user: { select: { id: true, name: true, avatar: true } } }
+      include: { user: { select: { id: true, name: true, avatar: true, lastSeenAt: true } } }
     });
     await createNotification(post.authorId, req.user.id, 'COMMENT', `${comment.user.name} a commentÃ© votre publication.`, postId);
     res.json(comment);
@@ -536,7 +536,7 @@ app.get('/api/notifications', auth, async (req, res) => {
       where: { userId: req.user.id },
       orderBy: { createdAt: 'desc' },
       take: 30,
-      include: { actor: { select: { id: true, name: true, avatar: true } } }
+      include: { actor: { select: { id: true, name: true, avatar: true, lastSeenAt: true } } }
     });
     const unreadCount = await prisma.notification.count({
       where: { userId: req.user.id, read: false }
@@ -649,7 +649,7 @@ app.get('/api/pulse/summary', auth, async (req, res) => {
         where: { userId: req.user.id },
         orderBy: { createdAt: 'desc' },
         take: 15,
-        include: { actor: { select: { id: true, name: true, avatar: true } } }
+        include: { actor: { select: { id: true, name: true, avatar: true, lastSeenAt: true } } }
       })
     ]);
     res.json({
@@ -762,7 +762,7 @@ app.get('/api/lives', auth, (req, res) => {
 
 app.post('/api/lives/start', auth, async (req, res) => {
   try {
-    const u = await prisma.user.findUnique({ where: { id: req.user.id }, select: { id: true, name: true, avatar: true } });
+    const u = await prisma.user.findUnique({ where: { id: req.user.id }, select: { id: true, name: true, avatar: true, lastSeenAt: true } });
     const id = 'live_' + req.user.id + '_' + Date.now();
     activeLives.set(id, { id, title: req.body.title || 'En direct sur SAHELNET AES', host: u, frame: null, viewers: new Set(), comments: [], updatedAt: Date.now() });
     res.json({ id });
@@ -1081,7 +1081,7 @@ app.post('/api/posts/direct', auth, async (req, res) => {
         groupId: groupId ? parseInt(groupId) : null,
         authorId: req.user.id,
       },
-      include: { author: { select: { id: true, name: true, avatar: true } }, likes: true, comments: true },
+      include: { author: { select: { id: true, name: true, avatar: true, lastSeenAt: true } }, likes: true, comments: true },
     });
     res.json(post);
   } catch (err) { res.status(500).json({ error: err.message }); }
@@ -1290,6 +1290,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 

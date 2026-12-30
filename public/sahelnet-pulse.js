@@ -574,12 +574,23 @@
     }
   }
 
-  window.addEventListener('load', () => { applyColoredPostCards(); initCapacitorNativePush();
+    function removeDuplicateQuickStrip() {
+    document.querySelectorAll('div, nav').forEach(box => {
+      const txt = (box.textContent || '');
+      if (txt.includes('Video en direct') && txt.includes('AES Reels') && txt.includes('My Profile') && box.children.length <= 4) {
+        box.style.display = 'none';
+      }
+    });
+  }
+  setInterval(removeDuplicateQuickStrip, 800);
+
+  window.addEventListener('load', () => { removeDuplicateQuickStrip(); applyColoredPostCards(); initCapacitorNativePush();
     registerBackgroundWebPush();
     setTimeout(pollPulse, 800);
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
