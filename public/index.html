@@ -133,6 +133,17 @@
   <link rel="stylesheet" href="/sahelnet-responsive.css?v=5" />
 <script>window.addEventListener("beforeunload",function(e){if(!document.getElementById("snMeetOverlay")){e.stopImmediatePropagation();}},true);</script>
 
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function(regs) {
+      for (var i = 0; i < regs.length; i++) {
+        if (regs[i].active && regs[i].active.scriptURL && !regs[i].active.scriptURL.includes('v95')) {
+          regs[i].unregister();
+        }
+      }
+    }).catch(function(){});
+  }
+</script>
 </head>
 <body>
 
@@ -1580,7 +1591,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
-<script src="/sahelnet-pulse.js?v=94"></script>
+<script src="/sahelnet-pulse.js?v=95"></script>
   <script src="/sahelnet-install.js?v=4"></script>
 </body>
 </html>
