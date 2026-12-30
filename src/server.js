@@ -1,4 +1,13 @@
-﻿const webpush = require('web-push');
+﻿const admin = require('firebase-admin');
+let fcmReady = false;
+try {
+  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+    const saObj = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+    admin.initializeApp({ credential: admin.credential.cert(saObj) });
+    fcmReady = true;
+  }
+} catch (e) { console.error('FCM init err:', e.message); }
+const webpush = require('web-push');
 const VAPID_PUB = (process.env.VAPID_PUBLIC_KEY || '').replace(/[^A-Za-z0-9\-_]/g, '') || 'BAegsGOGB-QF4zmPjA-fghpii5YALij8P09-VgPiasy-WwPKdO643BYVAB-CXIxWlPBtgR8GZUIUo1nIG7Z-CqY';
 const VAPID_PRIV = (process.env.VAPID_PRIVATE_KEY || '').replace(/[^A-Za-z0-9\-_]/g, '') || 'P6XGrXj82go5sAzXZX-l-Qqnwrslx6a3jo95Hr3sGi0';
 try { webpush.setVapidDetails('mailto:sahelnet.officiel@gmail.com', VAPID_PUB, VAPID_PRIV); } catch (e) {}
@@ -590,6 +599,23 @@ app.post('/api/push/ping-now', auth, async (req, res) => {
     res.json({ ok: true, results });
   } catch (e) {
     res.status(500).json({ ok: false, detail: e.message });
+  }
+});
+
+app.post('/api/fcm/register', auth, async (req, res) => {
+  try {
+    const token = String((req.body && req.body.token) || '').trim();
+    if (!token) return res.status(400).json({ error: 'Token vide' });
+    const ep = 'fcm://' + token;
+    await prisma.pushSubscription.deleteMany({ where: { userId: Number(req.user.id), endpoint: { startsWith: 'fcm://' }, NOT: { endpoint: ep } } }).catch(() => {});
+    await prisma.pushSubscription.upsert({
+      where: { endpoint: ep },
+      update: { userId: Number(req.user.id), p256dh: 'fcm', auth: 'fcm' },
+      create: { userId: Number(req.user.id), endpoint: ep, p256dh: 'fcm', auth: 'fcm' }
+    });
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: 'Err FCM' });
   }
 });
 
@@ -1247,6 +1273,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 

@@ -366,12 +366,49 @@
 
   document.addEventListener('click', (e) => { const btn = e.target.closest('button'); if (btn && (btn.getAttribute('onclick') || '').includes("switchTab('notifications')")) { updateAppIconBadge(0); const tk = localStorage.getItem('sahelnet_token'); if (tk) fetch('/api/notifications/read-all', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tk } }).catch(()=>{}); } });
 
-  window.addEventListener('load', () => {
+    function initCapacitorNativePush() {
+    try {
+      const cap = window.Capacitor;
+      const pushPlugin = cap && cap.Plugins && cap.Plugins.PushNotifications;
+      if (!pushPlugin) return;
+      pushPlugin.requestPermissions().then(res => {
+        if (res && res.receive === 'granted') {
+          pushPlugin.register();
+        }
+      }).catch(() => {});
+      pushPlugin.addListener('registration', async (tokenObj) => {
+        const tk = localStorage.getItem('sahelnet_token');
+        if (tk && tokenObj && tokenObj.value) {
+          await fetch('/api/fcm/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
+            body: JSON.stringify({ token: tokenObj.value })
+          }).catch(() => {});
+        }
+      });
+      pushPlugin.addListener('pushNotificationReceived', (notif) => {
+        playCrystalChime();
+        showNativeBanner({ message: (notif && (notif.body || notif.title)) || 'Nouvelle notification SAHELNET', type: 'notif', actor: {} });
+      });
+      pushPlugin.addListener('pushNotificationActionPerformed', (action) => {
+        const d = (action && action.notification && action.notification.data) || {};
+        if (d.type === 'message' && d.actorId && window.switchTab) {
+          window.switchTab('messages');
+          setTimeout(() => { if (window.startChat) window.startChat(Number(d.actorId)); }, 150);
+        } else if (window.switchTab) {
+          window.switchTab('notifications');
+        }
+      });
+    } catch (e) {}
+  }
+
+  window.addEventListener('load', () => { initCapacitorNativePush();
     registerBackgroundWebPush();
     setTimeout(pollPulse, 800);
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 

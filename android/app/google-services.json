@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "187443715219",
+    "project_id": "sahelnet-4f952",
+    "storage_bucket": "sahelnet-4f952.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:187443715219:android:160ee5510706f8548a4166",
+        "android_client_info": {
+          "package_name": "com.sahelnet.aes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDItwnU9Ed0biLwB0tUPJl5o-G9YeCpzIU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
