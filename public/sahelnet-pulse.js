@@ -497,12 +497,41 @@
     } catch (e) {}
   }
 
-  window.addEventListener('load', () => { initCapacitorNativePush();
+    function applyColoredPostCards() {
+    document.querySelectorAll('.post-content, .post-text, .post-card p, .post-card div').forEach(el => {
+      if (el.children.length > 0 && !el.classList.contains('post-content') && !el.classList.contains('post-text')) return;
+      const html = el.innerHTML || '';
+      const m = html.match(/\[SN_BG:([^\]]+)\]/);
+      if (!m) return;
+      const bgStyle = m[1].trim();
+      const cleanHtml = html.replace(/\[SN_BG:[^\]]+\]/g, '').trim();
+      el.innerHTML = cleanHtml;
+      el.style.background = bgStyle;
+      el.style.color = '#ffffff';
+      el.style.fontWeight = '800';
+      el.style.fontSize = '21px';
+      el.style.lineHeight = '1.4';
+      el.style.textAlign = 'center';
+      el.style.padding = '44px 22px';
+      el.style.minHeight = '210px';
+      el.style.borderRadius = '14px';
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
+      el.style.textShadow = '0 2px 8px rgba(0,0,0,0.35)';
+      el.style.marginTop = '8px';
+      el.style.marginBottom = '8px';
+    });
+  }
+  setInterval(applyColoredPostCards, 900);
+
+  window.addEventListener('load', () => { applyColoredPostCards(); initCapacitorNativePush();
     registerBackgroundWebPush();
     setTimeout(pollPulse, 800);
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 

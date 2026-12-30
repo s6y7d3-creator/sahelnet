@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
@@ -745,7 +745,7 @@
   return out;
 }
 async function createPost() {
-  const _pVal = (document.getElementById('postPrice')?.value || '').trim(); const _wVal = (document.getElementById('postWhatsapp')?.value || '').trim(); const _isM = (typeof selectedCategory !== 'undefined' && selectedCategory === 'MARKET') || document.getElementById('postCategory')?.value === 'MARKET' || Boolean(_pVal) || Boolean(_wVal); const content = document.getElementById('postContent').value + (_isM ? ' [MKT:' + _pVal + '|' + _wVal + ']' : '');
+  const _pVal = (document.getElementById('postPrice')?.value || '').trim(); const _wVal = (document.getElementById('postWhatsapp')?.value || '').trim(); const _isM = (typeof selectedCategory !== 'undefined' && selectedCategory === 'MARKET') || document.getElementById('postCategory')?.value === 'MARKET' || Boolean(_pVal) || Boolean(_wVal); const _pcEl = document.getElementById('postContent'); const _rawBg = (_pcEl && _pcEl.style && (_pcEl.style.background || _pcEl.style.backgroundImage || _pcEl.style.backgroundColor)) || ''; const _hasBg = _rawBg && _rawBg !== 'none' && _rawBg !== 'transparent' && _rawBg !== '#fff' && _rawBg !== '#ffffff' && _rawBg !== 'rgb(255, 255, 255)'; const content = (_hasBg ? '[SN_BG:' + _rawBg.replace(/[\[\]]/g, '') + ']' : '') + _pcEl.value + (_isM ? ' [MKT:' + _pVal + '|' + _wVal + ']' : '');
   const country = document.getElementById('postCountry').value;
   const category = ((typeof selectedCategory !== 'undefined' && selectedCategory === 'MARKET') || document.getElementById('postCategory').value === 'MARKET' || document.getElementById('postPrice').value || (document.getElementById('postWhatsapp')?.value || '').trim()) ? 'MARKET' : document.getElementById('postCategory').value;
   const pt = document.getElementById('postType');
@@ -1578,7 +1578,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
-<script src="/sahelnet-pulse.js?v=85"></script>
+<script src="/sahelnet-pulse.js?v=86"></script>
   <script src="/sahelnet-install.js?v=4"></script>
 </body>
 </html>
