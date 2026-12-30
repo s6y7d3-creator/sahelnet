@@ -578,11 +578,11 @@
     document.querySelectorAll('div, nav').forEach(box => {
       const txt = (box.textContent || '');
       if (txt.includes('Video en direct') && txt.includes('AES Reels') && txt.includes('My Profile') && box.children.length <= 4) {
-        box.style.display = 'none';
+        // safe: keep main container visible
       }
     });
   }
-  setInterval(removeDuplicateQuickStrip, 800);
+  // disabled
 
     function filterOfflineContactsDom() {
     const box = document.getElementById('onlineContactsList');
@@ -603,6 +603,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
