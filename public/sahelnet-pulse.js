@@ -584,12 +584,26 @@
   }
   setInterval(removeDuplicateQuickStrip, 800);
 
-  window.addEventListener('load', () => { removeDuplicateQuickStrip(); applyColoredPostCards(); initCapacitorNativePush();
+    function filterOfflineContactsDom() {
+    const box = document.getElementById('onlineContactsList');
+    if (!box) return;
+    Array.from(box.children).forEach(item => {
+      if (item.dataset.snKeep === '1') return;
+      const html = item.innerHTML || '';
+      if (!html.includes('#22c55e') && !html.includes('online-dot') && !html.includes('En ligne')) {
+        item.style.display = 'none';
+      }
+    });
+  }
+  setInterval(filterOfflineContactsDom, 1000);
+
+  window.addEventListener('load', () => { filterOfflineContactsDom(); removeDuplicateQuickStrip(); applyColoredPostCards(); initCapacitorNativePush();
     registerBackgroundWebPush();
     setTimeout(pollPulse, 800);
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
