@@ -134,39 +134,38 @@
 <script>window.addEventListener("beforeunload",function(e){if(!document.getElementById("snMeetOverlay")){e.stopImmediatePropagation();}},true);</script>
 <style>
   @keyframes snDotPulse { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.35; } 40% { transform: scale(1.15); opacity: 1; } }
-  #snBootSplash { position:fixed; inset:0; z-index:999999; background:#ffffff; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity .25s ease; }
-  .sn-boot-dots { display:flex; gap:8px; margin-top:18px; }
-  .sn-boot-dots span { width:10px; height:10px; border-radius:50%; background:#009E49; animation:snDotPulse 1.2s infinite ease-in-out both; }
-  .sn-boot-dots span:nth-child(2) { background:#FCD116; animation-delay:0.2s; }
-  .sn-boot-dots span:nth-child(3) { background:#EF2B2D; animation-delay:0.4s; }
+  #snBootSplash { display: none; position: fixed; inset: 0; z-index: 999999; background: #ffffff; flex-direction: column; align-items: center; justify-content: center; transition: opacity .22s ease; }
+  html.sn-logged-in #snBootSplash { display: flex !important; }
   html.sn-logged-in #authScreen { display: none !important; }
+  .sn-boot-dots { display: flex; gap: 8px; margin-top: 18px; }
+  .sn-boot-dots span { width: 10px; height: 10px; border-radius: 50%; background: #f97316; animation: snDotPulse 1.2s infinite ease-in-out both; }
+  .sn-boot-dots span:nth-child(2) { background: #ef4444; animation-delay: 0.2s; }
+  .sn-boot-dots span:nth-child(3) { background: #009E49; animation-delay: 0.4s; }
 </style>
 <script>
-  (function() {
-    var tk = localStorage.getItem('sahelnet_token') || localStorage.getItem('token') || localStorage.getItem('sn_token');
-    if (tk) {
-      document.documentElement.classList.add('sn-logged-in');
+  if (localStorage.getItem('sahelnet_token') || localStorage.getItem('token') || localStorage.getItem('sn_token')) {
+    document.documentElement.classList.add('sn-logged-in');
+  }
+  window.hideSnBootSplash = function() {
+    var el = document.getElementById('snBootSplash');
+    if (el && !el.dataset.hiding) {
+      el.dataset.hiding = '1';
+      el.style.opacity = '0';
+      setTimeout(function() { if (el.parentNode) el.remove(); }, 230);
     }
-    window.addEventListener('DOMContentLoaded', function() {
-      if (!tk) return;
-      var sp = document.createElement('div');
-      sp.id = 'snBootSplash';
-      sp.innerHTML =
-        '<div style="width:68px;height:68px;border-radius:18px;background:linear-gradient(135deg,#009E49,#EF2B2D);display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px;font-weight:900;box-shadow:0 10px 25px rgba(0,158,73,0.28);">S</div>' +
-        '<div style="margin-top:12px;font-size:20px;font-weight:900;letter-spacing:1px;color:#0f172a;">SAHELNET</div>' +
-        '<div class="sn-boot-dots"><span></span><span></span><span></span></div>';
-      document.body.appendChild(sp);
-      var hideSplash = function() {
-        var el = document.getElementById('snBootSplash');
-        if (el) { el.style.opacity = '0'; setTimeout(function() { if (el.parentNode) el.remove(); }, 260); }
-      };
-      window.addEventListener('load', function() { setTimeout(hideSplash, 450); });
-      setTimeout(hideSplash, 2200);
-    });
-  })();
+  };
 </script>
 </head>
 <body>
+<div id="snBootSplash">
+  <img src="/icon-192.png" alt="SAHELNET" style="width:84px;height:84px;border-radius:20px;object-fit:cover;box-shadow:0 10px 26px rgba(239,68,68,0.22);" />
+  <div style="margin-top:14px;font-size:20px;font-weight:900;letter-spacing:1px;color:#0f172a;">SAHELNET</div>
+  <div class="sn-boot-dots"><span></span><span></span><span></span></div>
+</div>
+<script>
+  window.addEventListener('load', function() { setTimeout(window.hideSnBootSplash, 650); });
+  setTimeout(window.hideSnBootSplash, 2600);
+</script>
 
   <!-- ÉCRAN CONNEXION / INSCRIPTION AES -->
   <div id="authScreen" class="auth-wrapper">
@@ -1611,7 +1610,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
-<script src="/sahelnet-pulse.js?v=89"></script>
+<script src="/sahelnet-pulse.js?v=90"></script>
   <script src="/sahelnet-install.js?v=4"></script>
 </body>
 </html>
