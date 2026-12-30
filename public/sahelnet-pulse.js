@@ -593,14 +593,57 @@
       item.style.display = isOnline ? '' : 'none';
     });
   }
-  setInterval(filterOfflineContactsDom, 1000);
+  // server handles real online status
 
-  window.addEventListener('load', () => { filterOfflineContactsDom(); removeDuplicateQuickStrip(); applyColoredPostCards(); initCapacitorNativePush();
+    function initFacebookMediaLightbox() {
+    const dupBtn = document.getElementById('snDupStripBtn');
+    if (dupBtn && dupBtn.parentElement) dupBtn.parentElement.style.display = 'none';
+
+    if (!document.getElementById('snFbLightbox')) {
+      const lb = document.createElement('div');
+      lb.id = 'snFbLightbox';
+      lb.style.cssText = 'display:none;position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,0.92);align-items:center;justify-content:center;padding:16px;';
+      lb.innerHTML = '<button id="snFbLbClose" type="button" style="position:fixed;top:16px;right:18px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,0.18);color:#fff;font-size:20px;font-weight:800;cursor:pointer;z-index:1000000;">✕</button><div id="snFbLbBody" style="max-width:96vw;max-height:92vh;display:flex;align-items:center;justify-content:center;"></div>';
+      lb.onclick = (e) => { if (e.target === lb || e.target.id === 'snFbLbClose') { lb.style.display = 'none'; document.getElementById('snFbLbBody').innerHTML = ''; } };
+      document.body.appendChild(lb);
+    }
+
+    document.querySelectorAll('.post-card img, #postsContainer img').forEach(img => {
+      if (img.dataset.snZoomed || img.classList.contains('avatar') || img.classList.contains('contact-avatar') || img.width <= 64) return;
+      img.dataset.snZoomed = '1';
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const lb = document.getElementById('snFbLightbox');
+        const body = document.getElementById('snFbLbBody');
+        body.innerHTML = '<img src="' + img.src + '" style="max-width:95vw;max-height:90vh;border-radius:10px;object-fit:contain;" />';
+        lb.style.display = 'flex';
+      });
+    });
+
+    document.querySelectorAll('.post-card video, #postsContainer video').forEach(vid => {
+      if (vid.dataset.snTheater) return;
+      vid.dataset.snTheater = '1';
+      vid.style.cursor = 'pointer';
+      vid.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        vid.pause();
+        const lb = document.getElementById('snFbLightbox');
+        const body = document.getElementById('snFbLbBody');
+        body.innerHTML = '<video src="' + (vid.currentSrc || vid.src) + '" controls autoplay playsinline style="max-width:95vw;max-height:90vh;border-radius:10px;background:#000;"></video>';
+        lb.style.display = 'flex';
+      });
+    });
+  }
+  setInterval(initFacebookMediaLightbox, 900);
+
+  window.addEventListener('load', () => { initFacebookMediaLightbox(); filterOfflineContactsDom(); removeDuplicateQuickStrip(); applyColoredPostCards(); initCapacitorNativePush();
     registerBackgroundWebPush();
     setTimeout(pollPulse, 800);
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 

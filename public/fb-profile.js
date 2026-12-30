@@ -1,4 +1,4 @@
-(function() {
+﻿(function() {
   function el(t, c, p) { const n = document.createElement(t); if (c) n.style.cssText = c; if (p) Object.assign(n, p); return n; }
   function getTk() { return localStorage.getItem('sahelnet_token') || localStorage.getItem('token') || ''; }
 
@@ -468,7 +468,7 @@
     if (feed && !document.getElementById('quickLiveBar')) {
       const bar = el('div', 'background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;box-shadow:0 1px 4px rgba(0,0,0,0.06);', { id: 'quickLiveBar' });
       bar.append(
-        el('button', 'flex:1;background:#fee2e2;color:#b91c1c;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;', { textContent: 'Video en direct', onclick: () => window.openGoLiveModal && window.openGoLiveModal() }),
+        el('button', 'flex:1;background:#fee2e2;color:#b91c1c;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;', { textContent: 'Video en direct', id: 'snDupStripBtn', onclick: () => window.openGoLiveModal && window.openGoLiveModal() }),
         el('button', 'flex:1;background:#dcfce7;color:#15803d;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;', { textContent: 'Reels AES', onclick: () => window.openReelsMode && window.openReelsMode() }),
         el('button', 'flex:1;background:#e0f2fe;color:#0369a1;border:none;padding:9px 12px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;', { textContent: 'Mon Profil', onclick: () => { if (typeof switchTab === 'function') switchTab('profile'); loadProfileAll(); } })
       );
@@ -586,3 +586,4 @@
     }
   }, true);
 })();
+

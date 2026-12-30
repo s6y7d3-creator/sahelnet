@@ -48,6 +48,17 @@ const prisma = new PrismaClient();
 const JWT_SECRET = process.env.JWT_SECRET || 'sahelnet_secret_key_2026';
 
 app.use((req, res, next) => { res.setHeader('Permissions-Policy', 'camera=*, microphone=*, display-capture=*'); next(); });
+const snActiveUsers = new Map();
+app.use((req, res, next) => {
+  try {
+    const h = req.headers.authorization || '';
+    if (h.startsWith('Bearer ')) {
+      const payload = jwt.verify(h.slice(7), JWT_SECRET);
+      if (payload && payload.id) snActiveUsers.set(Number(payload.id), Date.now());
+    }
+  } catch {}
+  next();
+});
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 app.use(express.static(path.join(__dirname, '../public')));
@@ -729,7 +740,7 @@ app.get('/api/friends', auth, async (req, res) => {
       take: 40,
       select: { id: true, name: true, avatar: true, bio: true, country: true }
     });
-    res.json(users);
+    res.json(users.map(u => ({ ...u, isOnline: (Date.now() - (snActiveUsers.get(Number(u.id)) || 0)) < 180000 })));
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -1290,6 +1301,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
