@@ -1,1 +1,16 @@
-{"appId":"com.sahelnet.aes","appName":"SAHELNET","webDir":"public","server":{"url":"https://onrender.com","cleartext":false,"androidScheme":"https"},"plugins":{"PushNotifications":{"presentationOptions":["badge","sound","alert"]}}}
+{
+  "appId": "com.sahelnet.aes",
+  "appName": "SAHELNET",
+  "webDir": "public",
+  "backgroundColor": "#ffffff",
+  "server": {
+    "url": "https://sahelnet.onrender.com",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}
