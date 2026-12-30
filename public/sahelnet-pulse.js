@@ -366,26 +366,41 @@
 
   document.addEventListener('click', (e) => { const btn = e.target.closest('button'); if (btn && (btn.getAttribute('onclick') || '').includes("switchTab('notifications')")) { updateAppIconBadge(0); const tk = localStorage.getItem('sahelnet_token'); if (tk) fetch('/api/notifications/read-all', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tk } }).catch(()=>{}); } });
 
-    function initCapacitorNativePush() {
+    window._snLastFcmToken = window._snLastFcmToken || null;
+  async function syncFcmTokenToServer(fcmTok) {
+    const tk = localStorage.getItem('sahelnet_token');
+    if (!tk || !fcmTok) return;
+    await fetch('/api/fcm/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
+      body: JSON.stringify({ token: fcmTok })
+    }).catch(() => {});
+  }
+
+  function initCapacitorNativePush() {
     try {
       const cap = window.Capacitor;
       const pushPlugin = cap && cap.Plugins && cap.Plugins.PushNotifications;
       if (!pushPlugin) return;
-      pushPlugin.requestPermissions().then(res => {
-        if (res && res.receive === 'granted') {
-          pushPlugin.register();
-        }
-      }).catch(() => {});
-      pushPlugin.addListener('registration', async (tokenObj) => {
-        const tk = localStorage.getItem('sahelnet_token');
-        if (tk && tokenObj && tokenObj.value) {
-          await fetch('/api/fcm/register', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
-            body: JSON.stringify({ token: tokenObj.value })
+      if (!window._snCapListenersBound) {
+        window._snCapListenersBound = true;
+        if (pushPlugin.createChannel) {
+          pushPlugin.createChannel({
+            id: 'sahelnet_high_priority',
+            name: 'Alertes SAHELNET',
+            description: 'Messages et notifications en temps réel',
+            importance: 5,
+            visibility: 1,
+            sound: 'default',
+            vibration: true
           }).catch(() => {});
         }
-      });
+        pushPlugin.addListener('registration', async (tokenObj) => {
+          if (tokenObj && tokenObj.value) {
+            window._snLastFcmToken = tokenObj.value;
+            await syncFcmTokenToServer(tokenObj.value);
+          }
+        });
       pushPlugin.addListener('pushNotificationReceived', (notif) => {
         playCrystalChime();
         showNativeBanner({ message: (notif && (notif.body || notif.title)) || 'Nouvelle notification SAHELNET', type: 'notif', actor: {} });
@@ -408,6 +423,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
