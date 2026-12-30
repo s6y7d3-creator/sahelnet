@@ -4,6 +4,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -18,13 +21,15 @@ jobs:
           java-version: '17'
       - run: npm install
       - run: npx cap sync android
-      - name: Build Debug/Release APK
+      - name: Build Native APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
-      - name: Upload SAHELNET Native APK
-        uses: actions/upload-artifact@v4
+          cp app/build/outputs/apk/debug/app-debug.apk ../SAHELNET.apk
+      - name: Publish Direct Download APK Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: SAHELNET-Native-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: latest-apk
+          name: SAHELNET Android APK (Officiel)
+          files: SAHELNET.apk
