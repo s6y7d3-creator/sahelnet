@@ -655,12 +655,42 @@
     }
   }, 30000);
 
+    document.addEventListener('click', async (e) => {
+    const row = e.target.closest('#onlineContactsList > div, #onlineContactsList .contact-item, #onlineContactsList [data-uid]');
+    if (!row) return;
+    let uid = Number(row.getAttribute('data-uid') || 0);
+    if (!uid) {
+      const oc = row.getAttribute('onclick') || '';
+      const m = oc.match(/\((\d+)\)/);
+      if (m) uid = Number(m[1]);
+    }
+    if (!uid) {
+      const nameTxt = (row.textContent || '').trim().toLowerCase();
+      const tk = localStorage.getItem('sahelnet_token');
+      if (tk && nameTxt) {
+        try {
+          const r = await fetch('/api/users', { headers: { 'Authorization': 'Bearer ' + tk } });
+          const list = await r.json();
+          const hit = Array.isArray(list) ? list.find(u => u && u.name && nameTxt.includes(u.name.trim().toLowerCase())) : null;
+          if (hit) uid = Number(hit.id);
+        } catch {}
+      }
+    }
+    if (uid) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof window.switchTab === 'function') window.switchTab('messages');
+      setTimeout(() => { if (typeof window.startChat === 'function') window.startChat(uid); }, 90);
+    }
+  }, true);
+
   window.addEventListener('load', () => { initFacebookMediaLightbox(); filterOfflineContactsDom(); removeDuplicateQuickStrip(); applyColoredPostCards(); initCapacitorNativePush();
     registerBackgroundWebPush();
     setTimeout(pollPulse, 800);
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 

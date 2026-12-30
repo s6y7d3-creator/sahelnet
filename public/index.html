@@ -833,7 +833,7 @@ async function loadPosts() {
         return `
           <div class="card">
             <div class="post-header">
-              <div class="post-author">
+              <div class="post-author" style="cursor:pointer;" title="Voir le profil" onclick="if(window.openMemberProfile)window.openMemberProfile(${p.authorId || (p.author && p.author.id) || 0})">
                 <img src="${av}" />
                 <div>
                   <div style="font-weight:700;font-size:15px;">
@@ -1591,7 +1591,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
-<script src="/sahelnet-pulse.js?v=100"></script>
+<script src="/sahelnet-pulse.js?v=101"></script>
   <script src="/sahelnet-install.js?v=4"></script>
 </body>
 </html>
