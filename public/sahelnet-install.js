@@ -46,5 +46,21 @@
     }
   }
 
-  window.addEventListener('load', () => { injectDownloadBar(); setTimeout(injectDownloadBar, 1200); });
+    function showAndroidApkBannerIfNeeded() {
+    const isAndroid = /Android/i.test(navigator.userAgent || '');
+    const isNativeCap = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    if (!isAndroid || isNativeCap || sessionStorage.getItem('sn_apk_banner_closed')) return;
+    if (document.getElementById('snAndroidAutoBanner')) return;
+    const b = document.createElement('div');
+    b.id = 'snAndroidAutoBanner';
+    b.style.cssText = 'position:fixed;bottom:14px;left:12px;right:12px;z-index:99999;background:#0f172a;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 10px 25px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #009E49;';
+    b.innerHTML =
+      '<div style="font-size:12px;line-height:1.35;"><b>📲 Application officielle SAHELNET</b><br><span style="color:#cbd5e1;">Installez l’APK pour recevoir vos alertes même appli fermée.</span></div>' +
+      '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+      '<a href="https://github.com/s6y7d3-creator/sahelnet/releases/latest/download/SAHELNET.apk" style="background:#009E49;color:#fff;text-decoration:none;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:800;">Installer</a>' +
+      '<button type="button" onclick="sessionStorage.setItem(\'sn_apk_banner_closed\',\'1\');this.closest(\'#snAndroidAutoBanner\').remove();" style="background:transparent;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:4px;">✕</button>' +
+      '</div>';
+    document.body.appendChild(b);
+  }
+  window.addEventListener('load', () => { showAndroidApkBannerIfNeeded(); injectDownloadBar(); setTimeout(injectDownloadBar, 1200); });
 })();
