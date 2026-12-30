@@ -320,6 +320,26 @@
     if (topMsgBtn) topMsgBtn.style.display = 'inline-flex';
     const topNotifBtn = document.querySelector('button[onclick*="switchTab(\'notifications\')"]');
     if (topNotifBtn) topNotifBtn.style.display = 'inline-flex';
+        document.querySelectorAll('button, a, [onclick*="messages"]').forEach(el => {
+      const oc = el.getAttribute('onclick') || '';
+      const txt = (el.textContent || '').trim();
+      if (oc.includes("switchTab('messages')") || /^koeesa$/i.test(txt)) {
+        el.style.position = 'relative';
+        let b = el.querySelector('.sn-koeesa-badge');
+        if (!b) {
+          b = document.createElement('span');
+          b.className = 'sn-koeesa-badge';
+          b.style.cssText = 'position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;min-width:17px;height:17px;padding:0 4px;border-radius:99px;display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.25);z-index:20;';
+          el.appendChild(b);
+        }
+        if (data.unreadMsgs > 0) {
+          b.textContent = data.unreadMsgs > 99 ? '99+' : String(data.unreadMsgs);
+          b.style.display = 'inline-flex';
+        } else {
+          b.style.display = 'none';
+        }
+      }
+    });
     updateAppIconBadge(data.unreadNotifs); const pTxt = document.getElementById('snPushSyncText'); if (pTxt && typeof data.pushDevicesCount === 'number' && !pTxt.textContent.includes('⏳')) { pTxt.textContent = data.fcmDevicesCount > 0 ? ('✅ APK Android Natif synchronisé (' + data.fcmDevicesCount + ' appareil • Serveur Firebase: ' + (data.fcmReady ? 'ACTIF' : 'CLE MANQUANTE') + ')') : (data.pushDevicesCount > 0 ? ('✅ ' + data.pushDevicesCount + ' appareil(s) Web enregistré(s)') : '⚠️ 0 appareil enregistré sur le serveur'); } const topMsgBadge = document.getElementById('msgBadge'); if (topMsgBadge) { const mc = data.unreadMsgs || 0; topMsgBadge.textContent = mc > 99 ? '99+' : String(mc); topMsgBadge.style.display = mc > 0 ? 'inline-block' : 'none'; } highlightUnreadSendersInChat(data.latest); const nvView = document.getElementById('view-notifications'); if (nvView && !nvView.classList.contains('hidden')) renderPulseNotificationsList();
     const mCount = data.unreadMsgs || 0;
     document.querySelectorAll('button, div, a').forEach(el => {
@@ -433,4 +453,5 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
