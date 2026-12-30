@@ -956,7 +956,7 @@ async function loadPosts() {
       if (!res.ok) return;
       const users = await res.json();
       const realOnline = users.filter(u => u && (u.isOnline === true || (u.lastSeenAt && (Date.now() - new Date(u.lastSeenAt).getTime()) < 180000))); document.getElementById('onlineContactsList').innerHTML = realOnline.length === 0 ? '<div style="font-size:12px;color:#64748b;padding:8px 4px;">Aucun contact en ligne pour le moment</div>' : realOnline.map(u => `
-        <div class="contact-item" style="cursor:pointer;" onclick="if(typeof switchTab==='function')switchTab('messages');setTimeout(()=>startChat(${u.id}),80);">
+        <div class="contact-item" data-uid="${u.id}" style="cursor:pointer;">startChat(${u.id}),80);">
           <div class="contact-avatar-wrap">
             <img class="contact-avatar" src="${u.avatar || '/icon-512.png?v=6'}" />
             <span class="contact-dot"></span>
@@ -1591,7 +1591,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
-<script src="/sahelnet-pulse.js?v=99"></script>
+<script src="/sahelnet-pulse.js?v=100"></script>
   <script src="/sahelnet-install.js?v=4"></script>
 </body>
 </html>

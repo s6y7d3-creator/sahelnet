@@ -740,7 +740,7 @@ app.get('/api/friends', auth, async (req, res) => {
       take: 40,
       select: { id: true, name: true, avatar: true, bio: true, country: true }
     });
-    res.json(users.map(u => ({ ...u, isOnline: (Date.now() - (snActiveUsers.get(Number(u.id)) || 0)) < 180000 })));
+    res.json(users.map(u => ({ ...u, isOnline: (Date.now() - (snActiveUsers.get(Number(u.id)) || 0)) < 480000 })));
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -1301,6 +1301,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 

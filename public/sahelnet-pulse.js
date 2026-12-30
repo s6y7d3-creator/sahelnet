@@ -637,12 +637,31 @@
   }
   setInterval(initFacebookMediaLightbox, 900);
 
+    document.addEventListener('click', (e) => {
+    const item = e.target.closest('.contact-item[data-uid]');
+    if (!item) return;
+    const uid = Number(item.getAttribute('data-uid'));
+    if (!uid) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (typeof window.switchTab === 'function') window.switchTab('messages');
+    setTimeout(() => { if (typeof window.startChat === 'function') window.startChat(uid); }, 90);
+  }, true);
+
+  setInterval(() => {
+    const tk = localStorage.getItem('sahelnet_token');
+    if (tk && !document.hidden) {
+      fetch('/api/pulse/summary', { headers: { 'Authorization': 'Bearer ' + tk } }).catch(() => {});
+    }
+  }, 30000);
+
   window.addEventListener('load', () => { initFacebookMediaLightbox(); filterOfflineContactsDom(); removeDuplicateQuickStrip(); applyColoredPostCards(); initCapacitorNativePush();
     registerBackgroundWebPush();
     setTimeout(pollPulse, 800);
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
