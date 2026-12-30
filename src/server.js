@@ -625,6 +625,7 @@ app.post('/api/push/subscribe', auth, async (req, res) => { try { const sub = re
 app.get('/api/pulse/summary', auth, async (req, res) => {
   try {
     const pushDevicesCount = await prisma.pushSubscription.count({ where: { userId: req.user.id } }).catch(() => 0);
+    const fcmDevicesCount = await prisma.pushSubscription.count({ where: { userId: req.user.id, endpoint: { startsWith: 'fcm://' } } }).catch(() => 0);
     const [unreadNotifs, unreadMsgs, latestNotifs] = await Promise.all([
       prisma.notification.count({ where: { userId: req.user.id, read: false } }),
       prisma.message.count({ where: { receiverId: req.user.id, read: false } }),
@@ -639,7 +640,7 @@ app.get('/api/pulse/summary', auth, async (req, res) => {
       totalUnread: unreadNotifs + unreadMsgs,
       unreadNotifs,
       unreadMsgs,
-      pushDevicesCount,
+      pushDevicesCount, fcmDevicesCount, fcmReady,
       latest: latestNotifs
     });
   } catch (e) {
@@ -1273,6 +1274,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
