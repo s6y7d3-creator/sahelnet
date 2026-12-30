@@ -588,11 +588,9 @@
     const box = document.getElementById('onlineContactsList');
     if (!box) return;
     Array.from(box.children).forEach(item => {
-      if (item.dataset.snKeep === '1') return;
-      const html = item.innerHTML || '';
-      if (!html.includes('#22c55e') && !html.includes('online-dot') && !html.includes('En ligne')) {
-        item.style.display = 'none';
-      }
+      const html = (item.innerHTML || '').toLowerCase();
+      const isOnline = html.includes('#22c55e') || html.includes('#16a34a') || html.includes('#10b981') || html.includes('online') || html.includes('en ligne');
+      item.style.display = isOnline ? '' : 'none';
     });
   }
   setInterval(filterOfflineContactsDom, 1000);
@@ -603,6 +601,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 
