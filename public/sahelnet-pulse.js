@@ -418,6 +418,12 @@
           window.switchTab('notifications');
         }
       });
+      }
+      pushPlugin.requestPermissions().then(res => {
+        if (res && res.receive === 'granted') {
+          pushPlugin.register();
+        }
+      }).catch(() => {});
     } catch (e) {}
   }
 
@@ -427,28 +433,4 @@
     setInterval(pollPulse, 2500);
   });
 })();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
