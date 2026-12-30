@@ -313,7 +313,7 @@
       }).catch(() => {});
     }
     try {
-      const res = await fetch('/api/pulse/summary', { headers: { 'Authorization': 'Bearer ' + tk } });
+      const res = await fetch('/api/pulse/summary?videoSince=' + encodeURIComponent(localStorage.getItem('sn_video_last_seen') || (Date.now() - 86400000)), { headers: { 'Authorization': 'Bearer ' + tk } });
       if (!res.ok) return;
       const data = await res.json();
           const topMsgBtn = document.querySelector('button[onclick*="switchTab(\'messages\')"]');
@@ -358,6 +358,35 @@
           b.style.display = 'inline-flex';
         } else {
           b.style.display = 'none';
+        }
+      }
+    });
+        document.querySelectorAll('#snMobileQuickMenu button, #snMobileQuickMenu a, .nav-icon-btn, nav button, nav a, [class*="bottom"] button, [class*="bottom"] a, [class*="tab"]').forEach(el => {
+      const oc = (el.getAttribute('onclick') || '') + ' ' + (el.dataset.tab || '') + ' ' + (el.id || '');
+      const txt = (el.textContent || '').trim();
+      if (/switchTab\(['"]watch['"]\)|switchTab\(['"]video['"]\)|^video$/i.test(oc) || /^video$/i.test(txt)) {
+        el.style.position = 'relative';
+        el.style.overflow = 'visible';
+        if (!el.dataset.snVideoHooked) {
+          el.dataset.snVideoHooked = '1';
+          el.addEventListener('click', () => {
+            localStorage.setItem('sn_video_last_seen', String(Date.now()));
+            const oldB = el.querySelector('.sn-video-badge');
+            if (oldB) oldB.style.display = 'none';
+          });
+        }
+        let vb = el.querySelector('.sn-video-badge');
+        if (!vb) {
+          vb = document.createElement('span');
+          vb.className = 'sn-video-badge';
+          vb.style.cssText = 'position:absolute;top:-5px;right:-5px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;min-width:18px;height:18px;padding:0 5px;border-radius:99px;display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.3);z-index:99;';
+          el.appendChild(vb);
+        }
+        if (data.newVideosCount > 0) {
+          vb.textContent = data.newVideosCount > 99 ? '99+' : String(data.newVideosCount);
+          vb.style.display = 'inline-flex';
+        } else {
+          vb.style.display = 'none';
         }
       }
     });
@@ -474,6 +503,7 @@
     setInterval(pollPulse, 2500);
   });
 })();
+
 
 
 

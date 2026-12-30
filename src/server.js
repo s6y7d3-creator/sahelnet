@@ -624,6 +624,19 @@ app.post('/api/push/subscribe', auth, async (req, res) => { try { const sub = re
 
 app.get('/api/pulse/summary', auth, async (req, res) => {
   try {
+        const sinceIso = req.query.videoSince ? new Date(Number(req.query.videoSince)) : new Date(Date.now() - 24 * 3600 * 1000);
+    const validSince = isNaN(sinceIso.getTime()) ? new Date(Date.now() - 24 * 3600 * 1000) : sinceIso;
+    const newVideosCount = await prisma.post.count({
+      where: {
+        userId: { not: req.user.id },
+        createdAt: { gt: validSince },
+        OR: [
+          { mediaType: 'video' },
+          { mediaUrl: { contains: '/video/' } },
+          { mediaUrl: { endsWith: '.mp4' } }
+        ]
+      }
+    }).catch(() => 0);
     const pushDevicesCount = await prisma.pushSubscription.count({ where: { userId: req.user.id } }).catch(() => 0);
     const fcmDevicesCount = await prisma.pushSubscription.count({ where: { userId: req.user.id, endpoint: { startsWith: 'fcm://' } } }).catch(() => 0);
     const [unreadNotifs, unreadMsgs, latestNotifs] = await Promise.all([
@@ -640,7 +653,7 @@ app.get('/api/pulse/summary', auth, async (req, res) => {
       totalUnread: unreadNotifs + unreadMsgs,
       unreadNotifs,
       unreadMsgs,
-      pushDevicesCount, fcmDevicesCount, fcmReady,
+      pushDevicesCount, newVideosCount, fcmDevicesCount, fcmReady,
       latest: latestNotifs
     });
   } catch (e) {
@@ -1274,6 +1287,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
