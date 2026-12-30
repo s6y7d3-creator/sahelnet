@@ -118,8 +118,17 @@
   };
 
   window.closeMemberProfile = function() { viewingMemberId = null; renderHub(); };
-  window.loadUsers = async function() { const r = await api('/api/users'); if(!r.ok) return; cachedUsers = await r.json(); window._snChatUsersCache = cachedUsers; if(typeof window.renderSnChatUsersList==='function') window.renderSnChatUsersList(cachedUsers); renderHub(); };
+  window.loadUsers = async function() { const r = await api('/api/users'); if(!r.ok) return; cachedUsers = await r.json(); window._snChatUsersCache = cachedUsers; if(typeof window.renderSnChatUsersList==='function') window.renderSnChatUsersList(cachedUsers);
+const oBox = document.getElementById('onlineContactsList');
+if (oBox) {
+  const onList = cachedUsers.filter(u => u && u.isOnline === true);
+  oBox.innerHTML = onList.length === 0
+    ? '<div style="font-size:12px;color:#64748b;padding:8px 4px;">Aucun contact en ligne pour le moment</div>'
+    : onList.map(u => `<div class="contact-item" data-uid="${u.id}" style="cursor:pointer;" onclick="if(typeof switchTab==='function')switchTab('messages');setTimeout(()=>startChat(${u.id}),90);"><div class="contact-avatar-wrap"><img class="contact-avatar" src="${u.avatar || '/icon-512.png?v=6'}" /><span class="contact-dot"></span></div><span style="font-weight:600;font-size:14px;">${u.name}</span></div>`).join('');
+}
+renderHub(); };
   document.addEventListener('click', function(e) { const el = e.target.closest('.post-author'); if(el && typeof allPosts !== 'undefined') { const name = el.textContent.split('•')[0].trim(); const f = allPosts.find(p => p.author && p.author.name === name); if(f && f.authorId) window.openMemberProfile(f.authorId); } });
   loadUsers = window.loadUsers;
   if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
+

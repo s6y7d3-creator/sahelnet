@@ -1,4 +1,15 @@
 ﻿(function() {
+    function appendPostBody(parent, rawText, compact) {
+    const str = String(rawText || '');
+    const m = str.match(/^\[SN_BG:([^\]]+)\]([\s\S]*)$/);
+    if (m) {
+      const bg = m[1];
+      const txt = m[2].trim();
+      parent.appendChild(el('div', 'background:' + bg + ';color:#fff;font-weight:800;font-size:' + (compact ? '16px' : '20px') + ';min-height:' + (compact ? '140px' : '210px') + ';padding:22px 18px;border-radius:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.4;white-space:pre-wrap;text-shadow:0 1px 3px rgba(0,0,0,0.35);', { textContent: txt }));
+    } else if (str) {
+      parent.appendChild(el('div', 'font-size:' + (compact ? '13px' : '14px') + ';color:#1e293b;margin-bottom:10px;line-height:1.5;white-space:pre-wrap;', { textContent: str }));
+    }
+  }
   function el(t, c, p) { const n = document.createElement(t); if (c) n.style.cssText = c; if (p) Object.assign(n, p); return n; }
   function getTk() { return localStorage.getItem('sahelnet_token') || localStorage.getItem('token') || ''; }
 
@@ -268,7 +279,7 @@
       body.appendChild(el('div', 'font-weight:800;font-size:14px;margin-bottom:8px;color:#0f172a;', { textContent: 'Publications (' + posts.length + ')' }));
       posts.forEach(p => {
         const pc = el('div', 'background:#fff;padding:12px;border-radius:10px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,0.05);');
-        pc.append(el('div', 'font-size:13px;margin-bottom:6px;', { textContent: p.content || '' }));
+        appendPostBody(pc, p.content, true);
         if (p.mediaUrl && p.mediaType === 'IMAGE') pc.appendChild(el('img', 'width:100%;max-height:240px;object-fit:cover;border-radius:8px;', { src: p.mediaUrl }));
         if (p.mediaUrl && p.mediaType === 'VIDEO') pc.appendChild(el('video', 'width:100%;max-height:240px;border-radius:8px;', { controls: true, src: p.mediaUrl }));
         body.appendChild(pc);
@@ -332,7 +343,7 @@
             c.appendChild(pHead);
 
             if (p.content) {
-              c.appendChild(el('div', 'font-size:14px;color:#1e293b;margin-bottom:10px;line-height:1.5;white-space:pre-wrap;', { textContent: p.content }));
+              appendPostBody(c, p.content, false);
             }
 
             let medias = [];
@@ -408,8 +419,8 @@
       if (!fr.ok) fr = await fetch('/api/users', { headers: { 'Authorization': 'Bearer ' + tk } });
       if (fr.ok) {
         const rawFr = await fr.json(), list = (Array.isArray(rawFr) ? rawFr : (rawFr.users || [])).filter(u => !window.currentUser || String(u.id) !== String(window.currentUser.id));
-        const box = document.getElementById('fbSec_friends'), miniFr = document.getElementById('fbMiniFriendsGrid');
-        if (document.getElementById('fbFriendsCount')) document.getElementById('fbFriendsCount').textContent = list.length + ' membres AES connectes';
+        list = Array.isArray(list) ? list.filter(u => u && u.relation === 'FRIENDS') : []; const box = document.getElementById('fbSec_friends'), miniFr = document.getElementById('fbMiniFriendsGrid');
+        if (document.getElementById('fbFriendsCount')) document.getElementById('fbFriendsCount').textContent = list.length + ' ami(s) AES';
         if (box) {
           box.innerHTML = '';
           list.forEach(f => {
@@ -417,7 +428,7 @@
             card.append(
               el('img', 'width:64px;height:64px;border-radius:50%;object-fit:cover;background:#e2e8f0;', { src: f.avatar || '/icon-512.png?v=6' }),
               el('div', 'font-weight:800;font-size:13px;color:#0f172a;text-decoration:underline;', { textContent: f.name || 'Membre AES' }),
-              el('button', 'background:#dcfce7;color:#15803d;border:none;padding:6px 12px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;width:100%;', { textContent: 'Message', onclick: () => { if (typeof startChat === 'function') startChat(f.id); } })
+              el('button', 'background:#dcfce7;color:#15803d;border:none;padding:6px 12px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;width:100%;', { textContent: 'Message', onclick: () => { if (typeof switchTab === 'function') switchTab('messages'); setTimeout(() => { if (typeof startChat === 'function') startChat(f.id); }, 90); } })
             );
             box.appendChild(card);
           });
@@ -586,4 +597,5 @@
     }
   }, true);
 })();
+
 
