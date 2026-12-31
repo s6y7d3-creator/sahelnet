@@ -146,6 +146,17 @@
       else if (typeof startChat === 'function') startChat(uid);
     }, 80);
   }, true);
+    document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest('[data-sn-chat]') : null;
+    if (!btn) return;
+    const uid = Number(btn.getAttribute('data-sn-chat') || 0);
+    if (!uid) return;
+    if (typeof window.startChat === 'function') {
+      window.startChat(uid);
+    } else if (typeof window.snOpenDirectChat === 'function') {
+      window.snOpenDirectChat(uid);
+    }
+  });
   window.snOpenDirectChat = function(uid) {
     const id = Number(uid);
     if (!id) return;
@@ -177,7 +188,7 @@ if (oBox) {
     oBox.dataset.lastKey = nextKey;
     oBox.innerHTML = onList.length === 0
       ? '<div style="font-size:12px;color:#64748b;padding:8px 4px;">Aucun ami en ligne pour le moment</div>'
-      : onList.map(u => `<div class="contact-item" data-uid="${u.id}" style="cursor:pointer;" onmousedown="window.snOpenDirectChat(${u.id})" onclick="window.snOpenDirectChat(${u.id});return false;"><div class="contact-avatar-wrap"><img class="contact-avatar" src="${u.avatar || '/icon-512.png?v=6'}" /><span class="contact-dot"></span></div><span style="font-weight:600;font-size:14px;">${u.name}</span></div>`).join('');
+      : onList.map(u => `<button type="button" class="contact-item" data-sn-chat="${u.id}" style="width:100%;border:none;background:transparent;text-align:left;cursor:pointer;"><div class="contact-avatar-wrap"><img class="contact-avatar" src="${u.avatar || '/icon-512.png?v=6'}" /><span class="contact-dot"></span></div><span style="font-weight:600;font-size:14px;">${u.name}</span></button>`).join('');
   }
 }
 renderHub(); };
@@ -185,6 +196,7 @@ renderHub(); };
   loadUsers = window.loadUsers;
   if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
+
 
 
 
