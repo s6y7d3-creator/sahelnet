@@ -110,7 +110,7 @@
     .post-btn.liked { color: var(--primary); }
 
     /* RIGHT SIDEBAR */
-    .right-sidebar { position: sticky; top: 80px; height: calc(100vh - 96px); overflow-y: auto; }
+    .right-sidebar { position: sticky; top: 80px; height: calc(100vh - 96px); overflow-y: auto; z-index: 45; pointer-events: auto; } #onlineContactsList, #onlineContactsList * { pointer-events: auto !important; }
     .contact-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
     .contact-item:hover { background: #e4e6eb; }
     .contact-avatar-wrap { position: relative; }
@@ -1591,7 +1591,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
-<script src="/sahelnet-pulse.js?v=102"></script>
+<script src="/sahelnet-pulse.js?v=103"></script>
   <script src="/sahelnet-install.js?v=4"></script>
 </body>
 </html>

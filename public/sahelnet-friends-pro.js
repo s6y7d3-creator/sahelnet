@@ -107,23 +107,35 @@
     if (rel === 'FRIENDS') relBtn = '<span class="sn-fr-btn sn-fr-btn-soft">✓ Amis</span>';
     else if (rel === 'RECEIVED') relBtn = `<button class="sn-fr-btn sn-fr-btn-green" onclick="window.snFriendRespond(${relObj.requestId},'ACCEPTED')">✓ Accepter</button>`;
     else if (rel === 'SENT') relBtn = '<span class="sn-fr-btn sn-fr-btn-soft">⏳ Demande envoyée</span>';
-    const posts = Array.isArray(u.posts) ? u.posts : [];
+    const cachedRef = cachedUsers.find(x => Number(x.id) === Number(u.id));
+    on = Boolean(u.isOnline || (cachedRef && cachedRef.isOnline));
+    const seenPostIds = new Set();
+    const posts = (Array.isArray(u.posts) ? u.posts : []).filter(p => {
+      if (!p || !p.id || seenPostIds.has(p.id)) return false;
+      seenPostIds.add(p.id);
+      return true;
+    });
     const postsHtml = posts.length ? posts.map(p => {
       const m = p.mediaUrl || (p.mediaUrls && p.mediaUrls[0]) || '';
       const isVid = m && ((p.mediaType && p.mediaType.startsWith('video')) || m.includes('/video/') || /\.(mp4|webm|mov)(\?|$)/i.test(m));
       const mHtml = m ? (isVid ? `<video src="${m}" controls playsinline style="width:100%;max-height:380px;border-radius:12px;margin-top:10px;background:#000;"></video>` : `<img src="${m}" style="width:100%;max-height:420px;object-fit:cover;border-radius:12px;margin-top:10px;" />`) : '';
-      return `<div class="card" style="margin-bottom:12px;"><div class="post-header">${avHtml(u,'avatar-sm')}<div><div class="post-author">${u.name}</div><div class="post-meta">${new Date(p.createdAt).toLocaleString()}</div></div></div><div class="post-content" style="margin-top:8px;">${p.content || ''}</div>${mHtml}<div style="margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;font-size:13px;font-weight:700;color:#475569;">👍 ${p.likes?p.likes.length:0} J'aime • 💬 ${p.comments?p.comments.length:0} Commentaires</div></div>`;
+      const rawTxt = String(p.content || '');
+      const bgMatch = rawTxt.match(/^\[SN_BG:([^\]]+)\]([\s\S]*)$/);
+      const contentHtml = bgMatch
+        ? `<div style="background:${bgMatch[1]};color:#fff;font-weight:800;font-size:19px;min-height:190px;padding:22px 18px;border-radius:12px;margin-top:10px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.4;white-space:pre-wrap;">${bgMatch[2].trim()}</div>`
+        : (rawTxt ? `<div class="post-content" style="margin-top:8px;">${rawTxt}</div>` : '');
+      return `<div class="card" style="margin-bottom:12px;"><div class="post-header">${avHtml(u,'avatar-sm')}<div><div class="post-author">${u.name}</div><div class="post-meta">${new Date(p.createdAt).toLocaleString()}</div></div></div>${contentHtml}${mHtml}<div style="margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;font-size:13px;font-weight:700;color:#475569;">👍 ${p.likes?p.likes.length:0} J'aime • 💬 ${p.comments?p.comments.length:0} Commentaires</div></div>`;
     }).join('') : '<div class="card" style="text-align:center;padding:24px;color:#64748b;">📭 Aucune publication pour le moment.</div>';
-    view.innerHTML = `<div class="sn-pub-prof"><div class="sn-pub-cover" style="${cov}"><button class="sn-pub-back" onclick="window.closeMemberProfile()">← Retour aux amis</button></div><div class="sn-pub-body"><div class="sn-pub-av-wrap">${avHtml(u,'sn-pub-av')}<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="sn-fr-btn sn-fr-btn-primary" onclick="startChat(${u.id})">💬 Envoyer un message</button>${relBtn}</div></div><h2 style="margin:10px 0 2px;font-size:21px;font-weight:900;">${u.name}</h2><div style="font-size:13px;font-weight:700;color:${on?'#16a34a':'#64748b'};">${on?'● En ligne maintenant':'○ Hors ligne'}</div>${u.bio?`<p style="margin:8px 0 0;color:#334155;">${u.bio}</p>`:''}<div class="sn-pub-pills">${(u.city||u.location)?`<span class="sn-pub-pill">📍 ${u.city||u.location}</span>`:''}${u.work?`<span class="sn-pub-pill">💼 ${u.work}</span>`:''}<span class="sn-pub-pill">📝 ${posts.length} publication(s)</span></div></div></div><h3 style="margin:6px 0 10px;font-size:16px;font-weight:900;">📰 Publications de ${u.name}</h3>${postsHtml}`;
+    view.innerHTML = `<div class="sn-pub-prof"><div class="sn-pub-cover" style="${cov}"><button class="sn-pub-back" onclick="window.closeMemberProfile()">← Retour aux amis</button></div><div class="sn-pub-body"><div class="sn-pub-av-wrap">${avHtml(u,'sn-pub-av')}<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="sn-fr-btn sn-fr-btn-primary" onclick="startChat(${u.id})">💬 Envoyer un message</button>${relBtn}</div></div><h2 style="margin:10px 0 2px;font-size:21px;font-weight:900;">${u.name}</h2><div style="font-size:13px;font-weight:700;color:${on?'#16a34a':'#64748b'};">${on?'● En ligne maintenant':'○ Hors ligne'}</div>${u.bio?`<p style="margin:8px 0 0;color:#334155;">${u.bio}</p>`:''}<div class="sn-pub-pills">${(u.city||u.location)?`<span class="sn-pub-pill">📍 ${u.city||u.location}</span>`:''}${u.work?`<span class="sn-pub-pill">💼 ${u.work}</span>`:''}<span class="sn-pub-pill">📝 ${posts.length} publication(s)</span></div></div></div><div style="margin:6px 0 10px;font-size:16px;font-weight:900;">📰 Publications de ${u.name}</div>${postsHtml}`;
   };
 
   window.closeMemberProfile = function() { viewingMemberId = null; renderHub(); };
   window.loadUsers = async function() { const r = await api('/api/users'); if(!r.ok) return; cachedUsers = await r.json(); window._snChatUsersCache = cachedUsers; if(typeof window.renderSnChatUsersList==='function') window.renderSnChatUsersList(cachedUsers);
 const oBox = document.getElementById('onlineContactsList');
 if (oBox) {
-  const onList = cachedUsers.filter(u => u && u.isOnline === true);
+  const onList = cachedUsers.filter(u => u && u.isOnline === true && u.relation === 'FRIENDS');
   oBox.innerHTML = onList.length === 0
-    ? '<div style="font-size:12px;color:#64748b;padding:8px 4px;">Aucun contact en ligne pour le moment</div>'
+    ? '<div style="font-size:12px;color:#64748b;padding:8px 4px;">Aucun ami en ligne pour le moment</div>'
     : onList.map(u => `<div class="contact-item" data-uid="${u.id}" style="cursor:pointer;" onclick="if(typeof switchTab==='function')switchTab('messages');setTimeout(()=>startChat(${u.id}),90);"><div class="contact-avatar-wrap"><img class="contact-avatar" src="${u.avatar || '/icon-512.png?v=6'}" /><span class="contact-dot"></span></div><span style="font-weight:600;font-size:14px;">${u.name}</span></div>`).join('');
 }
 renderHub(); };
@@ -131,4 +143,5 @@ renderHub(); };
   loadUsers = window.loadUsers;
   if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
+
 
