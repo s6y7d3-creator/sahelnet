@@ -468,7 +468,7 @@ app.get('/api/users', auth, async (req, res) => {
         else if (reqFound.senderId === req.user.id) relation = 'SENT';
         else relation = 'RECEIVED';
       }
-      return { ...u, relation, requestId, isOnline: isUserReallyOnline(u.id) || ((Date.now() - Math.max(snActiveUsers.get(Number(u.id)) || 0, dbMap.get(Number(u.id)) || 0)) < 180000), lastSeen: onlineUsersMap.get(Number(u.id)) || null };
+      return { ...u, relation, requestId, isOnline: isUserReallyOnline(u.id) || ((Date.now() - Math.max(snActiveUsers.get(Number(u.id)) || 0, dbMap.get(Number(u.id)) || 0)) < 900000), lastSeen: onlineUsersMap.get(Number(u.id)) || null };
     });
     res.json(result);
   } catch (e) {
@@ -764,7 +764,7 @@ app.get('/api/friends', auth, async (req, res) => {
       take: 40,
       select: { id: true, name: true, avatar: true, bio: true, country: true }
     });
-    const dbRows = await prisma.$queryRawUnsafe('SELECT "userId", "lastSeen" FROM "UserPresence"').catch(() => []); const dbMap = new Map(dbRows.map(r => [Number(r.userId), Number(r.lastSeen)])); res.json(users.map(u => { const t = Math.max(snActiveUsers.get(Number(u.id)) || 0, dbMap.get(Number(u.id)) || 0); return { ...u, isOnline: (Date.now() - t) < 180000 }; }));
+    const dbRows = await prisma.$queryRawUnsafe('SELECT "userId", "lastSeen" FROM "UserPresence"').catch(() => []); const dbMap = new Map(dbRows.map(r => [Number(r.userId), Number(r.lastSeen)])); res.json(users.map(u => { const t = Math.max(snActiveUsers.get(Number(u.id)) || 0, dbMap.get(Number(u.id)) || 0); return { ...u, isOnline: (Date.now() - t) < 900000 }; }));
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -1325,6 +1325,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
