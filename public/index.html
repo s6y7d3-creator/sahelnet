@@ -795,6 +795,70 @@ async function createPost() {
   } catch (err) { if (wrap) wrap.style.display = 'none'; alert('Erreur : ' + err.message); }
 }
 
+    window.snHydrateGigaVideo = async function(vidEl) {
+      if (!vidEl || vidEl.dataset.gigaDone) return;
+      const spec = vidEl.getAttribute('data-giga') || '';
+      if (!spec.startsWith('sn-giga://')) return;
+      vidEl.dataset.gigaDone = '1';
+      const parts = spec.slice(10).split('|').filter(Boolean);
+      const blobs = [];
+      for (let i = 0; i < parts.length; i++) {
+        const r = await fetch(parts[i]);
+        blobs.push(await r.blob());
+      }
+      vidEl.src = URL.createObjectURL(new Blob(blobs, { type: 'video/mp4' }));
+    };
+
+    const _origUploadChunked = uploadChunked;
+    uploadChunked = async function(file, sig, onP) {
+      if (file && file.size > 80 * 1024 * 1024) {
+        const segSize = 45 * 1024 * 1024;
+        const totalSegs = Math.ceil(file.size / segSize);
+        const rawUrl = 'https://' + 'moc.yraniduolc.ipa'.split('').reverse().join('') + '/v1_1/' + sig.cloudName + '/raw/upload';
+        const partUrls = [];
+        for (let i = 0; i < totalSegs; i++) {
+          const s = i * segSize, e = Math.min(s + segSize, file.size);
+          const blob = file.slice(s, e);
+          const res = await new Promise((ok, ko) => {
+            const x = new XMLHttpRequest(), fd = new FormData();
+            fd.append('file', blob, 'seg_' + i + '_' + Date.now() + '.bin');
+            fd.append('api_key', sig.apiKey);
+            fd.append('timestamp', sig.timestamp);
+            fd.append('signature', sig.signature);
+            fd.append('folder', sig.folder || 'sahelnet_uploads');
+            x.open('POST', rawUrl, true);
+            x.upload.onprogress = ev => { if (ev.lengthComputable && onP) onP(Math.min(1, (s + ev.loaded) / file.size)); };
+            x.onload = () => {
+              const d = JSON.parse(x.responseText || '{}');
+              x.status < 300 ? ok(d) : ko(new Error((d.error && d.error.message) || ('HTTP ' + x.status)));
+            };
+            x.onerror = () => ko(new Error('Erreur réseau segment ' + (i + 1)));
+            x.send(fd);
+          });
+          partUrls.push(res.secure_url);
+        }
+        return 'sn-giga://' + partUrls.join('|');
+      }
+      return _origUploadChunked(file, sig, onP);
+    };
+
+    document.addEventListener('click', async function(e) {
+      const box = document.getElementById('onlineContactsList');
+      if (!box || !box.contains(e.target) || e.target === box) return;
+      const txt = (e.target.closest('div,button')?.textContent || e.target.textContent || '').replace(/💬/g, '').trim().toLowerCase();
+      if (!txt) return;
+      let pool = window._snChatUsersCache || [];
+      if (!pool.length) {
+        const r = await api('/api/users');
+        if (r.ok) pool = await r.json();
+      }
+      const hit = pool.find(u => u && u.name && txt.includes(u.name.trim().toLowerCase()));
+      if (hit && typeof window.startChat === 'function') {
+        e.preventDefault();
+        e.stopPropagation();
+        window.startChat(Number(hit.id));
+      }
+    }, true);
 async function loadPosts() {
       const res = await api('/api/posts');
       if (res.ok) { allPosts = await res.json(); renderPosts(); }
