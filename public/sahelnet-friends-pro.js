@@ -142,7 +142,7 @@
     const vm = document.getElementById('view-messages');
     if (vm) { vm.classList.remove('hidden'); vm.style.display = 'block'; }
     setTimeout(() => {
-      if (typeof window.startChat === 'function') window.startChat(uid);
+      const mb = document.querySelector('button[title="Messages"], button[onclick*="messages"]'); if (mb) mb.click(); setTimeout(() => { if (typeof window.startChat === 'function') window.startChat(uid); }, 90);
       else if (typeof startChat === 'function') startChat(uid);
     }, 80);
   }, true);
@@ -172,7 +172,7 @@
     if (uid) {
       e.preventDefault();
       e.stopPropagation();
-      if (typeof window.startChat === 'function') window.startChat(uid);
+      const mb = document.querySelector('button[title="Messages"], button[onclick*="messages"]'); if (mb) mb.click(); setTimeout(() => { if (typeof window.startChat === 'function') window.startChat(uid); }, 90);
     }
   }, true);
   window.snOpenDirectChat = function(uid) {
@@ -214,6 +214,7 @@ renderHub(); };
   loadUsers = window.loadUsers;
   if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
+
 
 
 

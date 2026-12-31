@@ -445,9 +445,7 @@ app.get('/api/users', auth, async (req, res) => {
       where: { id: { not: req.user.id } },
       select: { id: true, name: true, avatar: true, location: true }
     });
-    const requests = await prisma.friendRequest.findMany({
-      where: { OR: [{ senderId: req.user.id }, { receiverId: req.user.id }] }
-    });
+    const requests = await prisma.friendRequest.findMany({ where: { OR: [{ senderId: req.user.id }, { receiverId: req.user.id }] } }); const dbRows = await prisma.$queryRawUnsafe('SELECT "userId", "lastSeen" FROM "UserPresence"').catch(() => []); const dbMap = new Map(dbRows.map(r => [Number(r.userId), Number(r.lastSeen)]));
     markUserOnline(req.user.id);
     const result = users.map(u => {
       const reqFound = requests.find(r =>
@@ -462,7 +460,7 @@ app.get('/api/users', auth, async (req, res) => {
         else if (reqFound.senderId === req.user.id) relation = 'SENT';
         else relation = 'RECEIVED';
       }
-      return { ...u, relation, requestId, isOnline: isUserReallyOnline(u.id), lastSeen: onlineUsersMap.get(Number(u.id)) || null };
+      return { ...u, relation, requestId, isOnline: isUserReallyOnline(u.id) || ((Date.now() - Math.max(snActiveUsers.get(Number(u.id)) || 0, dbMap.get(Number(u.id)) || 0)) < 180000), lastSeen: onlineUsersMap.get(Number(u.id)) || null };
     });
     res.json(result);
   } catch (e) {
@@ -499,7 +497,7 @@ app.post('/api/friends/respond', auth, async (req, res) => {
     const fr = await prisma.friendRequest.findUnique({ where: { id: requestId } });
     if (!fr || fr.receiverId !== req.user.id) return res.status(404).json({ error: 'Demande introuvable' });
 
-    if (action === 'ACCEPT') {
+    if (action === 'ACCEPT' || action === 'ACCEPTED') {
       await prisma.friendRequest.update({ where: { id: requestId }, data: { status: 'ACCEPTED' } });
       const actor = await prisma.user.findUnique({ where: { id: req.user.id } });
       await createNotification(fr.senderId, req.user.id, 'FRIEND_ACCEPT', `${actor.name} a acceptÃ© votre demande d'ami.`);
@@ -1319,6 +1317,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 

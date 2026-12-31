@@ -1,4 +1,4 @@
-﻿// SAHELNET SW v115
+﻿// SAHELNET SW v116
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => {
   event.waitUntil(
@@ -40,6 +40,7 @@ self.addEventListener('notificationclick', event => {
 
 
 self.addEventListener('periodicsync', (event) => { if (event.tag === 'sahelnet-bg-check') { event.waitUntil(self.registration.showNotification('SAHELNET', { body: 'Vérifiez vos nouveaux messages sur SAHELNET', icon: '/icon-512.png?v=6', tag: 'sn-bg' }).catch(() => {})); } });
+
 
 
 
