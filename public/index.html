@@ -818,7 +818,7 @@ async function createPost() {
         const partUrls = [];
         for (let i = 0; i < totalSegs; i++) {
           const s = i * segSize, e = Math.min(s + segSize, file.size);
-          const blob = file.slice(s, e);
+          const blob = file.slice(s, e); const stEl = document.getElementById('uploadStatusText'); if (stEl) stEl.textContent = 'Segment ' + (i + 1) + '/' + totalSegs + ' (' + (blob.size / 1048576).toFixed(1) + ' Mo)...';
           const res = await new Promise((ok, ko) => {
             const x = new XMLHttpRequest(), fd = new FormData();
             fd.append('file', blob, 'seg_' + i + '_' + Date.now() + '.bin');
