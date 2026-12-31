@@ -172,15 +172,20 @@
 const oBox = document.getElementById('onlineContactsList');
 if (oBox) {
   const onList = cachedUsers.filter(u => u && u.isOnline === true && u.relation === 'FRIENDS');
-  oBox.innerHTML = onList.length === 0
-    ? '<div style="font-size:12px;color:#64748b;padding:8px 4px;">Aucun ami en ligne pour le moment</div>'
-    : onList.map(u => `<div class="contact-item" data-uid="${u.id}" style="cursor:pointer;" onclick="window.snOpenDirectChat(${u.id});return false;"><div class="contact-avatar-wrap"><img class="contact-avatar" src="${u.avatar || '/icon-512.png?v=6'}" /><span class="contact-dot"></span></div><span style="font-weight:600;font-size:14px;">${u.name}</span></div>`).join('');
+  const nextKey = onList.map(u => u.id + ':' + u.name).join('|') || 'EMPTY';
+  if (oBox.dataset.lastKey !== nextKey) {
+    oBox.dataset.lastKey = nextKey;
+    oBox.innerHTML = onList.length === 0
+      ? '<div style="font-size:12px;color:#64748b;padding:8px 4px;">Aucun ami en ligne pour le moment</div>'
+      : onList.map(u => `<div class="contact-item" data-uid="${u.id}" style="cursor:pointer;" onmousedown="window.snOpenDirectChat(${u.id})" onclick="window.snOpenDirectChat(${u.id});return false;"><div class="contact-avatar-wrap"><img class="contact-avatar" src="${u.avatar || '/icon-512.png?v=6'}" /><span class="contact-dot"></span></div><span style="font-weight:600;font-size:14px;">${u.name}</span></div>`).join('');
+  }
 }
 renderHub(); };
   document.addEventListener('click', function(e) { const el = e.target.closest('.post-author'); if(el && typeof allPosts !== 'undefined') { const name = el.textContent.split('•')[0].trim(); const f = allPosts.find(p => p.author && p.author.name === name); if(f && f.authorId) window.openMemberProfile(f.authorId); } });
   loadUsers = window.loadUsers;
   if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
+
 
 
 
