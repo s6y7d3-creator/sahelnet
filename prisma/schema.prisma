@@ -1,4 +1,4 @@
-generator client {
+﻿generator client {
   provider = "prisma-client-js"
 }
 
@@ -203,3 +203,9 @@ model PushSubscription {
   auth      String
   createdAt DateTime @default(now())
 }
+
+model UserPresence {
+  userId   Int    @id
+  lastSeen BigInt
+}
+
