@@ -157,6 +157,24 @@
       window.snOpenDirectChat(uid);
     }
   });
+    window.addEventListener('pointerdown', function(e) {
+    const box = document.getElementById('onlineContactsList');
+    if (!box || !box.contains(e.target)) return;
+    const item = e.target.closest('[data-sn-chat], [data-uid], .contact-item, button, div');
+    if (!item || item === box) return;
+    let uid = Number(item.getAttribute('data-sn-chat') || item.getAttribute('data-uid') || 0);
+    if (!uid) {
+      const txt = (item.textContent || '').trim().toLowerCase();
+      const pool = cachedUsers.length ? cachedUsers : (window._snChatUsersCache || []);
+      const hit = pool.find(u => u && u.name && txt.includes(u.name.trim().toLowerCase()));
+      if (hit) uid = Number(hit.id);
+    }
+    if (uid) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof window.startChat === 'function') window.startChat(uid);
+    }
+  }, true);
   window.snOpenDirectChat = function(uid) {
     const id = Number(uid);
     if (!id) return;
@@ -196,6 +214,7 @@ renderHub(); };
   loadUsers = window.loadUsers;
   if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
+
 
 
 

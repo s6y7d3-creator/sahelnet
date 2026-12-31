@@ -888,11 +888,71 @@ async function loadPosts() {
       });
       loadPosts();
     }
-    function sharePost(id) {
+        window.sharePost = function sharePost(id) {
+      const p = (typeof allPosts !== 'undefined' ? allPosts : []).find(x => Number(x.id) === Number(id));
+      const authorName = p && p.author && p.author.name ? p.author.name : 'un membre SAHELNET';
+      const rawTxt = String((p && p.content) || '').replace(/^\[SN_BG:[^\]]+\]/, '').trim();
+      const preview = rawTxt ? rawTxt.slice(0, 140) + (rawTxt.length > 140 ? '…' : '') : 'Publication multimédia sur SAHELNET';
       const link = window.location.origin + '/?post=' + id;
-      navigator.clipboard.writeText(link);
-      alert('🔗 Lien de la publication copié ! Tu peux le partager sur WhatsApp ou SAHELNET.');
-    }
+      const oldM = document.getElementById('snFbShareModal');
+      if (oldM) oldM.remove();
+      const friendsList = (window._snChatUsersCache || []).filter(u => u && u.relation === 'FRIENDS').slice(0, 8);
+      const friendsHtml = friendsList.length
+        ? friendsList.map(f => `<button type="button" onclick="window.snSendPostToMessenger(${id}, ${f.id}, '${(f.name || '').replace(/'/g, "\\'")}')" style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:68px;background:none;border:none;cursor:pointer;padding:4px;"><img src="${f.avatar || '/icon-512.png?v=6'}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #16a34a;" /><span style="font-size:11px;font-weight:700;color:#0f172a;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</span></button>`).join('')
+        : '<span style="font-size:12px;color:#64748b;">Ajoutez des amis pour partager directement dans Messenger</span>';
+
+      const modal = document.createElement('div');
+      modal.id = 'snFbShareModal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;';
+      modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+      modal.innerHTML = `
+        <div style="background:#fff;border-radius:16px;max-width:460px;width:100%;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.28);animation:fadeIn .15s ease;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+            <strong style="font-size:17px;color:#0f172a;">Partager la publication</strong>
+            <button type="button" onclick="document.getElementById('snFbShareModal').remove()" style="background:#f1f5f9;border:none;width:32px;height:32px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-bottom:12px;">
+            <div style="font-size:12px;font-weight:800;color:#15803d;margin-bottom:4px;">📌 Publication de ${authorName}</div>
+            <div style="font-size:13px;color:#334155;">${preview}</div>
+          </div>
+          <textarea id="snShareCaption" rows="2" placeholder="Dites quelque chose à propos de cette publication..." style="width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:10px;font-size:14px;outline:none;resize:none;margin-bottom:10px;font-family:inherit;"></textarea>
+          <button type="button" onclick="window.snConfirmFeedRepost(${id})" style="width:100%;background:linear-gradient(135deg,#15803d,#16a34a);color:#fff;border:none;padding:11px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;margin-bottom:14px;">🔄 Partager maintenant sur mon fil</button>
+          <div style="font-size:12px;font-weight:800;color:#475569;margin-bottom:8px;">💬 Envoyer dans Messenger</div>
+          <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #f1f5f9;">${friendsHtml}</div>
+          <div style="display:flex;gap:8px;">
+            <a href="https://wa.me{encodeURIComponent('Découvre cette publication de ' + authorName + ' sur SAHELNET : ' + link)}" target="_blank" rel="noopener" style="flex:1;text-align:center;background:#dcfce7;color:#15803d;text-decoration:none;padding:9px;border-radius:10px;font-weight:800;font-size:13px;">🟢 WhatsApp</a>
+            <button type="button" onclick="navigator.clipboard.writeText('${link}');this.textContent='✓ Lien copié !';setTimeout(()=>this.textContent='🔗 Copier le lien',1800);" style="flex:1;background:#f1f5f9;color:#0f172a;border:none;padding:9px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;">🔗 Copier le lien</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+    };
+
+    window.snConfirmFeedRepost = async function(id) {
+      const p = (typeof allPosts !== 'undefined' ? allPosts : []).find(x => Number(x.id) === Number(id));
+      const authorName = p && p.author && p.author.name ? p.author.name : 'Membre SAHELNET';
+      const origTxt = String((p && p.content) || '').replace(/^\[SN_BG:[^\]]+\]/, '').trim();
+      const cap = (document.getElementById('snShareCaption')?.value || '').trim();
+      const bodyTxt = (cap ? cap + '\n\n' : '') + '🔄 Partagé depuis ' + authorName + (origTxt ? ' :\n« ' + origTxt + ' »' : '');
+      const fd = new FormData();
+      fd.append('content', bodyTxt);
+      if (p && p.mediaUrl) fd.append('mediaUrl', p.mediaUrl);
+      const res = await api('/api/posts', { method: 'POST', body: fd });
+      const m = document.getElementById('snFbShareModal');
+      if (m) m.remove();
+      if (res.ok && typeof loadPosts === 'function') loadPosts();
+    };
+
+    window.snSendPostToMessenger = async function(postId, friendId, friendName) {
+      const p = (typeof allPosts !== 'undefined' ? allPosts : []).find(x => Number(x.id) === Number(postId));
+      const authorName = p && p.author && p.author.name ? p.author.name : 'Membre SAHELNET';
+      const origTxt = String((p && p.content) || '').replace(/^\[SN_BG:[^\]]+\]/, '').trim().slice(0, 120);
+      const link = window.location.origin + '/?post=' + postId;
+      const msg = '📌 Publication partagée de ' + authorName + (origTxt ? ' : « ' + origTxt + ' »' : '') + '\n' + link;
+      await api('/api/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ receiverId: Number(friendId), content: msg }) });
+      const m = document.getElementById('snFbShareModal');
+      if (m) m.remove();
+      if (typeof window.startChat === 'function') window.startChat(Number(friendId));
+    };
     async function deletePost(id) {
       if (!confirm('Voulez-vous vraiment supprimer cette publication ?')) return;
       const res = await api('/api/posts/' + id, { method: 'DELETE' });
@@ -1485,7 +1545,7 @@ async function loadPosts() {
 <script src="/stories.js?v1797407504420"></script>
 <script src="/reels.js?v=14?v1797407504420"></script>
 <script src="/mobile-pwa.js?v1797407504420"></script>
-  <script src="/fb-profile.js?v=111?v1797407504420"></script>
+  <script src="/fb-profile.js?v=112?v1797407504420"></script>
 <script src="/admin.js?v1797407504420"></script>
 <script src="/voice-chat.js?v1797407504420"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update()));}</script>
@@ -1505,7 +1565,7 @@ async function loadPosts() {
       caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
     }
   </script>
-<script src="/sahelnet-friends-pro.js?v=111"></script>
+<script src="/sahelnet-friends-pro.js?v=112"></script>
 <script src="/sahelnet-live-engine.js?v=52"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -1591,7 +1651,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
-<script src="/sahelnet-pulse.js?v=111"></script>
+<script src="/sahelnet-pulse.js?v=112"></script>
   <script src="/sahelnet-install.js?v=4"></script>
 </body>
 </html>
