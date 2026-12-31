@@ -674,7 +674,7 @@
       loadNotifications();
     }
 
-    function switchTab(tab) { const sm = document.getElementById('view-sahel-mega'); if (sm) sm.classList.add('hidden');
+    window.switchTab = function switchTab(tab) { const sm = document.getElementById('view-sahel-mega'); if (sm) sm.classList.add('hidden');
       ['feed', 'vitrines', 'friends', 'messages', 'notifications', 'profile', 'groups'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
       });
@@ -1054,7 +1054,7 @@ async function loadPosts() {
           <button class="btn-action btn-blue" style="padding:7px 14px;font-size:13px;" onclick="startChat(${u.id})">💬 Discuter</button>
         </div>`).join('');
     };
-    async function startChat(userId) {
+    window.startChat = async function startChat(userId) {
       activeChatUserId = userId;
       switchTab('messages');
       const sh = document.getElementById('snChatShell');
@@ -1485,7 +1485,7 @@ async function loadPosts() {
 <script src="/stories.js?v1797407504420"></script>
 <script src="/reels.js?v=14?v1797407504420"></script>
 <script src="/mobile-pwa.js?v1797407504420"></script>
-  <script src="/fb-profile.js?v=106?v1797407504420"></script>
+  <script src="/fb-profile.js?v=107?v1797407504420"></script>
 <script src="/admin.js?v1797407504420"></script>
 <script src="/voice-chat.js?v1797407504420"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update()));}</script>
@@ -1505,7 +1505,7 @@ async function loadPosts() {
       caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
     }
   </script>
-<script src="/sahelnet-friends-pro.js?v=106"></script>
+<script src="/sahelnet-friends-pro.js?v=107"></script>
 <script src="/sahelnet-live-engine.js?v=52"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -1591,7 +1591,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 });
 </script>
-<script src="/sahelnet-pulse.js?v=106"></script>
+<script src="/sahelnet-pulse.js?v=107"></script>
   <script src="/sahelnet-install.js?v=4"></script>
 </body>
 </html>
