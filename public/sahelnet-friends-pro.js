@@ -129,6 +129,15 @@
     view.innerHTML = `<div class="sn-pub-prof"><div class="sn-pub-cover" style="${cov}"><button class="sn-pub-back" onclick="window.closeMemberProfile()">← Retour aux amis</button></div><div class="sn-pub-body"><div class="sn-pub-av-wrap">${avHtml(u,'sn-pub-av')}<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="sn-fr-btn sn-fr-btn-primary" onclick="startChat(${u.id})">💬 Envoyer un message</button>${relBtn}</div></div><h2 style="margin:10px 0 2px;font-size:21px;font-weight:900;">${u.name}</h2><div style="font-size:13px;font-weight:700;color:${on?'#16a34a':'#64748b'};">${on?'● En ligne maintenant':'○ Hors ligne'}</div>${u.bio?`<p style="margin:8px 0 0;color:#334155;">${u.bio}</p>`:''}<div class="sn-pub-pills">${(u.city||u.location)?`<span class="sn-pub-pill">📍 ${u.city||u.location}</span>`:''}${u.work?`<span class="sn-pub-pill">💼 ${u.work}</span>`:''}<span class="sn-pub-pill">📝 ${posts.length} publication(s)</span></div></div></div><div style="margin:6px 0 10px;font-size:16px;font-weight:900;">📰 Publications de ${u.name}</div>${postsHtml}`;
   };
 
+    window.snOpenDirectChat = function(uid) {
+    const id = Number(uid);
+    if (!id) return;
+    if (typeof window.switchTab === 'function') window.switchTab('messages');
+    setTimeout(() => { if (typeof window.startChat === 'function') window.startChat(id); }, 60);
+  };
+  setInterval(() => {
+    if (!document.hidden && typeof window.loadUsers === 'function') window.loadUsers();
+  }, 8000);
   window.closeMemberProfile = function() { viewingMemberId = null; renderHub(); };
   window.loadUsers = async function() { const r = await api('/api/users'); if(!r.ok) return; cachedUsers = await r.json(); window._snChatUsersCache = cachedUsers; if(typeof window.renderSnChatUsersList==='function') window.renderSnChatUsersList(cachedUsers);
 const oBox = document.getElementById('onlineContactsList');
@@ -136,13 +145,14 @@ if (oBox) {
   const onList = cachedUsers.filter(u => u && u.isOnline === true && u.relation === 'FRIENDS');
   oBox.innerHTML = onList.length === 0
     ? '<div style="font-size:12px;color:#64748b;padding:8px 4px;">Aucun ami en ligne pour le moment</div>'
-    : onList.map(u => `<div class="contact-item" data-uid="${u.id}" style="cursor:pointer;" onclick="if(typeof switchTab==='function')switchTab('messages');setTimeout(()=>startChat(${u.id}),90);"><div class="contact-avatar-wrap"><img class="contact-avatar" src="${u.avatar || '/icon-512.png?v=6'}" /><span class="contact-dot"></span></div><span style="font-weight:600;font-size:14px;">${u.name}</span></div>`).join('');
+    : onList.map(u => `<div class="contact-item" data-uid="${u.id}" style="cursor:pointer;" onclick="window.snOpenDirectChat(${u.id});return false;"><div class="contact-avatar-wrap"><img class="contact-avatar" src="${u.avatar || '/icon-512.png?v=6'}" /><span class="contact-dot"></span></div><span style="font-weight:600;font-size:14px;">${u.name}</span></div>`).join('');
 }
 renderHub(); };
   document.addEventListener('click', function(e) { const el = e.target.closest('.post-author'); if(el && typeof allPosts !== 'undefined') { const name = el.textContent.split('•')[0].trim(); const f = allPosts.find(p => p.author && p.author.name === name); if(f && f.authorId) window.openMemberProfile(f.authorId); } });
   loadUsers = window.loadUsers;
   if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
+
 
 
 
