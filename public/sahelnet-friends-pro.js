@@ -132,8 +132,12 @@
     window.snOpenDirectChat = function(uid) {
     const id = Number(uid);
     if (!id) return;
-    if (typeof window.switchTab === 'function') window.switchTab('messages');
-    setTimeout(() => { if (typeof window.startChat === 'function') window.startChat(id); }, 60);
+    document.querySelectorAll('[id^="view-"]').forEach(v => { v.classList.add('hidden'); v.style.display = 'none'; });
+    const vm = document.getElementById('view-messages');
+    if (vm) { vm.classList.remove('hidden'); vm.style.display = 'block'; }
+    if (typeof window.switchTab === 'function') { try { window.switchTab('messages'); } catch {} }
+    if (typeof window.startChat === 'function') { window.startChat(id); }
+    else { setTimeout(() => { if (typeof window.startChat === 'function') window.startChat(id); }, 120); }
   };
   setInterval(() => {
     if (!document.hidden && typeof window.loadUsers === 'function') window.loadUsers();
@@ -152,6 +156,7 @@ renderHub(); };
   loadUsers = window.loadUsers;
   if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
+
 
 
 
