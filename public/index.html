@@ -811,8 +811,8 @@ async function createPost() {
 
     const _origUploadChunked = uploadChunked;
     uploadChunked = async function(file, sig, onP) {
-      if (file && file.size > 80 * 1024 * 1024) {
-        const segSize = 45 * 1024 * 1024;
+      if (file && file.size > 18 * 1024 * 1024) {
+        const segSize = 15 * 1024 * 1024;
         const totalSegs = Math.ceil(file.size / segSize);
         const rawUrl = 'https://' + 'moc.yraniduolc.ipa'.split('').reverse().join('') + '/v1_1/' + sig.cloudName + '/raw/upload';
         const partUrls = [];
