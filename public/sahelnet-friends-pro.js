@@ -156,9 +156,17 @@
     if (typeof window.startChat === 'function') { window.startChat(id); }
     else { setTimeout(() => { if (typeof window.startChat === 'function') window.startChat(id); }, 120); }
   };
+    function snSendPresencePing() {
+    const tk = localStorage.getItem('sahelnet_token');
+    if (tk && !document.hidden) {
+      fetch('/api/presence/ping', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tk } }).catch(() => {});
+    }
+  }
+  snSendPresencePing();
+  setInterval(snSendPresencePing, 15000);
   setInterval(() => {
     if (!document.hidden && typeof window.loadUsers === 'function') window.loadUsers();
-  }, 8000);
+  }, 6000);
   window.closeMemberProfile = function() { viewingMemberId = null; renderHub(); };
   window.loadUsers = async function() { const r = await api('/api/users'); if(!r.ok) return; cachedUsers = await r.json(); window._snChatUsersCache = cachedUsers; if(typeof window.renderSnChatUsersList==='function') window.renderSnChatUsersList(cachedUsers);
 const oBox = document.getElementById('onlineContactsList');
@@ -173,6 +181,7 @@ renderHub(); };
   loadUsers = window.loadUsers;
   if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
+
 
 
 

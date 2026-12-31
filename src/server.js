@@ -48,16 +48,34 @@ const prisma = new PrismaClient();
 const JWT_SECRET = process.env.JWT_SECRET || 'sahelnet_secret_key_2026';
 
 app.use((req, res, next) => { res.setHeader('Permissions-Policy', 'camera=*, microphone=*, display-capture=*'); next(); });
+prisma.$executeRawUnsafe('CREATE TABLE IF NOT EXISTS "UserPresence" ("userId" INTEGER PRIMARY KEY, "lastSeen" BIGINT NOT NULL)').catch(() => {});
 const snActiveUsers = new Map();
+function snTouchPresence(uid) {
+  const id = Number(uid);
+  if (!id) return;
+  const now = Date.now();
+  snActiveUsers.set(id, now);
+  prisma.$executeRawUnsafe('INSERT INTO "UserPresence" ("userId", "lastSeen") VALUES ($1, $2) ON CONFLICT ("userId") DO UPDATE SET "lastSeen" = $2', id, now).catch(() => {});
+}
 app.use((req, res, next) => {
   try {
     const h = req.headers.authorization || '';
     if (h.startsWith('Bearer ')) {
       const payload = jwt.verify(h.slice(7), JWT_SECRET);
-      if (payload && payload.id) snActiveUsers.set(Number(payload.id), Date.now());
+      if (payload && payload.id) snTouchPresence(payload.id);
     }
   } catch {}
   next();
+});
+app.post('/api/presence/ping', (req, res) => {
+  try {
+    const h = req.headers.authorization || '';
+    if (h.startsWith('Bearer ')) {
+      const payload = jwt.verify(h.slice(7), JWT_SECRET);
+      if (payload && payload.id) snTouchPresence(payload.id);
+    }
+  } catch {}
+  res.json({ ok: true });
 });
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
@@ -740,7 +758,7 @@ app.get('/api/friends', auth, async (req, res) => {
       take: 40,
       select: { id: true, name: true, avatar: true, bio: true, country: true }
     });
-    res.json(users.map(u => ({ ...u, isOnline: (Date.now() - (snActiveUsers.get(Number(u.id)) || 0)) < 480000 })));
+    const dbRows = await prisma.$queryRawUnsafe('SELECT "userId", "lastSeen" FROM "UserPresence"').catch(() => []); const dbMap = new Map(dbRows.map(r => [Number(r.userId), Number(r.lastSeen)])); res.json(users.map(u => { const t = Math.max(snActiveUsers.get(Number(u.id)) || 0, dbMap.get(Number(u.id)) || 0); return { ...u, isOnline: (Date.now() - t) < 180000 }; }));
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
@@ -1301,6 +1319,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
