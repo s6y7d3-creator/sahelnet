@@ -143,7 +143,6 @@
     if (vm) { vm.classList.remove('hidden'); vm.style.display = 'block'; }
     setTimeout(() => {
       const mb = document.querySelector('button[title="Messages"], button[onclick*="messages"]'); if (mb) mb.click(); setTimeout(() => { if (typeof window.startChat === 'function') window.startChat(uid); }, 90);
-      else if (typeof startChat === 'function') startChat(uid);
     }, 80);
   }, true);
     document.addEventListener('click', function(e) {
@@ -214,6 +213,7 @@ renderHub(); };
   loadUsers = window.loadUsers;
   if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
+
 
 
 

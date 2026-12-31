@@ -48,3 +48,4 @@ self.addEventListener('periodicsync', (event) => { if (event.tag === 'sahelnet-b
 
 
 
+
