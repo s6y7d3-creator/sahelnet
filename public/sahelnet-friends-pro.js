@@ -206,7 +206,7 @@ if (oBox) {
     oBox.dataset.lastKey = nextKey;
     oBox.innerHTML = onList.length === 0
       ? '<div style="font-size:12px;color:#64748b;padding:8px 4px;">Aucun ami en ligne pour le moment</div>'
-      : onList.map(u => `<button type="button" class="contact-item" data-sn-chat="${u.id}" style="width:100%;border:none;background:transparent;text-align:left;cursor:pointer;"><div class="contact-avatar-wrap"><img class="contact-avatar" src="${u.avatar || '/icon-512.png?v=6'}" /><span class="contact-dot"></span></div><span style="font-weight:600;font-size:14px;">${u.name}</span></button>`).join('');
+      : onList.map(u => `<div role="button" tabindex="0" class="contact-item" data-sn-chat="${u.id}" style="width:100%;cursor:pointer;border-radius:10px;padding:8px;transition:background .15s;"><div class="contact-avatar-wrap"><img class="contact-avatar" src="${u.avatar || '/icon-512.png?v=6'}" /><span class="contact-dot"></span></div><span style="font-weight:600;font-size:14px;">${u.name}</span></div>`).join('');
   }
 }
 renderHub(); };
@@ -214,6 +214,7 @@ renderHub(); };
   loadUsers = window.loadUsers;
   if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
+
 
 
 
