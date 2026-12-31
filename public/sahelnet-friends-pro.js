@@ -227,3 +227,35 @@ renderHub(); };
 
 
 
+
+  function snBindOnlineRows() {
+    const box = document.getElementById('onlineContactsList');
+    if (!box) return;
+    const pool = (Array.isArray(cachedUsers) && cachedUsers.length) ? cachedUsers : (window._snChatUsersCache || []);
+    box.querySelectorAll(':scope > div, .contact-item').forEach(row => {
+      if (row.dataset.snBound) return;
+      row.dataset.snBound = '1';
+      row.style.cursor = 'pointer';
+      row.onclick = async function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        let uid = Number(row.getAttribute('data-sn-chat') || row.getAttribute('data-uid') || 0);
+        if (!uid) {
+          const txt = (row.textContent || '').replace(/💬/g, '').trim().toLowerCase();
+          let list = pool;
+          if (!list.length && typeof api === 'function') {
+            const r = await api('/api/users');
+            if (r && r.ok) list = await r.json();
+          }
+          const hit = list.find(u => u && u.name && txt.includes(u.name.trim().toLowerCase()));
+          if (hit) uid = Number(hit.id);
+        }
+        if (uid) {
+          const mb = document.querySelector('button[title="Messages"], button[onclick*="messages"]');
+          if (mb) mb.click();
+          setTimeout(() => { if (typeof window.startChat === 'function') window.startChat(uid); }, 80);
+        }
+      };
+    });
+  }
+  setInterval(snBindOnlineRows, 1200);
