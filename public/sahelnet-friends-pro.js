@@ -46,7 +46,7 @@
   }
 
   function cardHtml(u) {
-    const on = Boolean(u.isOnline);
+    let on = Boolean(u.isOnline);
     const st = on ? '<span style="color:#16a34a;font-weight:700;">● En ligne maintenant</span>' : (u.lastSeen ? '○ Vu à ' + new Date(u.lastSeen).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '○ Hors ligne');
     const sub = [u.city || u.location || u.country, u.bio].filter(Boolean).join(' • ') || 'Membre AES';
     let btns = '';
@@ -101,7 +101,7 @@
     const u = await res.json();
     const relObj = cachedUsers.find(x => Number(x.id) === Number(u.id)) || {};
     const rel = relObj.relation || 'NONE';
-    const on = Boolean(u.isOnline);
+    let on = Boolean(u.isOnline);
     const cov = u.coverImage ? `background-image:url('${u.coverImage}');` : '';
     let relBtn = `<button class="sn-fr-btn sn-fr-btn-primary" onclick="window.snFriendAdd(${u.id})">➕ Ajouter en ami</button>`;
     if (rel === 'FRIENDS') relBtn = '<span class="sn-fr-btn sn-fr-btn-soft">✓ Amis</span>';
@@ -143,5 +143,6 @@ renderHub(); };
   loadUsers = window.loadUsers;
   if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
+
 
 
