@@ -129,7 +129,24 @@
     view.innerHTML = `<div class="sn-pub-prof"><div class="sn-pub-cover" style="${cov}"><button class="sn-pub-back" onclick="window.closeMemberProfile()">← Retour aux amis</button></div><div class="sn-pub-body"><div class="sn-pub-av-wrap">${avHtml(u,'sn-pub-av')}<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="sn-fr-btn sn-fr-btn-primary" onclick="startChat(${u.id})">💬 Envoyer un message</button>${relBtn}</div></div><h2 style="margin:10px 0 2px;font-size:21px;font-weight:900;">${u.name}</h2><div style="font-size:13px;font-weight:700;color:${on?'#16a34a':'#64748b'};">${on?'● En ligne maintenant':'○ Hors ligne'}</div>${u.bio?`<p style="margin:8px 0 0;color:#334155;">${u.bio}</p>`:''}<div class="sn-pub-pills">${(u.city||u.location)?`<span class="sn-pub-pill">📍 ${u.city||u.location}</span>`:''}${u.work?`<span class="sn-pub-pill">💼 ${u.work}</span>`:''}<span class="sn-pub-pill">📝 ${posts.length} publication(s)</span></div></div></div><div style="margin:6px 0 10px;font-size:16px;font-weight:900;">📰 Publications de ${u.name}</div>${postsHtml}`;
   };
 
-    window.snOpenDirectChat = function(uid) {
+      window.addEventListener('click', function(e) {
+    const item = e.target && e.target.closest ? e.target.closest('#onlineContactsList .contact-item, #onlineContactsList > div[data-uid]') : null;
+    if (!item) return;
+    const uid = Number(item.getAttribute('data-uid') || 0);
+    if (!uid) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const msgBtn = document.querySelector('button[onclick*="messages"]');
+    if (msgBtn) msgBtn.click();
+    document.querySelectorAll('[id^="view-"]').forEach(v => { v.classList.add('hidden'); v.style.display = 'none'; });
+    const vm = document.getElementById('view-messages');
+    if (vm) { vm.classList.remove('hidden'); vm.style.display = 'block'; }
+    setTimeout(() => {
+      if (typeof window.startChat === 'function') window.startChat(uid);
+      else if (typeof startChat === 'function') startChat(uid);
+    }, 80);
+  }, true);
+  window.snOpenDirectChat = function(uid) {
     const id = Number(uid);
     if (!id) return;
     document.querySelectorAll('[id^="view-"]').forEach(v => { v.classList.add('hidden'); v.style.display = 'none'; });
@@ -156,6 +173,7 @@ renderHub(); };
   loadUsers = window.loadUsers;
   if (typeof token !== 'undefined' && token) { setTimeout(() => window.loadUsers(), 250); }
 })();
+
 
 
 
