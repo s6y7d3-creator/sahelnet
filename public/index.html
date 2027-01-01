@@ -920,7 +920,22 @@ async function createPost() {
         window.startChat(Number(hit.id));
       }
     }, true);
-setInterval(() => { document.querySelectorAll('video[data-giga]').forEach(v => { if (window.snHydrateGigaVideo) window.snHydrateGigaVideo(v); }); }, 1000);
+    setInterval(() => {
+      document.querySelectorAll('video').forEach(v => {
+        const s = v.getAttribute('data-giga') || v.getAttribute('src') || '';
+        if (s.startsWith('sn-giga://') && !v.dataset.gigaDone) {
+          v.setAttribute('data-giga', s);
+          v.removeAttribute('src');
+          if (window.snHydrateGigaVideo) window.snHydrateGigaVideo(v);
+        }
+      });
+      document.querySelectorAll('.right-sidebar .card').forEach(card => {
+        const title = (card.firstElementChild?.textContent || '').trim();
+        if (title === 'Online Contacts' && !card.querySelector('#onlineContactsList')) {
+          card.remove();
+        }
+      });
+    }, 800);
 async function loadPosts() {
       const res = await api('/api/posts');
       if (res.ok) { allPosts = await res.json(); renderPosts(); }
