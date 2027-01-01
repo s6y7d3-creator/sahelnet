@@ -902,25 +902,6 @@ async function createPost() {
       }
       return _origUploadChunked(file, sig, onP);
     };
-                x.onload = () => {
-                  try {
-                    const d = JSON.parse(x.responseText || '{}');
-                    x.status < 300 ? ok(d) : ko(new Error((d.error && d.error.message) || ('HTTP ' + x.status)));
-                  } catch (err) { ko(new Error('HTTP ' + x.status)); }
-                };
-                x.onerror = () => ko(new Error('Micro-coupure réseau segment ' + (i + 1) + ' (essai ' + attempt + '/4)'));
-                x.send(fd);
-              });
-              break;
-            } catch (err) { lastErr = err; await new Promise(r => setTimeout(r, 1000 * attempt)); }
-          }
-          if (!res || !res.secure_url) throw lastErr || new Error('Échec segment ' + (i + 1));
-          partUrls.push(res.secure_url);
-        }
-        return 'sn-giga://' + partUrls.join('|');
-      }
-      return _origUploadChunked(file, sig, onP);
-    };
 
     document.addEventListener('click', async function(e) {
       const box = document.getElementById('onlineContactsList');
