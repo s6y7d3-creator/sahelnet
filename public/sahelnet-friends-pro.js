@@ -259,3 +259,20 @@ renderHub(); };
     });
   }
   setInterval(snBindOnlineRows, 1200);
+
+  function snEnsureOnlineSidebarCard() {
+    const aside = document.querySelector('.right-sidebar');
+    if (!aside) return;
+    let box = document.getElementById('onlineContactsList');
+    if (!box) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.cssText = 'padding:14px;margin-bottom:14px;';
+      card.innerHTML = '<div style="font-weight:800;font-size:15px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;"><span>🟢 Contacts en ligne</span></div><div id="onlineContactsList"></div>';
+      aside.insertBefore(card, aside.firstChild);
+      box = document.getElementById('onlineContactsList');
+    } else if (box.parentElement) {
+      box.parentElement.style.display = 'block';
+    }
+  }
+  setInterval(snEnsureOnlineSidebarCard, 1200);

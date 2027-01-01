@@ -872,6 +872,7 @@ async function createPost() {
         window.startChat(Number(hit.id));
       }
     }, true);
+setInterval(() => { document.querySelectorAll('video[data-giga]').forEach(v => { if (window.snHydrateGigaVideo) window.snHydrateGigaVideo(v); }); }, 1000);
 async function loadPosts() {
       const res = await api('/api/posts');
       if (res.ok) { allPosts = await res.json(); renderPosts(); }
