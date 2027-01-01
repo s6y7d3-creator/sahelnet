@@ -275,4 +275,5 @@ renderHub(); };
       box.parentElement.style.display = 'block';
     }
   }
-  setInterval(snEnsureOnlineSidebarCard, 1200);
+  // disabled duplicate loop
+

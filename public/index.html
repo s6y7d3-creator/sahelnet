@@ -920,7 +920,21 @@ async function createPost() {
         window.startChat(Number(hit.id));
       }
     }, true);
-    setInterval(() => {
+        setInterval(() => {
+      const aside = document.querySelector('.right-sidebar');
+      if (aside) {
+        const cards = Array.from(aside.querySelectorAll(':scope > .card'));
+        let keptOnline = false;
+        cards.forEach(c => {
+          const txt = (c.textContent || '').trim();
+          if (txt.includes('Boutiques recommandées') || c.querySelector('#rightVitrinesList')) return;
+          if (!keptOnline && c.querySelector('#onlineContactsList')) {
+            keptOnline = true;
+            return;
+          }
+          c.remove();
+        });
+      }
       document.querySelectorAll('video').forEach(v => {
         const s = v.getAttribute('data-giga') || v.getAttribute('src') || '';
         if (s.startsWith('sn-giga://') && !v.dataset.gigaDone) {
@@ -929,13 +943,7 @@ async function createPost() {
           if (window.snHydrateGigaVideo) window.snHydrateGigaVideo(v);
         }
       });
-      document.querySelectorAll('.right-sidebar .card').forEach(card => {
-        const title = (card.firstElementChild?.textContent || '').trim();
-        if (title === 'Online Contacts' && !card.querySelector('#onlineContactsList')) {
-          card.remove();
-        }
-      });
-    }, 800);
+    }, 1000);
 async function loadPosts() {
       const res = await api('/api/posts');
       if (res.ok) { allPosts = await res.json(); renderPosts(); }
