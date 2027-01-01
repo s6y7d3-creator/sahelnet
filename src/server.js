@@ -454,6 +454,19 @@ app.post('/api/users/offline', auth, async (req, res) => {
   await prisma.$executeRawUnsafe('DELETE FROM "UserPresence" WHERE "userId" = $1', id).catch(() => {});
   res.json({ ok: true });
 });
+app.get('/api/giga-segment', async (req, res) => {
+  try {
+    const target = String(req.query.u || '');
+    if (!target.startsWith('https://cloudinary.com')) return res.status(400).end();
+    const r = await fetch(target);
+    if (!r.ok) return res.status(r.status).end();
+    const buf = Buffer.from(await r.arrayBuffer());
+    const clean = (buf.length > 8 && buf[0] === 0x50 && buf[1] === 0x4B && buf[2] === 0x03 && buf[3] === 0x04) ? buf.subarray(8) : buf;
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.send(clean);
+  } catch (e) { res.status(500).end(); }
+});
 app.get('/api/users', auth, async (req, res) => {
   try {
     const users = await prisma.user.findMany({
@@ -1332,6 +1345,7 @@ app.listen(PORT, () => {
   ensureFounderAccount();
   console.log(`Serveur SAHELNET dÃ©marrÃ© sur http://localhost:${PORT}`);
 });
+
 
 
 
