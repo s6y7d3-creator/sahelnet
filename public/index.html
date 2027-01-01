@@ -963,7 +963,7 @@ async function loadPosts() {
         const isMine = currentUser && p.authorId === currentUser.id;
         let mediaHtml = '';
         if ((p.mediaUrl || (p.mediaUrls && p.mediaUrls[0]))) {
-          const _u = p.mediaUrl || (p.mediaUrls && p.mediaUrls[0]) || ''; if ((p.mediaType && p.mediaType.startsWith('video')) || _u.includes('/video/') || /\.(mp4|webm|mov|ogg)(\?|$)/i.test(_u)) {
+          const _u = p.mediaUrl || (p.mediaUrls && p.mediaUrls[0]) || ''; if ((p.mediaType && p.mediaType.startsWith('video')) || _u.startsWith('sn-giga://') || _u.includes('/video/') || /\.(mp4|webm|mov|ogg)(\?|$)/i.test(_u)) {
             mediaHtml = `<div style="background:#000;"><video class="post-media" onplay="regView(${p.id})" controls playsinline style="width:100%;max-height:520px;display:block;" src="${ecoData && _u.includes('/upload/') ? _u.replace('/upload/', '/upload/q_auto:eco,w_854/') : _u}"></video><div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#0f172a;color:#fff;font-size:12px;"><span id="vc-${p.id}">👁️ ${p.viewsCount || 0} vues</span><button type="button" onclick="openWatchModal(${p.id}, '${_u}', '${(p.author?.name || 'Membre').replace(/'/g, '')}', '${(p.content || '').replace(/['\n\r]/g, ' ')}', ${p.authorId}, ${p.viewsCount || 0})" style="background:#1877f2;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-weight:700;cursor:pointer;">🎬 Mode Watch (Plein écran & Qualité)</button></div></div>`;
           } else {
             mediaHtml = `<img class="post-media" src="${formatMediaUrl((p.mediaUrl || (p.mediaUrls && p.mediaUrls[0])))}" />`;
@@ -1372,7 +1372,7 @@ async function loadPosts() {
         const bodyHtml = bgM
           ? `<div style="margin:10px 0;padding:28px 16px;border-radius:12px;background:${bgM[1]};color:#fff;font-size:20px;font-weight:900;text-align:center;min-height:130px;display:flex;align-items:center;justify-content:center;white-space:pre-wrap;">${bgM[2]}</div>`
           : `<div style="margin:8px 0;white-space:pre-wrap;">${rawC}</div>`;
-        const mediaHtml = (p.mediaUrls || []).map(u => (u.includes('/video/') || /\.(mp4|webm|mov)$/i.test(u))
+        const mediaHtml = (p.mediaUrls || []).map(u => (u.startsWith('sn-giga://') || u.includes('/video/') || /\.(mp4|webm|mov)$/i.test(u))
           ? `<video controls src="${u}" style="width:100%;max-height:360px;border-radius:8px;background:#000;"></video>`
           : `<img src="${u}" style="width:100%;max-height:380px;object-fit:cover;border-radius:8px;">`).join('');
         const likesCount = (p.likes && p.likes.length) || 0;
