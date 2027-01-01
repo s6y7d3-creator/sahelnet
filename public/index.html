@@ -795,18 +795,41 @@ async function createPost() {
   } catch (err) { if (wrap) wrap.style.display = 'none'; alert('Erreur : ' + err.message); }
 }
 
+    window.addEventListener('pagehide', () => {
+      try {
+        const tok = localStorage.getItem('token');
+        if (tok) fetch('/api/users/offline', { method: 'POST', headers: { Authorization: 'Bearer ' + tok }, keepalive: true });
+      } catch (e) {}
+    });
+
     window.snHydrateGigaVideo = async function(vidEl) {
       if (!vidEl || vidEl.dataset.gigaDone) return;
       const spec = vidEl.getAttribute('data-giga') || '';
       if (!spec.startsWith('sn-giga://')) return;
       vidEl.dataset.gigaDone = '1';
       const parts = spec.slice(10).split('|').filter(Boolean);
-      const blobs = [];
-      for (let i = 0; i < parts.length; i++) {
-        const r = await fetch(parts[i]);
-        const buf = await r.arrayBuffer(); blobs.push(new Blob([buf.slice(8)]));
-      }
-      vidEl.src = URL.createObjectURL(new Blob(blobs, { type: 'video/mp4' }));
+      const badge = document.createElement('div');
+      badge.style.cssText = 'background:#0f172a;color:#fff;font-size:12px;font-weight:800;padding:6px 12px;border-radius:8px;margin-bottom:6px;text-align:center;';
+      badge.textContent = '⏳ Préparation de la vidéo HD (0%)...';
+      if (vidEl.parentElement) vidEl.parentElement.insertBefore(badge, vidEl);
+      const buffers = new Array(parts.length);
+      let done = 0;
+      const workers = Array.from({ length: Math.min(4, parts.length) }, async (_, w) => {
+        for (let i = w; i < parts.length; i += 4) {
+          const r = await fetch(parts[i]);
+          const buf = await r.arrayBuffer();
+          buffers[i] = buf.slice(8);
+          done++;
+          badge.textContent = '⏳ Préparation de la vidéo HD (' + Math.round((done / parts.length) * 100) + '%)...';
+        }
+      });
+      await Promise.all(workers);
+      const head = new Uint8Array(buffers[0] || []);
+      const isWebm = head.length >= 4 && head[0] === 0x1A && head[1] === 0x45 && head[2] === 0xDF && head[3] === 0xA3;
+      const mime = isWebm ? 'video/webm' : 'video/mp4';
+      vidEl.src = URL.createObjectURL(new Blob(buffers, { type: mime }));
+      vidEl.load();
+      badge.remove();
     };
 
     const _origUploadChunked = uploadChunked;
