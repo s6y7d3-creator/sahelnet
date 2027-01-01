@@ -812,21 +812,46 @@ async function createPost() {
       badge.style.cssText = 'background:#0f172a;color:#fff;font-size:12px;font-weight:800;padding:6px 12px;border-radius:8px;margin-bottom:6px;text-align:center;';
       badge.textContent = '⏳ Préparation de la vidéo HD (0%)...';
       if (vidEl.parentElement) vidEl.parentElement.insertBefore(badge, vidEl);
+      const r0 = await fetch(parts[0]);
+      const b0 = (await r0.arrayBuffer()).slice(8);
+      const head = new Uint8Array(b0);
+      const isWebm = head.length >= 4 && head[0] === 0x1A && head[1] === 0x45 && head[2] === 0xDF && head[3] === 0xA3;
+      const mime = isWebm ? 'video/webm' : 'video/mp4';
+      const codec = isWebm ? 'video/webm; codecs="vp9,opus"' : 'video/mp4; codecs="avc1.42E01E,mp4a.40.2"';
+
+      if (window.MediaSource && MediaSource.isTypeSupported(codec)) {
+        const ms = new MediaSource();
+        vidEl.src = URL.createObjectURL(ms);
+        ms.addEventListener('sourceopen', async () => {
+          const sb = ms.addSourceBuffer(codec);
+          const appendBuf = (ab) => new Promise(res => { sb.addEventListener('updateend', res, { once: true }); sb.appendBuffer(ab); });
+          await appendBuf(b0);
+          badge.textContent = '▶️ Lecture prête — chargement suite (1/' + parts.length + ')';
+          for (let i = 1; i < parts.length; i++) {
+            const ri = await fetch(parts[i]);
+            const bi = (await ri.arrayBuffer()).slice(8);
+            await appendBuf(bi);
+            badge.textContent = '▶️ Chargement vidéo HD (' + Math.round(((i + 1) / parts.length) * 100) + '%)';
+          }
+          if (ms.readyState === 'open') ms.endOfStream();
+          badge.remove();
+        }, { once: true });
+        return;
+      }
+
       const buffers = new Array(parts.length);
-      let done = 0;
+      buffers[0] = b0;
+      let done = 1;
       const workers = Array.from({ length: Math.min(4, parts.length) }, async (_, w) => {
-        for (let i = w; i < parts.length; i += 4) {
+        for (let i = 1 + w; i < parts.length; i += 4) {
           const r = await fetch(parts[i]);
           const buf = await r.arrayBuffer();
           buffers[i] = buf.slice(8);
           done++;
-          badge.textContent = '⏳ Préparation de la vidéo HD (' + Math.round((done / parts.length) * 100) + '%)...';
+          badge.textContent = '⏳ Chargement vidéo HD (' + Math.round((done / parts.length) * 100) + '%)...';
         }
       });
       await Promise.all(workers);
-      const head = new Uint8Array(buffers[0] || []);
-      const isWebm = head.length >= 4 && head[0] === 0x1A && head[1] === 0x45 && head[2] === 0xDF && head[3] === 0xA3;
-      const mime = isWebm ? 'video/webm' : 'video/mp4';
       vidEl.src = URL.createObjectURL(new Blob(buffers, { type: mime }));
       vidEl.load();
       badge.remove();

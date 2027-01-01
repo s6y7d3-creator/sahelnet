@@ -1,4 +1,4 @@
-// SAHELNET SW v129 - Network Only
+// SAHELNET SW v130 - Network Only
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
   e.waitUntil(
